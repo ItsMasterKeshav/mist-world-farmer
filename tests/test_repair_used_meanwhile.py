@@ -133,3 +133,42 @@ def test_a_request_forgotten_once_its_warnings_are_gone_never_swallows_a_new_one
                                                           "already equipped?"], ["Confirm"]]}}
     assert repair.check(as_bot(b)) is True          # repaired, not taken for done
     assert b.keys == ["3", "3"]
+
+
+def test_another_kind_of_toolbox_used_by_hand_counts_too(monkeypatch: pytest.MonkeyPatch) -> None:
+    b, clock = worn_bot(monkeypatch)
+    b.bag.append({"name": "Large Toolbox", "count": 2})
+    failed_once(b, clock)
+    b.bag[1]["count"] = 1                           # the player mended it with a Large Toolbox
+    assert repair.check(as_bot(b)) is False
+    assert b.gear.warned == {} and bag_count(b) == 14
+    clock.advance(700)
+    repair.check(as_bot(b))
+    assert b.keys == ["3"]
+
+
+def test_a_bag_toolbox_the_game_wouldnt_use_leaves_nothing_to_count(monkeypatch: pytest.MonkeyPatch) -> None:
+    b, _clock = worn_bot(monkeypatch)
+    b.hotkeys = {}                                  # only in the bag
+    b.use_item = lambda name: False                 # type: ignore[method-assign]
+    assert repair.check(as_bot(b)) is False
+    assert b.gear.tried is None and b.gear.pending is None
+
+
+def test_after_the_wait_the_bag_is_still_counted_only_now_and_then(monkeypatch: pytest.MonkeyPatch) -> None:
+    b, clock = worn_bot(monkeypatch)
+    failed_once(b, clock)
+    clock.advance(600)                              # the wait is over
+    b.in_fight = True
+    b.hotkeys = {}                                  # a bag-only toolbox waits out the fight
+    reads: list[int] = []
+    real = b.a.bag_reader
+
+    def counted() -> list[dict[str, Any]]:
+        reads.append(1)
+        return real()
+    b.a.bag_reader = counted
+    for _i in range(10):                            # 20 s of checks every 2 s
+        clock.advance(repair.CHECK_EVERY)
+        repair.check(as_bot(b))
+    assert len(reads) <= 3

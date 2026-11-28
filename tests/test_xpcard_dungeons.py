@@ -28,7 +28,22 @@ def enter(g: Game, mid: int) -> None:
 def card_game(**kw: Any) -> Game:
     g = Game(**kw)
     g.here = OUTSIDE
+    g.agent_version = xpcard.INSIDE_AGENT       # the sheet shows the card inside a dungeon too
     return g
+
+
+class StaleGame(Game):
+    """A sheet that only changes when it is read again (force): what the agent hands back between
+    readings is the last one read."""
+
+    def __init__(self, **kw: Any) -> None:
+        super().__init__(**kw)
+        self.last: dict[str, Any] | None = None
+
+    def refresh_sheet(self, force: bool = False) -> dict[str, Any]:
+        if force or self.last is None:
+            self.last = super().refresh_sheet(force=True)
+        return dict(self.last, age=int(self.clock.now - self.read_at))
 
 
 # ------------------------------------------------------------------------------- what is a dungeon
@@ -145,14 +160,46 @@ def test_put_out_of_a_dungeon_the_card_is_paused_at_once() -> None:
 
 
 def test_the_last_sheet_from_inside_doesnt_stop_the_pause() -> None:
-    g = card_game(bonus=100, seconds=1500)
+    g = StaleGame(bonus=100, seconds=1500)
+    g.agent_version = 60                      # an agent whose sheet shows no card inside
+    xpcard.on_farm(as_bot(g))                 # seen outside
+    g.clock.now += xpcard.LOOK_EVERY
     enter(g, WHITE_BONE)
     g.hide_card = True
-    xpcard.on_farm(as_bot(g))                 # the last sheet: no card (read inside)
+    xpcard.on_farm(as_bot(g))                 # the last sheet: no card (read inside a moment ago)
     g.hide_card = False
+    g.clock.now += 1                          # out a second later: that sheet is still "fresh"
     g.here = OUTSIDE
     xpcard.left_dungeon(as_bot(g), "out")
     assert g.sent == ["xpbonus pause"]
+
+
+def test_an_agent_blind_inside_uses_no_card_without_a_look_outside_first() -> None:
+    g = card_game(bonus=100, seconds=1500, bag=fresh_bag())
+    g.agent_version = 60
+    enter(g, WHITE_BONE)                      # a run started inside: nothing read outside
+    g.hide_card = True                        # this agent's sheet shows no card inside
+    xpcard.on_farm(as_bot(g))
+    assert g.used == []                       # a second card would add to the one running
+    assert g.said("can't read the experience card inside a dungeon")
+    g = card_game(bag=fresh_bag())
+    g.agent_version = 60
+    xpcard.before_the_door(as_bot(g))         # the door's look: outside, no card
+    enter(g, WHITE_BONE)
+    xpcard.on_farm(as_bot(g))
+    assert g.used == ["2x experience acceleration card"]
+
+
+def test_the_door_only_looks_at_the_card() -> None:
+    g = card_game(bonus=100, paused=True, seconds=1500, bag=fresh_bag())
+    xpcard.before_the_door(as_bot(g))
+    assert g.sent == [] and g.used == [] and g.paused
+    assert xpcard.state(as_bot(g)).paused_seen     # what the dungeon's looks go by
+    g = card_game(bonus=100, paused=True)
+    g.p.update(xp_cards=[], xp_card_pause=False)
+    reads = g.reads
+    xpcard.before_the_door(as_bot(g))
+    assert g.reads == reads                   # both ticks off: the card is the player's
 
 
 def test_no_pause_on_leaving_without_the_tick_still_inside_or_near_the_end() -> None:

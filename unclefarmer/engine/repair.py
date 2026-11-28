@@ -58,6 +58,7 @@ AFTER_REPAIR = 120.0      # no second repair this soon after one, unless somethi
 LATE_WARNING = 10.0       # an "about to break" this soon after a repair was sent before it landed
 CHECK_EVERY = 2.0         # seconds between looks at the wear warnings
 BROKEN_EVERY = 30.0       # seconds between looks for broken items when nothing warned
+RECOUNT = 10.0            # seconds between counts of the toolboxes after a request that may have worked
 QUESTION_GRACE = 30.0    # retain ownership of a late answer without blocking combat
 
 
@@ -86,8 +87,9 @@ class Gear:
         self.said_old_agent = False
         self.said_wait = False
         self.pending: _PendingToolbox | None = None
-        self.tried: tuple[str, int] | None = None    # (toolbox, how many we had) of a request that
-                                                     # didn't end in a confirmed repair
+        self.tried: tuple[str, int, int] | None = None   # (toolbox, how many of it, and of all
+                                                     # toolboxes, we had) of a request that didn't
+                                                     # end in a confirmed repair
         self.tried_checked_at = 0.0
 
 
@@ -254,18 +256,24 @@ def _used_meanwhile(bot: Bot, g: Gear, now: float, gone: list[str]) -> bool:
     bag didn't show) may have been answered all the same: a question that came late, or the player
     repairing by hand meanwhile. One night a toolbox was spent that way, and ten minutes later the
     bot spent a second one on the same warning. So before trying again - and every BROKEN_EVERY
-    while it waits - the toolbox is counted: one fewer than we had is the repair, and nothing more
-    is spent. A count that didn't drop (or went up: one bought) or a bag that can't be read is no
-    proof; nor is any while something is still broken. True when the gear counts as repaired."""
+    while it waits - the toolboxes are counted: one fewer than we had, of the one asked with or of
+    all of them (the player may have used another kind), is the repair, and nothing more is spent.
+    A count that didn't drop (or went up: one bought) or a bag that can't be read is no proof; nor
+    is any while something is still broken. Counted every RECOUNT seconds at most otherwise (a
+    bag-only toolbox waits out a fight with no wait of its own). True when the gear counts as
+    repaired."""
     if g.tried is None or gone:
         return False
     waited = now - g.failed_at < 600
-    if waited and now - g.tried_checked_at < BROKEN_EVERY:
+    if now - g.tried_checked_at < (BROKEN_EVERY if waited else RECOUNT):
         return False
     g.tried_checked_at = now
-    name, had = g.tried
-    left = _count(bot, name)
-    if left is None or left >= had:
+    name, had, had_all = g.tried
+    counted = _counts(bot)
+    if counted is None:
+        return False
+    left = counted.get(name.strip().lower(), 0)
+    if left >= had and sum(counted.values()) >= had_all:
         return False
     g.tried = None
     g.warned.clear()
@@ -340,11 +348,12 @@ def _question(bot: Bot, name: str, key: str | None, count: int) -> dict[str, Any
         where = _("key {key}", key=key) if key else _("the bag")
         bot.log(_("repairing all the gear with a {tool} from {where} ({n} left)", tool=name, where=where, n=count))
         g.pending = _PendingToolbox(name, key, count, clock_for(bot).time() + QUESTION_GRACE)
-        g.tried = (name, count)          # until a confirmed repair: counted again before any retry
+        # until a confirmed repair: counted again before any retry
+        g.tried = (name, count, sum(n for _n, _k, n in toolboxes(bot)))
         if key:
             bot.key(key)
         elif not bot.use_item(name):
-            g.pending = None
+            g.pending = g.tried = None   # nothing was sent: nothing to count
             g.failed_at = clock_for(bot).time()
             return None
         d = bot.wait_dialog(3.0)
@@ -460,6 +469,13 @@ def _verify(bot: Bot, name: str, count: int, broken_before: set[int]) -> tuple[b
 
 def _count(bot: Bot, name: str) -> int | None:
     """Toolboxes remaining, or None for an unreadable bag (never evidence of consumption)."""
+    counted = _counts(bot)
+    return None if counted is None else counted.get(name.strip().lower(), 0)
+
+
+def _counts(bot: Bot) -> dict[str, int] | None:
+    """Each toolbox's count in the bag (lowercase name -> count; one read), or None for an
+    unreadable bag."""
     try:
         rows = bot.a.json("mem bag")
         if not jsonio.is_array(rows):
@@ -467,5 +483,10 @@ def _count(bot: Bot, name: str) -> int | None:
     except Exception as e:
         carry_on(e, "counting the toolboxes")
         return None
-    want = name.strip().lower()
-    return sum(int(r.get("count") or 0) for r in rows if (r.get("name") or "").strip().lower() == want)
+    kinds = {n.lower() for n, _top in TOOLBOXES}
+    out = dict.fromkeys(kinds, 0)
+    for r in rows:
+        n = str(r.get("name") or "").strip().lower()
+        if n in kinds:
+            out[n] += int(r.get("count") or 0)
+    return out

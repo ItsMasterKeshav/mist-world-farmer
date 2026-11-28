@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from .bot import Bot
 
 AGENT = 60                # the agent that reads the card off the sheet and sends `xpbonus`
+INSIDE_AGENT = 74         # the agent that reads it inside a dungeon too (its entry is worded otherwise there)
 CARD = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*x\s+experience acceleration card\s*$", re.I)
 LOOK_EVERY = 20.0         # seconds between looks at the card while farming
 FRESH = 10                # seconds old a sheet may be for a pause or resume (the agent takes 15)
@@ -81,6 +82,7 @@ class Cards:
     blind_until: float = 0.0      # a card used that the sheet didn't show: no other before this
     map: int | None = None        # the map of the last farm look: a dungeon entered since is looked at at once
     fresh_look: bool = False      # the next farm look reads a new sheet (just inside a dungeon)
+    seen_outside: bool = False    # a sheet read outside a dungeon this run said what card there is
     said: set[str] = field(default_factory=lambda: set())   # reasons already logged once
 
 
@@ -209,8 +211,10 @@ def _note(b: Bot, st: Cards, card: dict[str, Any] | None) -> None:
     if card["bonus"] > 0:
         st.paused_seen = bool(card["paused"])
         st.until = 0.0 if card["paused"] else now + max(0, int(card["seconds"]))
-    elif not in_dungeon(b):
-        st.until, st.paused_seen = 0.0, False
+    if not in_dungeon(b):
+        st.seen_outside = True
+        if card["bonus"] <= 0:
+            st.until, st.paused_seen = 0.0, False
 
 
 def _look(b: Bot, st: Cards, fresh: bool) -> dict[str, Any] | None:
@@ -224,9 +228,19 @@ def _have_one(b: Bot, st: Cards, now: float) -> bool:
     (for its half hour), or, inside a dungeon, the last one seen (paused, or with time left)."""
     if now < st.blind_until:
         return True
-    if in_dungeon(b) and (st.paused_seen or now < st.until):
+    if not in_dungeon(b):
+        return False
+    if st.paused_seen or now < st.until:
         _once(b, st, "dungeon blind", _("the character sheet shows no experience card inside the dungeon - "
                                         "keeping the one we have, not using another"))
+        return True
+    version = int(getattr(b, "agent_version", 0) or 0)
+    if version and version < INSIDE_AGENT and not st.seen_outside:
+        # this agent's sheet never shows a card inside, and no sheet outside said there is none:
+        # a card running (or paused, run again on the way in) would get a second one on top
+        _once(b, st, "blind inside", _("this game's agent can't read the experience card inside a dungeon, and "
+                                       "none was read before coming in - not using one here (restart the game "
+                                       "so the new agent loads)"), speak=True)
         return True
     return False
 
@@ -276,6 +290,18 @@ def _came_in(b: Bot, st: Cards) -> None:
     if in_dungeon(b):
         st.next_look = st.rest_until = 0.0
         st.fresh_look = True
+
+
+def before_the_door(b: Bot) -> None:
+    """At a dungeon's door: only a look at the card (nothing pressed - the game runs a paused one by
+    itself as we go in, and a resume here spent it on the walk in). What it shows is what the
+    dungeon's looks go by when the sheet inside can't show the card (an agent before INSIDE_AGENT)."""
+    keep, pause = wanted(b.p)
+    if not (keep or pause):
+        return
+    st = state(b)
+    if _usable(b, st):
+        _look(b, st, fresh=True)
 
 
 def before_chest(b: Bot) -> None:
@@ -332,11 +358,14 @@ def away(b: Bot, why: str) -> None:
 def _pause_running(b: Bot, st: Cards, why: str, fresh_first: bool) -> None:
     """Pause the card a fresh sheet shows running, unless it is nearly over. fresh_first: the last
     sheet isn't trusted to say nothing runs (it may come from inside the dungeon just left)."""
-    if not fresh_first:
+    if fresh_first:
+        card = card_of(b.refresh_sheet(force=True))   # read now: not even a few seconds old
+        _note(b, st, card)
+    else:
         card = _look(b, st, fresh=False)
         if card is None or card["bonus"] <= 0 or card["paused"]:
             return                 # nothing running (the sheet after every kill says so)
-    card = _look(b, st, fresh=True)
+        card = _look(b, st, fresh=True)
     if card is None or card["bonus"] <= 0 or card["paused"]:
         return
     if card["seconds"] < MIN_LEFT:

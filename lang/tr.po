@@ -9952,6 +9952,11 @@ msgid "this expression is too long (over {max} characters)"
 msgstr "bu ifade çok uzun ({max} karakterden fazla)"
 
 msgid ""
+"this game's agent can't read the experience card inside a dungeon, and none was read before coming in - not using one here (restart the game so the new agent loads)"
+msgstr ""
+"bu oyunun ajanı zindanda deneyim kartını okuyamıyor ve girmeden önce hiçbiri okunmadı - burada kart kullanılmıyor (yeni ajanın yüklenmesi için oyunu yeniden başlatın)"
+
+msgid ""
 "this game's agent can't warn before gear breaks - restart Mist World so the new agent loads; until then gear is repaired only once something breaks"
 msgstr ""
 "bu oyunun ajanı ekipman bozulmadan önce uyaramıyor - yeni ajanın yüklenmesi için Mist World'ü yeniden başlat; o zamana kadar ekipman ancak bir şey bozulunca onarılır"

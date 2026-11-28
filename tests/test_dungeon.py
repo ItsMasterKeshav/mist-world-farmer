@@ -324,7 +324,7 @@ def test_the_card_is_paused_once_out_of_the_cave_not_at_the_next_trip(
 def test_nothing_is_done_with_the_card_at_the_door(shop: None, monkeypatch: pytest.MonkeyPatch) -> None:
     # the game runs a paused card by itself as we go in: a resume at the door spent it on the walk
     touched: list[str] = []
-    for name in ("_look", "_toggle", "_use"):
+    for name in ("_toggle", "_use"):          # (a look is fine: nothing pressed)
         def call(*_a: Any, n: str = name, **_k: Any) -> None:
             touched.append(n)
         monkeypatch.setattr(xpcard, name, call)

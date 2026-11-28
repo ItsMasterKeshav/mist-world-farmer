@@ -256,6 +256,7 @@ def test_a_card_the_sheet_doesnt_show_is_not_followed_by_another_every_minute() 
     """Scorpion Cave, 2026-11-20: the sheet showed no card inside, the bot used one a minute (15),
     and the game stacked them all (400 minutes left on leaving)."""
     g = Game(bag=fresh_bag())
+    g.agent_version = xpcard.INSIDE_AGENT   # (an older one uses no card inside without a look outside first)
     g.in_instance = True
     g.hide_card = True
     for _ in range(int(15 * 60 / xpcard.LOOK_EVERY)):      # a 15-minute cave visit, a look every 20 s

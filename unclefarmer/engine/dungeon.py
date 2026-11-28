@@ -318,6 +318,7 @@ def make_ready(b: Bot, cave: str, cfg: dict[str, Any]) -> None:
         b.look_after()
         b.sleep(DOOR_LOOK)
     keyslots.refill(b)
+    xpcard.before_the_door(b)
     mid = CAVES[cave]["map"]
     atlas.model(mid)
     if cfg.get("patrol") in PATROLS:

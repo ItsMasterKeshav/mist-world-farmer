@@ -10152,6 +10152,11 @@ msgid "this expression is too long (over {max} characters)"
 msgstr "yeh expression bohat lambi hai ({max} characters se zyada)"
 
 msgid ""
+"this game's agent can't read the experience card inside a dungeon, and none was read before coming in - not using one here (restart the game so the new agent loads)"
+msgstr ""
+"is game ka agent dungeon ke andar experience card nahi parh sakta, aur andar aane se pehle koi nahi parha gaya - yahan koi card istemal nahi hoga (game dobara chalayen taake naya agent load ho)"
+
+msgid ""
 "this game's agent can't warn before gear breaks - restart Mist World so the new agent loads; until then gear is repaired only once something breaks"
 msgstr ""
 "is game ka agent equipment tootne se pehle warn nahi kar sakta - Mist World dobara shuru karein taake naya agent load ho; tab tak equipment sirf tootne ke baad marammat hota hai"
