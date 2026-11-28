@@ -296,7 +296,6 @@ def warn_full(b: Bot, got: tuple[int, int]) -> str:
 
 # ---------------------------------------------------------------------------------------- starting
 START = r"(?i)^\s*start\b"
-STOP = r"(?i)^\s*stop\b"
 
 
 def start(b: Bot, skill: str) -> bool:
@@ -305,9 +304,9 @@ def start(b: Bot, skill: str) -> bool:
     is stopped: by any action or fight key, an item used, a move (outside, a potion or a fight
     does; it is started again after) - and by the use key on the skill itself, which stops a skill
     that is going without asking anything (seen in the game). So no menu after the key means it
-    was going and the key stopped it: the key once more brings the question. A menu that offers
-    "Stop" means it is running already: closed, nothing chosen. True when the game took the start
-    (whether it casts is seen from the casts that follow)."""
+    was going and the key stopped it: the key once more brings the question. The game has no
+    menu to stop a skill. True when the game took the start (whether it casts is seen from the
+    casts that follow)."""
     sk = b.a.json("mem skills")
     rows: list[dict[str, Any]] = (sk.get("profession") or []) if json.is_object(sk) else []
     index = next((i for i, r in enumerate(rows) if r.get("name") == skill), None)
@@ -331,8 +330,8 @@ def start(b: Bot, skill: str) -> bool:
         return False
     if b.find_entry(d["top"], START) is None:
         b.note_dialog(d, "starting %s" % skill)
-        b.close_dialogs()                 # "Stop": running already; anything else: not ours
-        return b.find_entry(d["top"], STOP) is not None
+        b.close_dialogs()                 # not the skill's question: not ours
+        return False
     b.choose(START)
     for _i in range(2):                   # "Confirm" (and an "are you sure?", if the game asks)
         d = b.wait_dialog(1.5)
