@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Market: search my whole list** (untested in game)
+
+- **Search my whole list** (Tools, Market searcher and buyer) looks for every item of My list in
+  one go: each category they are in is read once, cheapest first (all goods when an item isn't on
+  the market list), and each item keeps its own most a unit, when searching and when buying.
+  Scripts: `market search mylist`.
+- Buying now uses the most a unit of the search that found the lots, not the box as it is now:
+  a value left in the box hidden for a seller search no longer held back lots found by seller.
+
 **No second toolbox for a repair that was made after all** (untested in game)
 
 - When a toolbox's question didn't come in time (or a repair wasn't shown in the bag), the warning
