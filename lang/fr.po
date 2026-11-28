@@ -3899,9 +3899,9 @@ msgid "Patrol loops: {loops}"
 msgstr "Boucles de patrouille : {loops}"
 
 msgid ""
-"Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+"Pause the card while a&way from the monsters: town trips, the walk back after a death, the way out of a dungeon, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 msgstr ""
-"Mettre la carte en pause &hors des combats : trajets en ville, retour après une mort, fin du farming (chaque pause coûte une minute de la carte ; jamais dans un donjon)"
+"Mettre la carte en pause &hors des combats : trajets en ville, retour après une mort, sortie d'un donjon, fin du farming (chaque pause coûte une minute de la carte ; jamais dans un donjon)"
 
 msgid "Paused"
 msgstr "En pause"
@@ -7409,6 +7409,9 @@ msgstr "follow : {option}= va de 1 à {most} cases, pas {value}"
 msgid "following {name}"
 msgstr "suit {name}"
 
+msgid "for the experience of the end chest"
+msgstr "pour l'expérience du coffre de fin"
+
 msgid "found it: {npc} at {x},{y} - but couldn't save it for next time"
 msgstr ""
 "trouvé : {npc} en {x},{y} - mais impossible de l'enregistrer pour la prochaine fois"
@@ -7514,9 +7517,6 @@ msgstr "retour vers {map}{at}"
 
 msgid "going home with the hearthstone"
 msgstr "retour avec la hearthstone"
-
-msgid "going into a dungeon"
-msgstr "entrée dans un donjon"
 
 msgid "going into the dungeons without a pet (Tools, Dungeons)"
 msgstr "entrée dans les donjons sans familier (Outils, Donjons)"
@@ -7660,6 +7660,11 @@ msgstr "en ville"
 
 msgid "in {cave}: {n} minutes to kill all we can"
 msgstr "dans {cave} : {n} minutes pour tuer le plus possible"
+
+msgid ""
+"in {map}: no experience card used until its end chest - the dungeon's experience comes with the chest"
+msgstr ""
+"dans {map} : aucune carte d'expérience avant son coffre de fin - l'expérience du donjon vient avec le coffre"
 
 msgid ""
 "in {map}: not leaving it - the wedding's gift would be lost. Take the gift from its NPC, then start again"
@@ -8631,8 +8636,14 @@ msgstr "notre familier"
 msgid "out of Level {lv} {kind} Enhance Crystals - stopping"
 msgstr "plus de Level {lv} {kind} Enhance Crystals : arrêt"
 
+msgid "out of {cave}"
+msgstr "sortie de {cave}"
+
 msgid "out of {kind} potions - stopping"
 msgstr "plus de potions {kind} - arrêt"
+
+msgid "out of {map}"
+msgstr "sortie de {map}"
 
 msgid "outside the farming area"
 msgstr "hors de la zone de farming"
@@ -11557,6 +11568,11 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgstr "Rester loin des boss"
 
 #~ msgid ""
+#~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+#~ msgstr ""
+#~ "Mettre la carte en pause &hors des combats : trajets en ville, retour après une mort, fin du farming (chaque pause coûte une minute de la carte ; jamais dans un donjon)"
+
+#~ msgid ""
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
 #~ "Les affectations enregistrées remplacent celles des emplacements du jeu. Les emplacements marqués Laisser inchangé gardent leur affectation actuelle."
@@ -11583,6 +11599,9 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ "When a chest, airship, cable car or dungeon menu does nothing, try once &more with the arrow keys and Enter"
 #~ msgstr ""
 #~ "Quand le menu d'un coffre, d'un aéronef, d'un téléphérique ou d'un donjon ne fait rien, réessayer une fois avec les flèches et &Entrée"
+
+#~ msgid "going into a dungeon"
+#~ msgstr "entrée dans un donjon"
 
 #~ msgid "not bought: the game's quantity box didn't take the number"
 #~ msgstr "pas acheté : la zone de quantité du jeu n'a pas pris le nombre"

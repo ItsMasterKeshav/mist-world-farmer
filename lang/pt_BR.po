@@ -3880,9 +3880,9 @@ msgid "Patrol loops: {loops}"
 msgstr "Rotas de patrulha: {loops}"
 
 msgid ""
-"Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+"Pause the card while a&way from the monsters: town trips, the walk back after a death, the way out of a dungeon, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 msgstr ""
-"&Pausar o cartão quando estiver longe dos monstros: viagens à cidade, retorno após morrer e fim da coleta (cada pausa custa um minuto do cartão; nunca em masmorras)"
+"&Pausar o cartão quando estiver longe dos monstros: viagens à cidade, retorno após morrer, saída de uma masmorra e fim da coleta (cada pausa custa um minuto do cartão; nunca em masmorras)"
 
 msgid "Paused"
 msgstr "Pausado"
@@ -7353,6 +7353,9 @@ msgstr "follow: {option}= vai de 1 a {most} quadros, não {value}"
 msgid "following {name}"
 msgstr "seguindo {name}"
 
+msgid "for the experience of the end chest"
+msgstr "para a experiência do baú final"
+
 msgid "found it: {npc} at {x},{y} - but couldn't save it for next time"
 msgstr ""
 "encontrado: {npc} em {x},{y} — mas não foi possível salvar para a próxima vez"
@@ -7459,9 +7462,6 @@ msgstr "voltando a {map}{at}"
 
 msgid "going home with the hearthstone"
 msgstr "voltando para casa com a pedra de retorno"
-
-msgid "going into a dungeon"
-msgstr "entrando em uma masmorra"
 
 msgid "going into the dungeons without a pet (Tools, Dungeons)"
 msgstr "entrando nas masmorras sem mascote (Ferramentas, Masmorras)"
@@ -7604,6 +7604,11 @@ msgstr "na cidade"
 
 msgid "in {cave}: {n} minutes to kill all we can"
 msgstr "em {cave}: {n} minutos para derrotar o máximo possível"
+
+msgid ""
+"in {map}: no experience card used until its end chest - the dungeon's experience comes with the chest"
+msgstr ""
+"em {map}: nenhum cartão de experiência até o baú final - a experiência da masmorra vem com o baú"
 
 msgid ""
 "in {map}: not leaving it - the wedding's gift would be lost. Take the gift from its NPC, then start again"
@@ -8573,8 +8578,14 @@ msgstr "nosso mascote"
 msgid "out of Level {lv} {kind} Enhance Crystals - stopping"
 msgstr "acabaram os cristais de aprimoramento de {kind} nível {lv} — parando"
 
+msgid "out of {cave}"
+msgstr "saída de {cave}"
+
 msgid "out of {kind} potions - stopping"
 msgstr "acabaram as poções de {kind} — parando"
+
+msgid "out of {map}"
+msgstr "saída de {map}"
 
 msgid "outside the farming area"
 msgstr "fora da área de coleta"
@@ -11478,6 +11489,11 @@ msgstr "{w} por {h} casas, {n} saídas."
 #~ msgstr "Manter distância dos chefes"
 
 #~ msgid ""
+#~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+#~ msgstr ""
+#~ "&Pausar o cartão quando estiver longe dos monstros: viagens à cidade, retorno após morrer e fim da coleta (cada pausa custa um minuto do cartão; nunca em masmorras)"
+
+#~ msgid ""
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
 #~ "As atribuições salvas substituem seus espaços no jogo. Espaços marcados Manter sem alteração mantêm as atribuições atuais."
@@ -11527,6 +11543,9 @@ msgstr "{w} por {h} casas, {n} saídas."
 #~ "follow: I stay with you, help with your fights and go where you go. A Priest or Sorceress heals you and the team. No buffs unless you send buff. After a minute without seeing you I stop."
 #~ msgstr ""
 #~ "follow: fico com você, ajudo nas lutas e acompanho seus passos. Um Sacerdote ou uma Feiticeira cura você e a equipe. Não aplico reforços a menos que você envie buff. Paro após um minuto sem ver você."
+
+#~ msgid "going into a dungeon"
+#~ msgstr "entrando em uma masmorra"
 
 #~ msgid "no way to walk there"
 #~ msgstr "não há caminho a pé até lá"

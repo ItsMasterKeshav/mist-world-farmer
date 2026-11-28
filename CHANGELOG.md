@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+**Experience cards in dungeons** (untested in game)
+
+- Once the game puts the character out of a dungeon (an experience dungeon's timer, a dungeon's end
+  chest, a death), a running card is paused at once, with **Pause the card while away
+  from the monsters** ticked. It used to run on until the next trip, or until the end of the run.
+  A character following a player pauses it too: the game had run a paused card again on the way in.
+- No more resume at an experience dungeon's door: the game runs a paused card again by itself as
+  the character goes in, so the resume only spent the card on the walk in.
+- In an experience dungeon, with no card running, a ticked card now starts at the first moment
+  inside. The waits between looks (up to 10 minutes after "none in the bag") are cleared on the way in.
+- Any other dungeon gives its experience only with its end chest, said a player: no new card is
+  used while it is farmed (one was, and ran for nothing until the chest), and with none running, a
+  ticked card is used just before the chest is opened.
+- White Bone Cave and Bottomless pit count as dungeons for the card (and the `in_dungeon` script
+  value) too: they are "instance" maps in the data.
+
 **Keyboard shortcuts: the next game goes round from inside a game, and keys for the games only**
 (untested in game)
 
