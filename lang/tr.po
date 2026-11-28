@@ -3831,9 +3831,9 @@ msgid "Patrol loops: {loops}"
 msgstr "Devriye döngüleri: {loops}"
 
 msgid ""
-"Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+"Pause the card while a&way from the monsters: town trips, the walk back after a death, the way out of a dungeon, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 msgstr ""
-"Canavarlardan uzaktayken kartı duraklat: şehir yolculukları, ölümden sonra geri yürüyüş, farmın sonu (her duraklatma karttan bir dakika yer; zindanda asla) (&W)"
+"Canavarlardan uzaktayken kartı duraklat: şehir yolculukları, ölümden sonra geri yürüyüş, zindandan çıkış, farmın sonu (her duraklatma karttan bir dakika yer; zindanda asla) (&W)"
 
 msgid "Paused"
 msgstr "Duraklatıldı"
@@ -6248,6 +6248,11 @@ msgid ""
 msgstr ""
 "oyunda bir metin kutusu açık (sohbet mi?) - Escape ile kapatana kadar oyun tuşları yok sayar"
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"bir {tool} yine de kullanıldı ({n} kaldı: geç gelen bir yanıt ya da elle onarım) - ekipman onarılmış sayılır, başka alet kutusu harcanmadı"
+
 msgid "about to be killed by someone else"
 msgstr "başkası tarafından öldürülmek üzere"
 
@@ -7227,6 +7232,9 @@ msgstr "follow: {option}= 1 ile {most} kare arasıdır, {value} değil"
 msgid "following {name}"
 msgstr "{name} takip ediliyor"
 
+msgid "for the experience of the end chest"
+msgstr "son sandığın deneyimi için"
+
 msgid "found it: {npc} at {x},{y} - but couldn't save it for next time"
 msgstr "bulundu: {npc}, {x},{y} - ama bir dahaki sefer için kaydedilemedi"
 
@@ -7330,9 +7338,6 @@ msgstr "{map}{at} konumuna dönülüyor"
 
 msgid "going home with the hearthstone"
 msgstr "Kalp taşıyla eve gidiliyor"
-
-msgid "going into a dungeon"
-msgstr ""
 
 msgid "going into the dungeons without a pet (Tools, Dungeons)"
 msgstr "zindanlara evcil hayvansız giriliyor (Araçlar, Zindanlar)"
@@ -7475,6 +7480,11 @@ msgstr "şehirde"
 
 msgid "in {cave}: {n} minutes to kill all we can"
 msgstr "{cave} içinde: öldürebildiğimiz kadarını öldürmek için {n} dakika"
+
+msgid ""
+"in {map}: no experience card used until its end chest - the dungeon's experience comes with the chest"
+msgstr ""
+"{map} içinde: son sandığa kadar deneyim kartı yok - zindanın deneyimi sandıkla gelir"
 
 msgid ""
 "in {map}: not leaving it - the wedding's gift would be lost. Take the gift from its NPC, then start again"
@@ -8415,8 +8425,14 @@ msgstr "evcil hayvanımız"
 msgid "out of Level {lv} {kind} Enhance Crystals - stopping"
 msgstr "Seviye {lv} {kind} Geliştirme Kristali bitti - duruluyor"
 
+msgid "out of {cave}"
+msgstr "{cave} dışında"
+
 msgid "out of {kind} potions - stopping"
 msgstr "{kind} iksir bitti - duruluyor"
+
+msgid "out of {map}"
+msgstr "{map} dışında"
 
 msgid "outside the farming area"
 msgstr "farm alanının dışında"
@@ -9936,6 +9952,11 @@ msgid "this expression is too long (over {max} characters)"
 msgstr "bu ifade çok uzun ({max} karakterden fazla)"
 
 msgid ""
+"this game's agent can't read the experience card inside a dungeon, and none was read before coming in - not using one here (restart the game so the new agent loads)"
+msgstr ""
+"bu oyunun ajanı zindanda deneyim kartını okuyamıyor ve girmeden önce hiçbiri okunmadı - burada kart kullanılmıyor (yeni ajanın yüklenmesi için oyunu yeniden başlatın)"
+
+msgid ""
 "this game's agent can't warn before gear breaks - restart Mist World so the new agent loads; until then gear is repaired only once something breaks"
 msgstr ""
 "bu oyunun ajanı ekipman bozulmadan önce uyaramıyor - yeni ajanın yüklenmesi için Mist World'ü yeniden başlat; o zamana kadar ekipman ancak bir şey bozulunca onarılır"
@@ -11275,6 +11296,11 @@ msgstr "{w} x {h} kare, {n} çıkış."
 
 #~ msgid "Keep away from bosses"
 #~ msgstr "Patronlardan uzak dur"
+
+#~ msgid ""
+#~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+#~ msgstr ""
+#~ "Canavarlardan uzaktayken kartı duraklat: şehir yolculukları, ölümden sonra geri yürüyüş, farmın sonu (her duraklatma karttan bir dakika yer; zindanda asla) (&W)"
 
 #~ msgid ""
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."

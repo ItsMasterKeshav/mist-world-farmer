@@ -10,7 +10,7 @@ from typing import Any, Callable
 import pytest
 from conftest import as_bot, Clock
 
-from unclefarmer.engine import dungeonhold, triggers
+from unclefarmer.engine import dungeonhold, triggers, xpcard
 from unclefarmer.engine.botparts.base import Stopped
 from unclefarmer.engine.script import parse
 
@@ -37,6 +37,7 @@ class Inside:
         self.walk_only = False
         self.following: str | None = None
         self.coming = False
+        self.p: dict[str, Any] = {}    # no experience card ticked
 
     def map_id(self) -> int:
         return self.where
@@ -130,6 +131,43 @@ def test_an_end_chest_that_doesn_t_work_is_tried_a_few_times_then_farmed_past() 
     b.chest, b.leave_works = True, False
     dungeonhold.hold(as_bot(b), NETHER, TULIP)
     assert b.leaves == dungeonhold.CHEST_TRIES and b.where == TULIP
+
+
+def test_the_card_comes_before_the_end_chest_and_is_paused_once_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, int]] = []
+
+    def chest(bot: Any) -> None:
+        calls.append(("chest", bot.map_id()))
+
+    def left(bot: Any, _why: str) -> None:
+        calls.append(("out", bot.map_id()))
+    monkeypatch.setattr(xpcard, "before_chest", chest)
+    monkeypatch.setattr(xpcard, "left_dungeon", left)
+    b = Inside(NETHER)
+    b.chest = True
+    dungeonhold.hold(as_bot(b), NETHER, TULIP)
+    assert calls == [("chest", NETHER), ("out", TULIP)]       # inside before the chest, outside after
+    calls.clear()
+    b = Inside(NETHER, out_at=1000 + 600)                       # the game's own way out: the pause only
+    dungeonhold.hold(as_bot(b), NETHER, TULIP)
+    assert calls == [("out", TULIP)]
+    calls.clear()
+    b = Inside(NETHER, out_at=1000 + 600)
+    b.chest, b.leave_works = True, False                        # a chest that didn't take us out
+    dungeonhold.hold(as_bot(b), NETHER, TULIP)
+    assert calls == [("chest", NETHER)] * dungeonhold.CHEST_TRIES + [("out", TULIP)]
+
+
+def test_still_inside_after_two_hours_nothing_is_paused(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+
+    def left(_bot: Any, why: str) -> None:
+        calls.append(why)
+    monkeypatch.setattr(xpcard, "left_dungeon", left)
+    b = Inside(NETHER)
+    with pytest.raises(Stopped):
+        dungeonhold.hold(as_bot(b), NETHER, TULIP)
+    assert calls == []
 
 
 def test_two_hours_inside_stops_the_run_there_without_leaving() -> None:

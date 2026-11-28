@@ -3852,9 +3852,9 @@ msgid "Patrol loops: {loops}"
 msgstr "Rutas de patrulla: {loops}"
 
 msgid ""
-"Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+"Pause the card while a&way from the monsters: town trips, the walk back after a death, the way out of a dungeon, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 msgstr ""
-"Pausar la tarjeta mientras estamos lejos de los monstruos: viajes a la ciudad, el camino de vuelta tras una muerte, el final del farmeo (cada pausa cuesta un minuto de la tarjeta; nunca en una mazmorra) (&w)"
+"Pausar la tarjeta mientras estamos lejos de los monstruos: viajes a la ciudad, el camino de vuelta tras una muerte, la salida de una mazmorra, el final del farmeo (cada pausa cuesta un minuto de la tarjeta; nunca en una mazmorra) (&w)"
 
 msgid "Paused"
 msgstr "En pausa"
@@ -6299,6 +6299,11 @@ msgid ""
 msgstr ""
 "hay un cuadro de texto abierto en el juego (¿chat?): el juego ignora las teclas hasta que lo cierres con Escape"
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"se usó una {tool} de todos modos (quedan {n}: una respuesta tardía o una reparación a mano) - el equipo cuenta como reparado, no se gasta otra caja"
+
 msgid "about to be killed by someone else"
 msgstr "a punto de ser eliminado por otro"
 
@@ -7284,6 +7289,9 @@ msgstr "follow: {option}= va de 1 a {most} casillas, no {value}"
 msgid "following {name}"
 msgstr "siguiendo a {name}"
 
+msgid "for the experience of the end chest"
+msgstr "para la experiencia del cofre final"
+
 msgid "found it: {npc} at {x},{y} - but couldn't save it for next time"
 msgstr ""
 "encontrado: {npc} en {x},{y}, pero no se pudo guardar para la próxima vez"
@@ -7388,9 +7396,6 @@ msgstr "volviendo a {map}{at}"
 
 msgid "going home with the hearthstone"
 msgstr "yendo a casa con la Piedra de Hogar"
-
-msgid "going into a dungeon"
-msgstr ""
 
 msgid "going into the dungeons without a pet (Tools, Dungeons)"
 msgstr "entrando en las mazmorras sin mascota (Herramientas, Mazmorras)"
@@ -7533,6 +7538,11 @@ msgstr "en la ciudad"
 
 msgid "in {cave}: {n} minutes to kill all we can"
 msgstr "en {cave}: {n} minutos para matar todo lo que podamos"
+
+msgid ""
+"in {map}: no experience card used until its end chest - the dungeon's experience comes with the chest"
+msgstr ""
+"en {map}: ninguna tarjeta de experiencia hasta su cofre final - la experiencia de la mazmorra llega con el cofre"
 
 msgid ""
 "in {map}: not leaving it - the wedding's gift would be lost. Take the gift from its NPC, then start again"
@@ -8495,8 +8505,14 @@ msgstr "nuestra mascota"
 msgid "out of Level {lv} {kind} Enhance Crystals - stopping"
 msgstr "sin cristales de mejora de {kind} de nivel {lv}: me detengo"
 
+msgid "out of {cave}"
+msgstr "fuera de {cave}"
+
 msgid "out of {kind} potions - stopping"
 msgstr "sin pociones de {kind}: me detengo"
+
+msgid "out of {map}"
+msgstr "fuera de {map}"
 
 msgid "outside the farming area"
 msgstr "fuera de la zona de farmeo"
@@ -10026,6 +10042,11 @@ msgid "this expression is too long (over {max} characters)"
 msgstr "esta expresión es demasiado larga (más de {max} caracteres)"
 
 msgid ""
+"this game's agent can't read the experience card inside a dungeon, and none was read before coming in - not using one here (restart the game so the new agent loads)"
+msgstr ""
+"el agente de este juego no lee la tarjeta de experiencia dentro de una mazmorra, y no se leyó ninguna antes de entrar - no se usa ninguna aquí (reinicia el juego para cargar el nuevo agente)"
+
+msgid ""
 "this game's agent can't warn before gear breaks - restart Mist World so the new agent loads; until then gear is repaired only once something breaks"
 msgstr ""
 "el agente de este juego no puede avisar antes de que el equipo se rompa: reinicia Mist World para que cargue el agente nuevo; hasta entonces el equipo solo se repara cuando algo se rompe"
@@ -11370,6 +11391,11 @@ msgstr "{w} por {h} casillas, {n} salidas."
 
 #~ msgid "Keep away from bosses"
 #~ msgstr "Mantenerse lejos de los jefes"
+
+#~ msgid ""
+#~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+#~ msgstr ""
+#~ "Pausar la tarjeta mientras estamos lejos de los monstruos: viajes a la ciudad, el camino de vuelta tras una muerte, el final del farmeo (cada pausa cuesta un minuto de la tarjeta; nunca en una mazmorra) (&w)"
 
 #~ msgid ""
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."

@@ -334,8 +334,8 @@ class ProfileDialog(Dialog):
         kinds = sorted({*xpcard.KINDS, *ticked, *(round(k, 2) for k in scanned)})
         self.xp_cards = [(k, f.check(xpcard.name_of(k), k in ticked)) for k in kinds]
         self.xp_card_pause = f.check(_("Pause the card while a&way from the monsters: town trips, the walk back after a "
-                                       "death, the end of farming (each pause costs a minute of the card; never in a "
-                                       "dungeon)"), p.get("xp_card_pause", False))
+                                       "death, the way out of a dungeon, the end of farming (each pause costs a minute "
+                                       "of the card; never in a dungeon)"), p.get("xp_card_pause", False))
         f = group(panel, box, _("Drop time and experience"))
         self.drop_stop, self.drop_keep = f.optional(
             _("Stop when the day's drop &time runs out"), p.get("stop_on_drop_time", True),

@@ -3750,7 +3750,7 @@ msgid "Patrol loops: {loops}"
 msgstr ""
 
 msgid ""
-"Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+"Pause the card while a&way from the monsters: town trips, the walk back after a death, the way out of a dungeon, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 msgstr ""
 
 msgid "Paused"
@@ -6064,6 +6064,10 @@ msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
 msgstr ""
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+
 msgid "about to be killed by someone else"
 msgstr ""
 
@@ -7004,6 +7008,9 @@ msgstr ""
 msgid "following {name}"
 msgstr ""
 
+msgid "for the experience of the end chest"
+msgstr ""
+
 msgid "found it: {npc} at {x},{y} - but couldn't save it for next time"
 msgstr ""
 
@@ -7106,9 +7113,6 @@ msgid "going back to {map}{at}"
 msgstr ""
 
 msgid "going home with the hearthstone"
-msgstr ""
-
-msgid "going into a dungeon"
 msgstr ""
 
 msgid "going into the dungeons without a pet (Tools, Dungeons)"
@@ -7247,6 +7251,10 @@ msgid "in the city"
 msgstr ""
 
 msgid "in {cave}: {n} minutes to kill all we can"
+msgstr ""
+
+msgid ""
+"in {map}: no experience card used until its end chest - the dungeon's experience comes with the chest"
 msgstr ""
 
 msgid ""
@@ -8161,7 +8169,13 @@ msgstr ""
 msgid "out of Level {lv} {kind} Enhance Crystals - stopping"
 msgstr ""
 
+msgid "out of {cave}"
+msgstr ""
+
 msgid "out of {kind} potions - stopping"
+msgstr ""
+
+msgid "out of {map}"
 msgstr ""
 
 msgid "outside the farming area"
@@ -9617,6 +9631,10 @@ msgid "this expression is too complex (over {n} parts or {d} deep)"
 msgstr ""
 
 msgid "this expression is too long (over {max} characters)"
+msgstr ""
+
+msgid ""
+"this game's agent can't read the experience card inside a dungeon, and none was read before coming in - not using one here (restart the game so the new agent loads)"
 msgstr ""
 
 msgid ""

@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+**No second toolbox for a repair that was made after all** (untested in game)
+
+- When a toolbox's question didn't come in time (or a repair wasn't shown in the bag), the warning
+  stayed, and ten minutes later the bot used another toolbox - even when the first one had been used
+  meanwhile, by a late answer or by the player repairing by hand. A player lost an Alloy Toolbox that
+  way. Now the toolboxes are counted before trying again, and every 30 seconds while waiting: one
+  fewer than before (of the one the bot asked with, or of all of them) is the repair, and nothing
+  more is spent. A count that didn't drop, a bag that can't be
+  read, or gear still broken is no proof, and the repair is tried again as before.
+
+**Experience cards in dungeons** (untested in game)
+
+- Once the game puts the character out of a dungeon (an experience dungeon's timer, a dungeon's end
+  chest, a death), a running card is paused at once, with **Pause the card while away
+  from the monsters** ticked. It used to run on until the next trip, or until the end of the run.
+  A character following a player pauses it too: the game had run a paused card again on the way in.
+- No more resume at an experience dungeon's door: the game runs a paused card again by itself as
+  the character goes in, so the resume only spent the card on the walk in. The door is still where
+  the card is looked at: with a game agent older than 74, whose character sheet shows no card inside
+  a dungeon, no card is used inside unless a sheet read outside said none was running.
+- In an experience dungeon, with no card running, a ticked card now starts at the first moment
+  inside. The waits between looks (up to 10 minutes after "none in the bag") are cleared on the way in.
+- Any other dungeon gives its experience only with its end chest, said a player: no new card is
+  used while it is farmed (one was, and ran for nothing until the chest), and with none running, a
+  ticked card is used just before the chest is opened.
+- White Bone Cave and Bottomless pit count as dungeons for the card (and the `in_dungeon` script
+  value) too: they are "instance" maps in the data.
+
 **Keyboard shortcuts: the next game goes round from inside a game, and keys for the games only**
 (untested in game)
 

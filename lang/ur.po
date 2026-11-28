@@ -3880,9 +3880,9 @@ msgid "Patrol loops: {loops}"
 msgstr "Patrol loops: {loops}"
 
 msgid ""
-"Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+"Pause the card while a&way from the monsters: town trips, the walk back after a death, the way out of a dungeon, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 msgstr ""
-"Monsters se d&oor hon to card rok dein: shehar ke chakkar, maut ke baad wapsi, farming ka khatma (har rokne par card ka ek minute jata hai; dungeon mein kabhi nahi)"
+"Monsters se d&oor hon to card rok dein: shehar ke chakkar, maut ke baad wapsi, dungeon se bahar aana, farming ka khatma (har rokne par card ka ek minute jata hai; dungeon mein kabhi nahi)"
 
 msgid "Paused"
 msgstr "Waqfa"
@@ -6356,6 +6356,11 @@ msgid ""
 msgstr ""
 "game mein ek text box khula hai (chat?) - jab tak aap Escape se band nahi karte game keys ignore karta hai"
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"{tool} aakhir istemal ho gaya ({n} baqi: der se jawab, ya haath se repair) - gear repair shumaar hua, koi aur toolbox kharch nahi hua"
+
 msgid "about to be killed by someone else"
 msgstr "koi aur isay maarne wala hai"
 
@@ -7362,6 +7367,9 @@ msgstr "follow: {option}= 1 se {most} khane tak hai, {value} nahin"
 msgid "following {name}"
 msgstr "{name} ke saath chal raha hoon"
 
+msgid "for the experience of the end chest"
+msgstr "end chest ke experience ke liye"
+
 msgid "found it: {npc} at {x},{y} - but couldn't save it for next time"
 msgstr ""
 "mil gaya: {npc} {x},{y} par - lekin agli baar ke liye save nahi kar sake"
@@ -7470,9 +7478,6 @@ msgstr "{map} par wapas ja rahe hain{at}"
 
 msgid "going home with the hearthstone"
 msgstr "hearthstone se ghar ja rahe hain"
-
-msgid "going into a dungeon"
-msgstr "dungeon mein ja rahe hain"
 
 msgid "going into the dungeons without a pet (Tools, Dungeons)"
 msgstr "pet ke baghair dungeons mein ja raha hai (Tools, Dungeons)"
@@ -7614,6 +7619,11 @@ msgstr "shehar mein"
 
 msgid "in {cave}: {n} minutes to kill all we can"
 msgstr "{cave} mein: jitne maar sakein, {n} minute"
+
+msgid ""
+"in {map}: no experience card used until its end chest - the dungeon's experience comes with the chest"
+msgstr ""
+"{map} mein: end chest tak koi experience card nahi - dungeon ka experience chest ke saath milta hai"
 
 msgid ""
 "in {map}: not leaving it - the wedding's gift would be lost. Take the gift from its NPC, then start again"
@@ -8586,8 +8596,14 @@ msgstr "hamara pet"
 msgid "out of Level {lv} {kind} Enhance Crystals - stopping"
 msgstr "Level {lv} {kind} Enhance Crystals khatam - rok rahe hain"
 
+msgid "out of {cave}"
+msgstr "{cave} se bahar"
+
 msgid "out of {kind} potions - stopping"
 msgstr "{kind} potions khatam - rok rahe hain"
+
+msgid "out of {map}"
+msgstr "{map} se bahar"
 
 msgid "outside the farming area"
 msgstr "farming area se bahar"
@@ -10136,6 +10152,11 @@ msgid "this expression is too long (over {max} characters)"
 msgstr "yeh expression bohat lambi hai ({max} characters se zyada)"
 
 msgid ""
+"this game's agent can't read the experience card inside a dungeon, and none was read before coming in - not using one here (restart the game so the new agent loads)"
+msgstr ""
+"is game ka agent dungeon ke andar experience card nahi parh sakta, aur andar aane se pehle koi nahi parha gaya - yahan koi card istemal nahi hoga (game dobara chalayen taake naya agent load ho)"
+
+msgid ""
 "this game's agent can't warn before gear breaks - restart Mist World so the new agent loads; until then gear is repaired only once something breaks"
 msgstr ""
 "is game ka agent equipment tootne se pehle warn nahi kar sakta - Mist World dobara shuru karein taake naya agent load ho; tab tak equipment sirf tootne ke baad marammat hota hai"
@@ -11510,6 +11531,11 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgstr "Bosses se door rahein"
 
 #~ msgid ""
+#~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+#~ msgstr ""
+#~ "Monsters se d&oor hon to card rok dein: shehar ke chakkar, maut ke baad wapsi, farming ka khatma (har rokne par card ka ek minute jata hai; dungeon mein kabhi nahi)"
+
+#~ msgid ""
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
 #~ "Mahfooz bindings game ke un slots par lagti hain. Jaisa hai rehne dein wale slots ki bindings waisi hi rehti hain."
@@ -11560,6 +11586,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ "follow: I stay with you, help with your fights and go where you go. A Priest or Sorceress heals you and the team. No buffs unless you send buff. After a minute without seeing you I stop."
 #~ msgstr ""
 #~ "follow: main aap ke saath rehta hoon, aap ki larai mein madad karta hoon aur jahan aap jayen wahan jata hoon. Priest ya Sorceress aap ki aur team ki shifa karta hai. Jab tak aap buff na bhejein, koi buff nahin. Ek minute tak aap nazar na aayen to main ruk jata hoon."
+
+#~ msgid "going into a dungeon"
+#~ msgstr "dungeon mein ja rahe hain"
 
 #~ msgid "made {n} batches of potions"
 #~ msgstr "potions ke {n} batch banaye"

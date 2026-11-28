@@ -112,6 +112,15 @@ levels above it.
 card in the bag first (never one that isn't ticked), and with the pause tick it pauses the card
 while a farming run is away from the monsters.
 
+- **Experience cards in dungeons:** an experience dungeon gives its experience through its kills.
+  Any other dungeon gives it only when its end chest ("Treasure chest belongs to <you>") is opened.
+
+*For the bot:* nothing is pressed for the card at a dungeon's door (the game runs a paused one by
+itself). In an experience dungeon, with no card running, a ticked card starts at the first moment
+inside. In any other dungeon no new card is used while it is farmed; with none running, a ticked
+card is used just before its end chest. Once the game has put the character out (farming or
+following a player), the card is paused at once with the pause tick.
+
 
 ## Combat rules
 

@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any, NoReturn
 
 from .. import atlas
 from ..i18n import _
+from . import xpcard
 from .botparts.base import Stopped
 
 if TYPE_CHECKING:
@@ -99,18 +100,28 @@ def hold(bot: Bot, mid: int, dst: int | None) -> None:
     while True:
         _farm_inside(bot, mid, over)
         if bot.map_id() != mid:
-            return                    # the game moved us out (or a death did): the trip goes on from there
+            _out(bot, mid)            # the game moved us out (or a death did): the trip goes on from there
+            return
         if tries < CHEST_TRIES and own_chest(bot):
             tries += 1
             # the dungeon is done: its chest is the way out it gives (and, should talking to it fail,
-            # the Action menu's leave: nothing is lost any more)
+            # the Action menu's leave: nothing is lost any more). Its experience comes with it: the
+            # experience card first (engine/xpcard.py)
+            xpcard.before_chest(bot)
             if bot.leave_instance():
+                _out(bot, mid)
                 return
             continue
         if timed_out():
             _stay(bot, _("still in {map} after {h} hours - the game hasn't moved us out; leave it yourself",
                          map=atlas.label(mid), h=int(HOLD_MOST // 3600)))
         bot.sleep(1.0)                # the farm gave back early (nothing to fight): look again shortly
+
+
+def _out(bot: Bot, mid: int) -> None:
+    """Put out of the dungeon: its running experience card paused at once (xp_card_pause), not left
+    to run until the trip's next leg or the end of the run."""
+    xpcard.left_dungeon(bot, _("out of {map}", map=atlas.label(mid)))
 
 
 def _stay(bot: Bot, why: str) -> NoReturn:

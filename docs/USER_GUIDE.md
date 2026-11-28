@@ -1648,7 +1648,9 @@ The 15 minutes start the moment your character is inside, so Uncle Farmer gets e
 - It gets off the travel beast, or onto the fusion beast your character fights in.
 - It calls your pet, which comes in with you. If the pet can come out within three minutes, Uncle Farmer waits for it at the door. If it needs longer, Uncle Farmer goes in and calls it inside as soon as it can.
 - It puts your long buffs up and tops up HP and MP.
-- It puts potions back on empty keys and lets a paused experience card run again. A new experience card is started inside, so none is spent if the game turns your character away.
+- It puts potions back on empty keys. It leaves a paused experience card alone: the game runs it again by itself as your character goes in, so it isn't spent on the walk to the door. A new experience card is started at the first moment inside, so none is spent if the game turns your character away.
+
+When the game puts your character out at the end, a running experience card is paused at once (with **Pause the card while away from the monsters** ticked), not at the next trip or the end of the run.
 
 Then it selects **Enter the dungeon**.
 
