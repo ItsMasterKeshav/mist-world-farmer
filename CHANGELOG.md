@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**No second toolbox for a repair that was made after all** (untested in game)
+
+- When a toolbox's question didn't come in time (or a repair wasn't shown in the bag), the warning
+  stayed, and ten minutes later the bot used another toolbox - even when the first one had been used
+  meanwhile, by a late answer or by the player repairing by hand. A player lost an Alloy Toolbox that
+  way. Now the toolbox is counted before trying again, and every 30 seconds while waiting: one fewer
+  than before is the repair, and nothing more is spent. A count that didn't drop, a bag that can't be
+  read, or gear still broken is no proof, and the repair is tried again as before.
+
 **Experience cards in dungeons** (untested in game)
 
 - Once the game puts the character out of a dungeon (an experience dungeon's timer, a dungeon's end

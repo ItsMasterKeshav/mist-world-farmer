@@ -6299,6 +6299,11 @@ msgid ""
 msgstr ""
 "hay un cuadro de texto abierto en el juego (¿chat?): el juego ignora las teclas hasta que lo cierres con Escape"
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"se usó una {tool} de todos modos (quedan {n}: una respuesta tardía o una reparación a mano) - el equipo cuenta como reparado, no se gasta otra caja"
+
 msgid "about to be killed by someone else"
 msgstr "a punto de ser eliminado por otro"
 

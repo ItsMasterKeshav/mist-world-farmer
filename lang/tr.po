@@ -6248,6 +6248,11 @@ msgid ""
 msgstr ""
 "oyunda bir metin kutusu açık (sohbet mi?) - Escape ile kapatana kadar oyun tuşları yok sayar"
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"bir {tool} yine de kullanıldı ({n} kaldı: geç gelen bir yanıt ya da elle onarım) - ekipman onarılmış sayılır, başka alet kutusu harcanmadı"
+
 msgid "about to be killed by someone else"
 msgstr "başkası tarafından öldürülmek üzere"
 

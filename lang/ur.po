@@ -6356,6 +6356,11 @@ msgid ""
 msgstr ""
 "game mein ek text box khula hai (chat?) - jab tak aap Escape se band nahi karte game keys ignore karta hai"
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"{tool} aakhir istemal ho gaya ({n} baqi: der se jawab, ya haath se repair) - gear repair shumaar hua, koi aur toolbox kharch nahi hua"
+
 msgid "about to be killed by someone else"
 msgstr "koi aur isay maarne wala hai"
 

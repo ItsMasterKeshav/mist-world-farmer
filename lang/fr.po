@@ -6402,6 +6402,11 @@ msgid ""
 msgstr ""
 "une zone de texte est ouverte dans le jeu (chat ?) - le jeu ignore les touches jusqu'à sa fermeture par Échap"
 
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"une {tool} a quand même été utilisée (il en reste {n} : une réponse en retard, ou une réparation à la main) - l'équipement compte comme réparé, aucune autre boîte dépensée"
+
 msgid "about to be killed by someone else"
 msgstr "sur le point d'être tués par quelqu'un d'autre"
 

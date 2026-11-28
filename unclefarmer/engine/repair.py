@@ -86,6 +86,9 @@ class Gear:
         self.said_old_agent = False
         self.said_wait = False
         self.pending: _PendingToolbox | None = None
+        self.tried: tuple[str, int] | None = None    # (toolbox, how many we had) of a request that
+                                                     # didn't end in a confirmed repair
+        self.tried_checked_at = 0.0
 
 
 def owns_question(bot: Bot, dialog: dict[str, Any]) -> bool:
@@ -231,6 +234,9 @@ def check(bot: Bot) -> bool:
         g.broken_checked_at = now
         gone = broken(bot)
     if not g.warned and not gone and g.pending is None:
+        g.tried = None                # what it was for is gone: a later warning is a new one
+        return False
+    if g.pending is None and _used_meanwhile(bot, g, now, gone):
         return False
     if now - g.failed_at < 600 and g.pending is None:
         return False
@@ -241,6 +247,34 @@ def check(bot: Bot) -> bool:
         return repair(bot, gone)
     finally:
         bot.repairing = False
+
+
+def _used_meanwhile(bot: Bot, g: Gear, now: float, gone: list[str]) -> bool:
+    """A request of ours that didn't end in a confirmed repair (no question in time, a repair the
+    bag didn't show) may have been answered all the same: a question that came late, or the player
+    repairing by hand meanwhile. One night a toolbox was spent that way, and ten minutes later the
+    bot spent a second one on the same warning. So before trying again - and every BROKEN_EVERY
+    while it waits - the toolbox is counted: one fewer than we had is the repair, and nothing more
+    is spent. A count that didn't drop (or went up: one bought) or a bag that can't be read is no
+    proof; nor is any while something is still broken. True when the gear counts as repaired."""
+    if g.tried is None or gone:
+        return False
+    waited = now - g.failed_at < 600
+    if waited and now - g.tried_checked_at < BROKEN_EVERY:
+        return False
+    g.tried_checked_at = now
+    name, had = g.tried
+    left = _count(bot, name)
+    if left is None or left >= had:
+        return False
+    g.tried = None
+    g.warned.clear()
+    g.repaired_at = now
+    g.failed_at = 0.0
+    g.said_wait = False
+    bot.log(_("a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts "
+              "as repaired, no other toolbox spent", tool=name, n=left))
+    return True
 
 
 def repair(bot: Bot, gone: list[str] | None = None) -> bool:
@@ -306,6 +340,7 @@ def _question(bot: Bot, name: str, key: str | None, count: int) -> dict[str, Any
         where = _("key {key}", key=key) if key else _("the bag")
         bot.log(_("repairing all the gear with a {tool} from {where} ({n} left)", tool=name, where=where, n=count))
         g.pending = _PendingToolbox(name, key, count, clock_for(bot).time() + QUESTION_GRACE)
+        g.tried = (name, count)          # until a confirmed repair: counted again before any retry
         if key:
             bot.key(key)
         elif not bot.use_item(name):
@@ -334,6 +369,7 @@ def _use_toolbox(bot: Bot, name: str, key: str | None, count: int, can_hand_over
         rows = equipment(bot)
         if rows and all(isinstance(r.get("equipped"), int) and r["equipped"] >= 0 for r in rows):
             g.warned.clear()
+            g.tried = None            # nothing was used: nothing to count
         else:
             # the warnings stay, so check() would ask again in CHECK_EVERY seconds: wait instead
             g.failed_at = clock_for(bot).time()
@@ -389,6 +425,7 @@ def _use_toolbox(bot: Bot, name: str, key: str | None, count: int, can_hand_over
     g.repaired_at = clock_for(bot).time()
     g.failed_at = 0.0
     g.said_wait = False
+    g.tried = None
     bot.log(_("all the gear repaired with a {tool}", tool=name))
     return DONE
 
