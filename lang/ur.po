@@ -4067,6 +4067,11 @@ msgstr "Profile k&a naam:"
 msgid "Program version: {v}"
 msgstr "Program ka version: {v}"
 
+msgid ""
+"Pu&t it in the Storehouse instead of selling it (to sell at the market later)"
+msgstr ""
+"Bechne ke bajaye Storehouse mein &daalein (baad mein market par bechne ke liye)"
+
 msgid "Publish &as:"
 msgstr "Publish &kis tarah:"
 
@@ -6414,6 +6419,9 @@ msgstr "aaj pehle hi ho chuka"
 msgid "already fed today"
 msgstr "aaj pehle hi feed kar chuke"
 
+msgid "already in a gang's area: {skill} here until its half hour ends"
+msgstr "pehle se gang ke area mein: aadha ghanta khatam hone tak yahin {skill}"
+
 msgid "already in a town - staying here"
 msgstr "pehle hi shehar mein hain - yahin ruk rahe hain"
 
@@ -7021,6 +7029,9 @@ msgstr "PK mode wapas {mode} par nahi ho saka - meharbani kar ke khud lagayein"
 
 msgid "couldn't put things on empty keys: {err}"
 msgstr "khali keys par cheezein nahi rakh sake: {err}"
+
+msgid "couldn't put {item} in the storehouse: {why}"
+msgstr "{item} storehouse mein nahi daal sake: {why}"
 
 msgid "couldn't put {pet} away; keeping it out"
 msgstr "{pet} ko wapas nahi bhej sake; bahar hi rakh rahe hain"
@@ -8685,6 +8696,9 @@ msgstr "ghalib a dungeon - paidal nikalne ka koi raasta nahi"
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr "{code} ({what}) ko khaali phrase {key} par daalein"
 
+msgid "put {n} gathered items in the storehouse"
+msgstr "jama kiye hue {n} items storehouse mein daal diye"
+
 msgid "put {n} {item} into the storehouse"
 msgstr "storehouse mein {n} {item} daalein"
 
@@ -8696,6 +8710,9 @@ msgstr "farming ke talents lagaye ja rahe hain: {names}"
 
 msgid "putting the usual talents back on: {names}"
 msgstr "aam talents wapas lagaye ja rahe hain: {names}"
+
+msgid "putting what is gathered in the nearest storehouse"
+msgstr "jama kiya hua qareebi storehouse mein daal rahe hain"
 
 msgid "quick"
 msgstr "tez"
@@ -9404,6 +9421,9 @@ msgstr "basta bhara hua hai - gang ke ilaqe se nikal rahe hain"
 msgid "the bag is full - off to sell, then back to {place}"
 msgstr "basta bhara hua hai - bechne ja rahe hain, phir wapas {place}"
 
+msgid "the bag is full - off to the storehouse, then back to {place}"
+msgstr "basta bhara hua hai - storehouse ja rahe hain, phir wapas {place}"
+
 msgid "the bag is full: load {load} of {max}"
 msgstr "basta bhara hua hai: load {max} mein se {load}"
 
@@ -9746,6 +9766,9 @@ msgstr "gang ke ilaqe ne andar nahi aane diya: {why}"
 
 msgid "the gang's area is under your {least}% saturation ({about})"
 msgstr "gang ka area aap ki {least}% saturation se kam hai ({about})"
+
+msgid "the gang's area we were in"
+msgstr "gang ka woh area jis mein hum the"
 
 msgid "the gang's area: {about}"
 msgstr "gang ka ilaqa: {about}"
@@ -11348,6 +11371,9 @@ msgstr "{skill} khali skill key {key} par rakh diya (page {page})"
 msgid "{skill} stopped - starting it again"
 msgstr "{skill} ruk gayi - dobara shuru kar rahe hain"
 
+msgid "{skill} stopped by what the bot just did - starting it again"
+msgstr "bot ke abhi ke kaam se {skill} ruk gayi - dobara shuru kar rahe hain"
+
 msgid "{skill} to jump ahead"
 msgstr "aage chhalang ke liye {skill}"
 
@@ -11358,6 +11384,9 @@ msgid ""
 "{skill} was broken off before it ended (something hit us) - fighting first"
 msgstr ""
 "{skill} khatam hone se pehle toot gayi (kisi ne hamein mara) - pehle lar rahe hain"
+
+msgid "{skill} was still going and the key stopped it - pressing it again"
+msgstr "{skill} chal rahi thi aur key ne use rok diya - dobara daba rahe hain"
 
 msgid ""
 "{skill} went out at {n} corpses in a row and the game never answered - trying again in 5 minutes"

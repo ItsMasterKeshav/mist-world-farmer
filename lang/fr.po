@@ -4088,6 +4088,11 @@ msgstr "N&om du profil :"
 msgid "Program version: {v}"
 msgstr "Version du programme : {v}"
 
+msgid ""
+"Pu&t it in the Storehouse instead of selling it (to sell at the market later)"
+msgstr ""
+"Mettre la récolte au &Storehouse au lieu de la vendre (pour la vendre au marché plus tard)"
+
 msgid "Publish &as:"
 msgstr "Publier &comme :"
 
@@ -6459,6 +6464,10 @@ msgstr "déjà fait aujourd'hui"
 msgid "already fed today"
 msgstr "déjà nourri aujourd'hui"
 
+msgid "already in a gang's area: {skill} here until its half hour ends"
+msgstr ""
+"déjà dans la zone d'un gang : {skill} ici jusqu'à la fin de sa demi-heure"
+
 msgid "already in a town - staying here"
 msgstr "déjà en ville - on reste ici"
 
@@ -7066,6 +7075,9 @@ msgstr "impossible de remettre le mode PK sur {mode} - le régler à la main"
 
 msgid "couldn't put things on empty keys: {err}"
 msgstr "impossible de placer des éléments sur les touches libres : {err}"
+
+msgid "couldn't put {item} in the storehouse: {why}"
+msgstr "impossible de mettre {item} au storehouse : {why}"
 
 msgid "couldn't put {pet} away; keeping it out"
 msgstr "impossible de rappeler {pet} ; il reste sorti"
@@ -8731,6 +8743,9 @@ msgstr "sans doute un donjon - pas de sortie à pied"
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr "{code} ({what}) placé sur la phrase libre {key}"
 
+msgid "put {n} gathered items in the storehouse"
+msgstr "{n} objets récoltés mis au storehouse"
+
 msgid "put {n} {item} into the storehouse"
 msgstr "{n} {item} déposé(s) au Storehouse"
 
@@ -8742,6 +8757,9 @@ msgstr "mise en place des talents pour farmer : {names}"
 
 msgid "putting the usual talents back on: {names}"
 msgstr "remise des talents habituels : {names}"
+
+msgid "putting what is gathered in the nearest storehouse"
+msgstr "la récolte va au storehouse le plus proche"
 
 msgid "quick"
 msgstr "rapide"
@@ -9456,6 +9474,9 @@ msgstr "le sac est plein : sortie de la zone du gang"
 msgid "the bag is full - off to sell, then back to {place}"
 msgstr "le sac est plein : départ pour vendre, puis retour à {place}"
 
+msgid "the bag is full - off to the storehouse, then back to {place}"
+msgstr "le sac est plein : départ pour le storehouse, puis retour à {place}"
+
 msgid "the bag is full: load {load} of {max}"
 msgstr "le sac est plein : charge {load} sur {max}"
 
@@ -9798,6 +9819,9 @@ msgstr "la zone du gang a refusé l'entrée : {why}"
 msgid "the gang's area is under your {least}% saturation ({about})"
 msgstr ""
 "la zone du gang est sous votre seuil de {least} % de saturation ({about})"
+
+msgid "the gang's area we were in"
+msgstr "la zone de gang où l'on était"
 
 msgid "the gang's area: {about}"
 msgstr "zone du gang : {about}"
@@ -11405,6 +11429,9 @@ msgstr "{skill} placé sur la touche de sort libre {key} (page {page})"
 msgid "{skill} stopped - starting it again"
 msgstr "{skill} arrêté : nouveau lancement"
 
+msgid "{skill} stopped by what the bot just did - starting it again"
+msgstr "{skill} arrêté par la dernière action du bot : nouveau lancement"
+
 msgid "{skill} to jump ahead"
 msgstr "{skill} pour sauter en avant"
 
@@ -11414,6 +11441,9 @@ msgstr "{skill} pour atteindre {name}"
 msgid ""
 "{skill} was broken off before it ended (something hit us) - fighting first"
 msgstr "{skill} a été interrompu avant la fin (un coup reçu) - combat d'abord"
+
+msgid "{skill} was still going and the key stopped it - pressing it again"
+msgstr "{skill} était en cours et la touche l'a arrêté : nouvel appui"
 
 msgid ""
 "{skill} went out at {n} corpses in a row and the game never answered - trying again in 5 minutes"
