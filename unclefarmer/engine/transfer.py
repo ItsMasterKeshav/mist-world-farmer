@@ -63,7 +63,8 @@ if TYPE_CHECKING:
     from .bot import Bot
 
 GEAR_FILE = "merchant_gear.json"           # in data/
-SETTINGS_NAME = "transfer.json"            # beside settings.json
+SETTINGS_NAME = "_transfer_settings.json"  # in profiles/: an update never touches it
+OLD_SETTINGS = "transfer.json"             # beside settings.json, before 2026-11-29: read once
 STATE_NAME = "_transfer_state.json"        # in profiles/
 CHOOSE_AGENT = menus.CHOOSE_AGENT          # every choice here goes by its command: `choose <row> <col> <sig>`
 MERCHANTS = {"weapon_merchant": "Weapon", "armor_merchant": "Equipment"}     # -> the crystals they take
@@ -257,12 +258,15 @@ DEFAULTS: dict[str, Any] = {
 
 
 def settings_path() -> str:
-    """Beside settings.json (and chain.json): the transfer is the player's, not one character's."""
-    return os.path.join(os.path.dirname(paths.SETTINGS), SETTINGS_NAME)
+    """In the profiles folder, with the other files that are the player's own (an update leaves
+    the folder alone); the transfer is the player's, not one character's."""
+    return os.path.join(paths.PROFILES, SETTINGS_NAME)
 
 
 def load_settings() -> dict[str, Any]:
     data: object = json.read(settings_path(), None)
+    if data is None:                       # the first test builds kept it beside settings.json
+        data = json.read(os.path.join(os.path.dirname(paths.SETTINGS), OLD_SETTINGS), None)
     got: dict[str, Any] = dict(data) if json.is_object(data) else {}
     out = {**DEFAULTS, **{k: v for k, v in got.items() if k in DEFAULTS}}
     for key in ("gear", "target", "reserve", "per_lap"):

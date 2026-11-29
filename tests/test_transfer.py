@@ -134,6 +134,17 @@ def test_costs_are_read_ones_first_then_the_ones_seen_in_the_game() -> None:
 
 
 # ---------------------------------------------------------------- settings and state
+def test_settings_live_in_the_profiles_folder_and_an_old_file_is_read(tmp_path: Any) -> None:
+    import os
+
+    from unclefarmer import jsonio, paths
+    assert os.path.dirname(transfer.settings_path()) == paths.PROFILES
+    jsonio.save(os.path.join(os.path.dirname(paths.SETTINGS), "transfer.json"), {"payer": PAYER, "per_lap": 3})
+    assert transfer.load_settings()["payer"] == PAYER and transfer.load_settings()["per_lap"] == 3
+    transfer.save_settings({**transfer.DEFAULTS, "payer": MAIN})
+    assert transfer.load_settings()["payer"] == MAIN       # the new file from then on
+
+
 def test_settings_are_kept_within_bounds() -> None:
     transfer.save_settings({"payer": PAYER, "receiver": MAIN, "target": 9, "per_lap": 0, "reserve": -5, "gear": "x"})
     cfg = transfer.load_settings()
