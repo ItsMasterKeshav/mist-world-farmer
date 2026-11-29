@@ -1315,6 +1315,10 @@ The game automatically sends your character outside after 30 minutes. Uncle Farm
 
 Because the game does not allow you to leave and resume the same gathering session, the bot sells your collected items before entering each gang area.
 
+If a run starts while your character is already inside a gang's gathering area (you started the bot
+there, or the game was opened again after a disconnection), Uncle Farmer gathers there until the
+session ends instead of walking away, then goes on with the rest of the run.
+
 **Open-world gathering places**
 
 After checking the gang areas, Uncle Farmer can gather at one of your saved places or at a known gathering location in the game.
@@ -1344,6 +1348,11 @@ Uncle Farmer starts gathering in the same way you would manually:
 
 Once started, the game gathers automatically every two seconds. This continues until gathering is stopped or another skill or item is used.
 
+Any action or fight key stops gathering, and so does Right Ctrl on the skill while it is going: the
+game then asks nothing. So Uncle Farmer never presses anything on a skill that is still gathering,
+presses once more when its press stopped it, and starts gathering again right after a potion, a
+pet's command or a fight of its own, instead of waiting for the gathering to go quiet.
+
 In a gang gathering area, the bot lets the game handle gathering for the full 30-minute session.
 
 In an open-world area, monsters can appear and attack your character. Uncle Farmer protects you throughout the session. It uses potions and healing skills, fights monsters that attack, returns to the saved gathering position, and starts gathering again.
@@ -1357,6 +1366,11 @@ If there is less than 1,000 space available, it considers the bag too full to be
 A remaining space of 900 to 1,000 is considered safe. You can configure the selling behavior on the **Selling** tab.
 
 If the bag is too full, the bot tells you and sells items first if selling is enabled. It only leaves once enough space is available.
+
+**Put it in the Storehouse instead of selling it** (Selling tab) takes what is gathered to the
+nearest storehouse wherever the bot would sell it: before a gang's area, when the bag is full
+outside, and at the end. What the storehouse won't take stays in the bag; nothing is sold instead.
+**Always Sell Gathering Before Going Outside** still sells.
 
 This check is especially important for gang gathering areas. The bot cannot leave during the 30-minute session to sell items and then resume gathering.
 

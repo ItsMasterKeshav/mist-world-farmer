@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**Gathering: no lost seconds, and the Storehouse** (untested in game)
+
+- Any action or fight key stops a profession skill, and so does the use key on the skill while it
+  is going. The bot thought that key opened a "Stop" menu and took no menu for a start: now it
+  presses once more when its press stopped the skill, never touches a skill that is still
+  gathering, and starts it again right after a potion, a pet's command or a fight of its own
+  instead of nine seconds later.
+- A run that starts inside a gang's gathering area (after a disconnection, or started there)
+  gathers there until the half hour ends instead of walking away from it.
+- **Put it in the Storehouse instead of selling it** (Tools, Gathering, Selling): what is gathered
+  goes to the nearest storehouse wherever it would be sold.
+
 **Market: search my whole list** (untested in game)
 
 - **Search my whole list** (Tools, Market searcher and buyer) looks for every item of My list in

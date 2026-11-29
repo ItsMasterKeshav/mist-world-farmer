@@ -3935,6 +3935,10 @@ msgstr ""
 msgid "Program version: {v}"
 msgstr ""
 
+msgid ""
+"Pu&t it in the Storehouse instead of selling it (to sell at the market later)"
+msgstr ""
+
 msgid "Publish &as:"
 msgstr ""
 
@@ -6126,6 +6130,9 @@ msgstr ""
 msgid "already fed today"
 msgstr ""
 
+msgid "already in a gang's area: {skill} here until its half hour ends"
+msgstr ""
+
 msgid "already in a town - staying here"
 msgstr ""
 
@@ -6691,6 +6698,9 @@ msgid "couldn't put the PK mode back to {mode} - please set it by hand"
 msgstr ""
 
 msgid "couldn't put things on empty keys: {err}"
+msgstr ""
+
+msgid "couldn't put {item} in the storehouse: {why}"
 msgstr ""
 
 msgid "couldn't put {pet} away; keeping it out"
@@ -8270,6 +8280,9 @@ msgstr ""
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr ""
 
+msgid "put {n} gathered items in the storehouse"
+msgstr ""
+
 msgid "put {n} {item} into the storehouse"
 msgstr ""
 
@@ -8280,6 +8293,9 @@ msgid "putting on the talents for farming: {names}"
 msgstr ""
 
 msgid "putting the usual talents back on: {names}"
+msgstr ""
+
+msgid "putting what is gathered in the nearest storehouse"
 msgstr ""
 
 msgid "quick"
@@ -8964,6 +8980,9 @@ msgstr ""
 msgid "the bag is full - off to sell, then back to {place}"
 msgstr ""
 
+msgid "the bag is full - off to the storehouse, then back to {place}"
+msgstr ""
+
 msgid "the bag is full: load {load} of {max}"
 msgstr ""
 
@@ -9275,6 +9294,9 @@ msgid "the gang's area didn't let us in: {why}"
 msgstr ""
 
 msgid "the gang's area is under your {least}% saturation ({about})"
+msgstr ""
+
+msgid "the gang's area we were in"
 msgstr ""
 
 msgid "the gang's area: {about}"
@@ -10788,6 +10810,9 @@ msgstr ""
 msgid "{skill} stopped - starting it again"
 msgstr ""
 
+msgid "{skill} stopped by what the bot just did - starting it again"
+msgstr ""
+
 msgid "{skill} to jump ahead"
 msgstr ""
 
@@ -10796,6 +10821,9 @@ msgstr ""
 
 msgid ""
 "{skill} was broken off before it ended (something hit us) - fighting first"
+msgstr ""
+
+msgid "{skill} was still going and the key stopped it - pressing it again"
 msgstr ""
 
 msgid ""

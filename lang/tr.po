@@ -4022,6 +4022,10 @@ msgstr "Profil adı (&M):"
 msgid "Program version: {v}"
 msgstr "Program sürümü: {v}"
 
+msgid ""
+"Pu&t it in the Storehouse instead of selling it (to sell at the market later)"
+msgstr ""
+
 msgid "Publish &as:"
 msgstr ""
 
@@ -6311,6 +6315,9 @@ msgstr "bugün zaten yapıldı"
 msgid "already fed today"
 msgstr "bugün zaten beslendi"
 
+msgid "already in a gang's area: {skill} here until its half hour ends"
+msgstr ""
+
 msgid "already in a town - staying here"
 msgstr ""
 
@@ -6903,6 +6910,9 @@ msgstr "PK modu yeniden {mode} yapılamadı - lütfen elle ayarla"
 
 msgid "couldn't put things on empty keys: {err}"
 msgstr "boş tuşlara bir şey konamadı: {err}"
+
+msgid "couldn't put {item} in the storehouse: {why}"
+msgstr ""
 
 msgid "couldn't put {pet} away; keeping it out"
 msgstr "{pet} geri çağrılamadı; dışarıda kalıyor"
@@ -8531,6 +8541,9 @@ msgstr "muhtemelen bir zindan - yürüyerek çıkış yok"
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr "{code} ({what}) boş ifade tuşu {key} üzerine kondu"
 
+msgid "put {n} gathered items in the storehouse"
+msgstr ""
+
 msgid "put {n} {item} into the storehouse"
 msgstr "{n} {item} depoya kondu"
 
@@ -8541,6 +8554,9 @@ msgid "putting on the talents for farming: {names}"
 msgstr ""
 
 msgid "putting the usual talents back on: {names}"
+msgstr ""
+
+msgid "putting what is gathered in the nearest storehouse"
 msgstr ""
 
 msgid "quick"
@@ -9244,6 +9260,9 @@ msgstr "çanta dolu - çetenin alanından çıkılıyor"
 msgid "the bag is full - off to sell, then back to {place}"
 msgstr "çanta dolu - satmaya gidiliyor, sonra {place} yerine dönülecek"
 
+msgid "the bag is full - off to the storehouse, then back to {place}"
+msgstr ""
+
 msgid "the bag is full: load {load} of {max}"
 msgstr "çanta dolu: yük {load}/{max}"
 
@@ -9572,6 +9591,9 @@ msgid "the gang's area didn't let us in: {why}"
 msgstr "çetenin alanı içeri almadı: {why}"
 
 msgid "the gang's area is under your {least}% saturation ({about})"
+msgstr ""
+
+msgid "the gang's area we were in"
 msgstr ""
 
 msgid "the gang's area: {about}"
@@ -11145,6 +11167,9 @@ msgstr "{skill} boş beceri tuşu {key} üzerine kondu (sayfa {page})"
 msgid "{skill} stopped - starting it again"
 msgstr "{skill} durduruldu - yeniden başlatılıyor"
 
+msgid "{skill} stopped by what the bot just did - starting it again"
+msgstr ""
+
 msgid "{skill} to jump ahead"
 msgstr ""
 
@@ -11154,6 +11179,9 @@ msgstr ""
 msgid ""
 "{skill} was broken off before it ended (something hit us) - fighting first"
 msgstr "{skill} bitmeden kesildi (bir şey bize vurdu) - önce dövüşülüyor"
+
+msgid "{skill} was still going and the key stopped it - pressing it again"
+msgstr ""
 
 msgid ""
 "{skill} went out at {n} corpses in a row and the game never answered - trying again in 5 minutes"
