@@ -3392,6 +3392,10 @@ msgstr ""
 msgid "My list ({n})"
 msgstr ""
 
+msgid ""
+"My list is empty. Search for an item, or Remember this item, to add one."
+msgstr ""
+
 msgid "My own gang's (gangs pay less)"
 msgstr "De mi propia pandilla (las pandillas pagan menos)"
 
@@ -4452,6 +4456,9 @@ msgid "Search"
 msgstr ""
 
 msgid "Search &for:"
+msgstr ""
+
+msgid "Search my &whole list"
 msgstr ""
 
 msgid "Secret room"
@@ -7849,6 +7856,10 @@ msgid ""
 "market list made: {items} items in {lots} lots, {pages} pages, {min:.1f} minutes"
 msgstr ""
 
+msgid ""
+"market search mylist takes only pages=<n>: each item keeps its own most a unit"
+msgstr ""
+
 msgid "market seller needs seller IDs: market seller 1234,5678"
 msgstr ""
 
@@ -7912,6 +7923,12 @@ msgstr "mute: el juego deja de hablar (solo mi juego)."
 
 msgid "muted request"
 msgstr "petición silenciada"
+
+msgid "my list is empty: remember some items first"
+msgstr ""
+
+msgid "my whole list ({n} items)"
+msgstr ""
 
 msgid "near a boss"
 msgstr "cerca de un jefe"
@@ -8652,6 +8669,9 @@ msgid "reading the whole market..."
 msgstr ""
 
 msgid "reading {cat}"
+msgstr ""
+
+msgid "reading {cat} for {names}"
 msgstr ""
 
 msgid "reading {npc}'s menus"
@@ -10347,7 +10367,7 @@ msgid "write it as: login  or  login <character>"
 msgstr "escríbelo así: login  o  login <personaje>"
 
 msgid ""
-"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 msgstr ""
 
 msgid ""

@@ -1461,6 +1461,12 @@ by price, so the rows you are on never move away; **Status** says how far it has
 total is spoken when the search ends. **Stop** ends a search early and keeps what was found. Every item you search
 for goes into **My list**; **Remember this item** adds one without searching.
 
+**Search my whole list** looks for every item of My list in one go. Each category the items
+are in is read once, cheapest first (all goods when an item isn't on the market list), and each
+item keeps its own **Most a unit**, the one it was remembered with: a category stops being read
+once all its items are past their price. The finds come together in Results, and buying them
+keeps each item's own most a unit.
+
 **Buying.** In Results, tick each lot you want with Space, and set **How many of the selected
 lot** (equipment is always one). Press **Buy the ticked lots**: one question names the lots, the
 items and the gold coins in all, and nothing is bought before you say Yes. Each lot is found again
