@@ -117,8 +117,6 @@ class GamesMixin(FrameParts):
         asked = self.clock.time()
         self.games = games()
         self.games_read = asked
-        if self.snap is not None and self._stale_reading(*self.snap):
-            self.snap = None            # the list is newer: the poll reads the game again
         advertised = {pid: (port, secret) for port, pid, secret in agents()}
         confirmed = {pid for pid, _name, _where in self.games}
         # A crashed game can leave its port record behind and Windows can later reuse its PID.
@@ -132,6 +130,9 @@ class GamesMixin(FrameParts):
         for pid, run in self.runs.items():
             if pid not in listed:
                 self.games.append((pid, run.profile or run.character, None))
+        # (after those rows: a running game that missed this reading keeps its reading)
+        if self.snap is not None and self._stale_reading(*self.snap):
+            self.snap = None            # the list is newer: the poll reads the game again
         self.filling = True
         self.game_list.DeleteAllItems()
         for i, game in enumerate(self.games):
@@ -214,8 +215,10 @@ class GamesMixin(FrameParts):
         the game is hung, which a three-second read on the window's thread was not."""
         if self.destroyed or pid is None or self.snap_busy:
             return
-        if self.snap and self.snap[0] == pid and self.clock.time() - self.snap[2] <= 2.0:
+        answered = self.snap_answered
+        if answered is not None and answered[0] == pid and self.clock.time() - answered[1] <= 2.0:
             return              # like a fresh reading, a fresh failure: don't hammer the agent
+                                # (from the answer: a slow game's reading is older than 2 s on arrival)
         self.snap_busy = True
         game = pid
 
@@ -236,6 +239,7 @@ class GamesMixin(FrameParts):
         self.snap_busy = False
         if self.destroyed:
             return
+        self.snap_answered = (pid, self.clock.time())
         begun = self.clock.time() if begun is None else begun
         if self._stale_reading(pid, s, begun):
             return

@@ -957,3 +957,40 @@ def test_the_windows_own_lines_go_to_the_days_log_file_too() -> None:
         lines = f.read().splitlines()
     assert shown == ["The arnebia transfer stopped: why", "Stopping"]
     assert lines[-2].endswith("  The arnebia transfer stopped: why") and lines[-1].endswith("  Hero: Stopping")
+
+
+def test_a_slow_game_is_not_read_again_at_once_after_its_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The throttle counts from the answer: a reading that took 3 s is older than 2 s when it comes
+    back, and counting from the question started the next one at once, read after read."""
+    w: Any = Win(games=[(42, None, None)])  # pyright: ignore[reportArgumentType]
+    w.poll = lambda: None
+    started: list[int] = []
+    def thread(target: Callable[[], None], daemon: bool) -> SimpleNamespace:
+        return SimpleNamespace(start=lambda: started.append(1))
+    monkeypatch.setattr(games_part.threading, "Thread", thread)
+    asked = w.clock.time()
+    w.clock.advance(3.0)                                  # a slow game: 3 s for its answer
+    games_part.GamesMixin._got_snapshot(w, 42, None, asked)
+    games_part.GamesMixin.request_snapshot(w, 42)
+    assert started == []                                  # not straight away
+    w.clock.advance(2.5)
+    games_part.GamesMixin.request_snapshot(w, 42)
+    assert started == [1]
+
+
+def test_a_running_game_that_missed_the_list_keeps_its_reading(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A game with a bot running stays in the list when it is slow to answer; its reading stays too."""
+    hero = settings.character_profile("Hero", 7, "S1")
+    none: list[tuple[int, str | None, str | None]] = []
+    monkeypatch.setattr(games_part, "games", lambda: none)                    # it didn't answer this time
+    monkeypatch.setattr(games_part, "agents", lambda: [(9000, 42, "live")])
+    run = FakeRun(42, character="Hero")
+    run.profile = hero  # pyright: ignore[reportAttributeAccessIssue]
+    w: Any = Win(games=[(42, hero, "Tulip City")], runs={42: run})
+    reading = (42, _hero_reading(), w.clock.time())
+    w.snap = reading
+    w.clock.advance(1.0)
+
+    w.refresh_games()
+
+    assert w.games == [(42, hero, None)] and w.snap == reading

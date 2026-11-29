@@ -251,11 +251,14 @@ def left_map(b: Bot, mid: int) -> bool:
 def _through_the_entrance(b: Bot, gang: str | None) -> tuple[int, dict[str, Any]] | None:
     """Through the nearest Gang Entrance into a gang base (the outer hall's choice, its confirms),
     asked ENTRANCE_TRIES times: an NPC's menu that didn't come once came at the next ask in the
-    arnebia transfer. (the map left, where we stood there), or None when no try got in."""
+    arnebia transfer. Only a menu that didn't come is asked again: an open Gang Entrance menu
+    without the way in (no gang of that name, no outer hall) is the game's answer, final at once.
+    (the map left, where we stood there), or None when no try got in."""
     for attempt in range(1, ENTRANCE_TRIES + 1):
         town.visit(b, "gang_entrance")          # (leaves a gang base first when we are in one)
         mid = b.map_id()
         me = b.me()
+        menu_up = bool(b.dialog().get("open"))
         if _entrance_choice(b, gang):
             for _i in range(2):                  # "are you sure?" / an entry fee
                 d = b.dialog()
@@ -264,6 +267,10 @@ def _through_the_entrance(b: Bot, gang: str | None) -> tuple[int, dict[str, Any]
                 b.choose(town.CONFIRM)
             if left_map(b, mid):
                 return mid, me
+        else:
+            if menu_up:
+                b.close_dialogs()
+                return None                      # the menu was there without the way in: final
         b.close_dialogs()
         if b.map_id() != mid:                    # let in just after the wait: never walk out again
             return mid, me

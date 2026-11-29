@@ -200,8 +200,11 @@ def character_in(pid: int, timeout: float = 3.0) -> tuple[bool, str | None]:
             why = str(s.get("error") or "")
     except (AgentError, OSError, ValueError, KeyError, TypeError):
         return False, None
-    # nobody in: logged out (no character in the world) or the connection closed (login screen)
-    return (True, None) if why.startswith(("noplayer: id 0 ", "noworld")) else (False, None)
+    # nobody in: logged out (no character in the world), no world yet, or the connection closed
+    # (the login screen after Switch account, measured about 6 s after it); "noworld: entity map
+    # is null" is a moment in the middle of a change, as for the bot itself: read again
+    nobody = ("noplayer: id 0 ", "noworld: not logged in", "noworld: the game's connection is closed")
+    return (True, None) if why.startswith(nobody) else (False, None)
 
 
 def games() -> list[tuple[int, str | None, str | None]]:

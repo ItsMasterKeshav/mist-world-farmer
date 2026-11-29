@@ -441,8 +441,11 @@ def inner_hall(b: Bot) -> None:
         # Gang Entrance is asked again, ENTRANCE_TRIES times in all, before the hall is given up
         town.visit(b, "gang_entrance")
         mid = b.map_id()
+        menu_up = bool(b.dialog().get("open"))
         if b.choose(r"inner\s+hall") is None:
             why = no_hall
+            if menu_up:
+                break                            # the menu was there without the way in: final
         else:
             confirm(b)
             if crafting.left_map(b, mid) and crafting.in_gang(b):

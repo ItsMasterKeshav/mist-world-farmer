@@ -367,6 +367,8 @@ def test_a_connection_closed_mid_reply_stays_closed(monkeypatch: pytest.MonkeyPa
     ({"ok": False, "error": "noplayer: id 0 not in the entity map"}, (True, None)),       # logged out
     ({"ok": False, "error": "noworld: the game's connection is closed"}, (True, None)),   # login screen
     ({"ok": False, "error": "noplayer: id 27378 not in the entity map"}, (False, None)),  # changing map
+    ({"ok": False, "error": "noworld: entity map is null"}, (False, None)),               # mid-change
+    ({"ok": False, "error": "noworld: not logged in"}, (True, None)),                      # no world yet
     ({"ok": False, "error": "failed: something"}, (False, None)),
     ({"ok": True}, (False, None)),                                                        # no self
 ])

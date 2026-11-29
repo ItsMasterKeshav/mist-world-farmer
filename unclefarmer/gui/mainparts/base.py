@@ -110,6 +110,7 @@ class FrameParts(wx.Frame):
     names_busy: bool = False                # every game's character being read (keep_names)
     names_read: float = -1e9                 # when that was last asked
     games_read: float = -1e9                 # when the game list (refresh_games) was last read
+    snap_answered: tuple[int, float] | None = None   # (pid, when) the last reading came back: the throttle
     scanning: set[str]
     scanned: dict[str, float]               # character -> when it was last scanned
     pending_logins: dict[str, float]        # profile -> when automatic login opened its client
