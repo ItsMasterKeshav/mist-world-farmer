@@ -74,6 +74,8 @@ PER_LAP_MOST = 50
 WAIT = 3.0                                 # seconds for the next menu after a choice
 SETTLE = 4.0                               # seconds for the bag to show what a step brought (crystals: ~2 s)
 POLL = 0.1
+LIST_TRIES = 2                             # the Blacksmith's breakdown list asked for before giving up
+LIST_RETRY_GAP = 2.0                       # seconds between the two (the game's "you act too fast" is ~1 s)
 SAFETY = 1.15                              # the expected tries, plus this much, are kept back for each piece
 LIMIT_WAIT = 30 * 60.0                     # the merchant's "Repeated purchases too many": come back after this
 LIMIT_WAITS_MOST = 4                       # ... at most this many times in a row before the transfer ends
@@ -1019,6 +1021,34 @@ def take_out(b: Bot, lap: Lap) -> str:
 
 
 # ---------------------------------------------------------------- the main character: breaking and selling
+def _breakdown_list(b: Bot, uid: int, at_zero: bool) -> dict[str, Any] | None:
+    """The Blacksmith's Breakdown Equipment list once it shows this piece, or None (closed, with the
+    menu seen in logs/dialogs.log). Seen in a player's game: 16 pieces broken one after the other,
+    then the 17th wasn't on the list in time, and broken at once on the next Start - so a list
+    without the piece is asked for once more before the transfer stops. A piece at +0 (never on
+    the list) and "nothing to break down" from the Blacksmith are final at once."""
+    for attempt in range(1, LIST_TRIES + 1):
+        town.visit(b, "blacksmith")
+        home = wait_for(b, lambda t: has_cmd(t, is_(3)) and has_cmd(t, is_(1)))
+        if home is None:
+            raise Stopped(_("the Blacksmith's menu didn't open"))
+        since = chores.said_mark(b)
+        choose(b, home, lambda cmd: cmd == (3,), _("Breakdown Equipment"))
+        listed = wait_for(b, lambda t: has_cmd(t, lambda c, u=uid: c == (1, u)), before=home)
+        if listed is not None or at_zero:
+            return listed
+        seen = top_of(b)
+        if seen is not None:
+            b.note_dialog({"open": 1, "top": seen}, "arnebia transfer: piece %d not on the breakdown list" % uid)
+        if any(NOTHING_TO_BREAK.search(s) for s in chores.said_since(b, since)):
+            raise Stopped(_("the Blacksmith says there is nothing to break down - the piece is kept"))
+        b.close_dialogs()
+        if attempt < LIST_TRIES:
+            b.log(_("the Blacksmith didn't list the piece to break down - asking once more"))
+            b.sleep(LIST_RETRY_GAP)
+    return None
+
+
 def breakdown(b: Bot, lap: Lap) -> None:
     """Break the pieces taken out down at the Blacksmith, noting the crystals each gave (pending
     "breakdown" before the last confirm: the piece, its crystal and how many the bag had)."""
@@ -1029,22 +1059,14 @@ def breakdown(b: Bot, lap: Lap) -> None:
             lap.st.taken = [u for u in lap.st.taken if u != uid]
             lap.save()
             continue
-        town.visit(b, "blacksmith")
         try:
-            home = wait_for(b, lambda t: has_cmd(t, is_(3)) and has_cmd(t, is_(1)))
-            if home is None:
-                raise Stopped(_("the Blacksmith's menu didn't open"))
-            since = chores.said_mark(b)
-            choose(b, home, lambda cmd: cmd == (3,), _("Breakdown Equipment"))
-            listed = wait_for(b, lambda t: has_cmd(t, lambda c, u=uid: c == (1, u)), before=home)
+            listed = _breakdown_list(b, uid, level_of(row) < 1)
             if listed is None:
                 if level_of(row) < 1:
                     b.log(_("a piece at +0 can't be broken down - left in the bag"), speak=True)
                     lap.st.taken = [u for u in lap.st.taken if u != uid]
                     lap.save()
                     continue
-                if any(NOTHING_TO_BREAK.search(s) for s in chores.said_since(b, since)):
-                    raise Stopped(_("the Blacksmith says there is nothing to break down - the piece is kept"))
                 raise Stopped(_("the Blacksmith didn't list the piece to break down"))
             m = GETS.search(texts(listed))
             gives = int(m.group(1)) if m else level_of(row)

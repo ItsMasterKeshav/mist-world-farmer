@@ -9596,6 +9596,9 @@ msgstr "le Blacksmith n'a pas demandé de confirmer une deuxième fois"
 msgid "the Blacksmith didn't list the piece to break down"
 msgstr "le Blacksmith n'a pas listé l'objet à casser"
 
+msgid "the Blacksmith didn't list the piece to break down - asking once more"
+msgstr "le Blacksmith n'a pas listé l'objet à casser - nouvelle demande"
+
 msgid "the Blacksmith says there is nothing to break down - the piece is kept"
 msgstr "le Blacksmith dit qu'il n'y a rien à casser - l'objet est gardé"
 

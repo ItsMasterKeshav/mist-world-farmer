@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Arnebia transfer and character chain: the change of character no longer stops** (seen in two
+players' games, the cause found with the game read every tenth of a second)
+
+- Half a second after Switch account, the window wrote the character that had just left back into
+  its game's row, from a reading of a few seconds before; the transfer and the chain then logged it
+  out a second time at the login screen and stopped ("logging out didn't work (the setting menu
+  didn't open)"). A reading older than the game list no longer changes a row.
+- A piece missing from the Blacksmith's Breakdown Equipment list is asked for once more before the
+  transfer stops (one player's 17th piece wasn't on it in time, and broke at once on the next
+  Start); the list seen goes to logs\dialogs.log.
+- The window's own lines (a tool, the transfer, the chain) go to today's log file too, with the
+  time: a stopped transfer said why only in the window.
+
 **The Assassin fights like an Assassin** (untested in game - worked out from the skill and talent texts)
 
 - Kidney Strike and Leap Gouge open 10 seconds of certain critical hits, and Relentless Slash (its

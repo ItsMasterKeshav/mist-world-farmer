@@ -733,3 +733,46 @@ def test_a_take_out_slow_to_show_is_settled_by_the_next_half(world: World, monke
     transfer.take(as_bot(main(w)))
     st = state()
     assert st.pieces == 2 and not st.receiving()
+
+
+# ---------------------------------------------------------------- a breakdown list without the piece
+def _smith_list_misses(w: World, times: int) -> list[int]:
+    """The Blacksmith's breakdown list comes up empty the first `times` times it is asked for."""
+    real_rows, real_open = w._rows_smith_list, w._on_smith  # pyright: ignore[reportPrivateUsage]
+    opened: list[int] = []
+
+    def open_list(s: tuple[Any, ...], cmd: tuple[int, ...]) -> None:
+        opened.append(1)
+        real_open(s, cmd)
+
+    def rows(s: tuple[Any, ...]) -> list[list[dict[str, Any]]]:
+        return [[{"options": ["(nothing yet)"], "flags": 0}]] if len(opened) <= times else real_rows(s)
+    w._on_smith = open_list  # pyright: ignore[reportPrivateUsage]
+    w._rows_smith_list = rows  # pyright: ignore[reportPrivateUsage]
+    return opened
+
+
+def test_a_piece_missing_once_from_the_breakdown_list_is_asked_for_again(world: World) -> None:
+    """Seen in a player's game: 16 pieces broken, then the 17th wasn't on the list in time (and
+    broken at once on the next Start)."""
+    w = world
+    transfer.give(as_bot(payer(w)))
+    _smith_list_misses(w, 1)
+    b = main(w)
+    transfer.take(as_bot(b))
+    st = state()
+    assert st.pieces == 2 and not st.receiving() and st.taken == []
+    assert any("asking once more" in line for line in b.logged)
+    assert any("not on the breakdown list" in why for why in b.noted)   # the menu seen, in dialogs.log
+
+
+def test_a_piece_missing_twice_from_the_breakdown_list_stops_with_it_kept(world: World) -> None:
+    w = world
+    transfer.give(as_bot(payer(w)))
+    _smith_list_misses(w, 99)
+    b = main(w)
+    with pytest.raises(Stopped, match="didn't list the piece"):
+        transfer.take(as_bot(b))
+    st = state()
+    assert len(st.taken) == 2 and st.pieces == 0          # nothing lost: the next Start breaks them
+    assert sum("not on the breakdown list" in why for why in b.noted) == transfer.LIST_TRIES

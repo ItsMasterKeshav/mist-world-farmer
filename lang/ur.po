@@ -9543,6 +9543,10 @@ msgstr "Blacksmith ne doosri baar tasdeeq nahi poochi"
 msgid "the Blacksmith didn't list the piece to break down"
 msgstr "Blacksmith ne todne wali cheez nahi dikhayi"
 
+msgid "the Blacksmith didn't list the piece to break down - asking once more"
+msgstr ""
+"Blacksmith ne todne wali cheez nahi dikhayi - ek baar aur pooch rahe hain"
+
 msgid "the Blacksmith says there is nothing to break down - the piece is kept"
 msgstr "Blacksmith kehta hai todne ko kuch nahi - cheez rakhi gayi"
 

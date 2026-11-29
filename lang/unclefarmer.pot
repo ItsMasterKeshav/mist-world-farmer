@@ -9075,6 +9075,9 @@ msgstr ""
 msgid "the Blacksmith didn't list the piece to break down"
 msgstr ""
 
+msgid "the Blacksmith didn't list the piece to break down - asking once more"
+msgstr ""
+
 msgid "the Blacksmith says there is nothing to break down - the piece is kept"
 msgstr ""
 
