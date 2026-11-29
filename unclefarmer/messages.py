@@ -604,6 +604,10 @@ class Messenger(threading.Thread):
             if chain_active is not None and self.host.call(chain_active, self.pid) is True:
                 self.host.call(self.host.stop_bot, self.pid)     # between two characters: the chain itself
                 return _("Stopping the character chain.")
+            transfer_active: Callable[[int], bool] | None = getattr(self.host, "transfer_active", None)
+            if transfer_active is not None and self.host.call(transfer_active, self.pid) is True:
+                self.host.call(self.host.stop_bot, self.pid)     # between its two halves: the transfer itself
+                return _("Stopping the arnebia transfer.")
             return _("The bot isn't running.")
         self.host.call(self.host.stop_bot, self.pid)
         return _("Stopping.")

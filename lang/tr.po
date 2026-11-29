@@ -82,6 +82,9 @@ msgstr "Y&abancılara cevap ver:"
 msgid "&Apply profile"
 msgstr "Profili uygul&a"
 
+msgid "&Arnebia transfer"
+msgstr ""
+
 msgid "&Assistant (it kills for you; you can't fight in there):"
 msgstr "&Asistan (senin yerine öldürür; orada sen dövüşemezsin):"
 
@@ -233,6 +236,9 @@ msgstr "&Etkin"
 
 msgid "&End:"
 msgstr "Bitiş: (&E)"
+
+msgid "&Enhance each piece to (+1 to +5):"
+msgstr ""
 
 msgid "&Equipment Enhancer"
 msgstr "&Ekipman Geliştirici"
@@ -1173,6 +1179,9 @@ msgstr "Başka bir karakter"
 msgid "Another gang's, by its name"
 msgstr "Başka bir çetenin, adıyla"
 
+msgid "Another gang's, by name"
+msgstr ""
+
 msgid ""
 "Another program is using {keys}, so {action} works only in Uncle Farmer."
 msgstr ""
@@ -1218,6 +1227,22 @@ msgid ""
 "Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
 msgstr ""
 "Tükenen eşyalara harcanan arnebia (kayıtlı fiyatlardan; satın alınan eşyalar burada sayılmaz):"
+
+msgid "Arnebia the payer always &keeps:"
+msgstr ""
+
+msgid "Arnebia transfer"
+msgstr ""
+
+msgid "Arnebia transfer: logging {old} out for {new}"
+msgstr ""
+
+msgid ""
+"Arnebia transfer: the merchant sells no more for now - going on at {time}"
+msgstr ""
+
+msgid "Arnebia transfer: {name} {what}"
+msgstr ""
 
 msgid "As File, Settings, Speech and language says"
 msgstr "Dosya, Ayarlar, Konuşma ve dil'de olduğu gibi"
@@ -1329,6 +1354,9 @@ msgstr ""
 msgid "Break them now?"
 msgstr ""
 
+msgid "Breakdown Equipment"
+msgstr ""
+
 msgid "Breaking can't be undone."
 msgstr ""
 
@@ -1363,6 +1391,9 @@ msgid "Build the S&upply Camp under construction"
 msgstr ""
 
 msgid "Busy - in a character chain. Send stop first."
+msgstr ""
+
+msgid "Busy - in the arnebia transfer. Send stop first."
 msgstr ""
 
 msgid "Busy - send stop first."
@@ -1604,9 +1635,16 @@ msgstr "Bir iletişim kutusunda seç"
 msgid "Choose the Mist World folder (the one with mw.exe)"
 msgstr "Mist World klasörünü seç (mw.exe'nin olduğu)"
 
+msgid "Choose the payer and the main character."
+msgstr ""
+
 msgid "Choose the pet to rebirth, or untick pet rebirth."
 msgstr ""
 "Yeniden doğacak evcil hayvanı seç ya da evcil hayvan yeniden doğuşunun işaretini kaldır."
+
+msgid ""
+"Choose the piece to enhance (or scan the payer first: Character, Scan now)."
+msgstr ""
 
 msgid "Choose where to go first."
 msgstr "Önce nereye gidileceğini seç."
@@ -1693,6 +1731,9 @@ msgid "Commands: {list}"
 msgstr "Komutlar: {list}"
 
 msgid "Common"
+msgstr ""
+
+msgid "Confirm"
 msgstr ""
 
 msgid "Connected"
@@ -2032,6 +2073,9 @@ msgid "E&xport character settings"
 msgstr "Karakter ayarlarını dışa aktar (&X)"
 
 msgid "Each from its own recipe"
+msgstr ""
+
+msgid "Each piece, &on average:"
 msgstr ""
 
 msgid "Each sound needs an ID, a name, and a mute setting."
@@ -2798,6 +2842,10 @@ msgstr "Uncle Farmer'ın ana penceresinde"
 msgid "In all"
 msgstr ""
 
+msgid ""
+"In hand: {bought} pieces with the payer, {stored} in the Soul Storehouse, {taken} with the main character, {crystals} crystals and {shards} shards still to sell."
+msgstr ""
+
 msgid "In the bag: {n} {gem}."
 msgstr "Çantada: {n} {gem}."
 
@@ -2869,6 +2917,9 @@ msgid "Items with no rule: touch &only what this run picked up"
 msgstr "Kuralı &olmayan eşyalar: yalnızca bu çalışmada toplananlara dokun"
 
 msgid "Its Autopilot day"
+msgstr ""
+
+msgid "Its own gang's (cheaper)"
 msgstr ""
 
 msgid "JSON files (*.json)|*.json"
@@ -2990,6 +3041,9 @@ msgstr "Öldürülen son canavar: {name}"
 
 msgid "Last run: {r}"
 msgstr "Son çalışma: {r}"
+
+msgid "Last: {note}"
+msgstr ""
 
 msgid "Leading a team"
 msgstr ""
@@ -3359,6 +3413,10 @@ msgstr "Atılacaklara taşı (&W)"
 msgid "Move to throw a&way"
 msgstr "Atılacaklara taşı (&W)"
 
+msgid ""
+"Moves arnebia from a character made for paying to your main character of the same account, at a loss: the payer buys pieces of equipment from the Weapon or Armor Merchant, enhances them at the Forger and puts them in the Soul Storehouse of Giant Rock City; the main character takes them out, breaks them down at the Blacksmith, breaks the crystals into shards and sells them. One character after the other in the game selected when it starts, lap after lap, until the payer can't pay for another piece. Nothing of yours is touched: only the pieces, crystals and shards of the transfer. Stop stops it; Start carries on where it was."
+msgstr ""
+
 msgid "Moving on to the next character of the chain."
 msgstr ""
 
@@ -3523,6 +3581,9 @@ msgstr "Evcil hayvan yok"
 msgid "No pet out"
 msgstr "Dışarıda evcil hayvan yok"
 
+msgid "No piece the payer can use is known yet."
+msgstr ""
+
 msgid "No plan called {name}."
 msgstr "{name} adında bir plan yok."
 
@@ -3621,6 +3682,9 @@ msgstr "Henüz kazanılmış bir şey yok."
 
 msgid "Nothing has happened yet."
 msgstr "Henüz hiçbir şey olmadı."
+
+msgid "Nothing in hand."
+msgstr ""
 
 msgid "Nothing to do: no gems or shards in the bag yet."
 msgstr "Yapacak bir şey yok: Çantada henüz mücevher veya parça yok."
@@ -3909,6 +3973,9 @@ msgstr ""
 msgid "Pick someone in People, or type a name or id in New chat first."
 msgstr "Önce Kişiler'den birini seç ya da Yeni sohbet'e bir ad veya kimlik yaz."
 
+msgid "Pieces &bought in a lap, at most:"
+msgstr ""
+
 msgid "Pla&n:"
 msgstr "Pla&n:"
 
@@ -4019,6 +4086,9 @@ msgid "Program version: {v}"
 msgstr "Program sürümü: {v}"
 
 msgid "Publish &as:"
+msgstr ""
+
+msgid "Purchase"
 msgstr ""
 
 msgid "Put each highland on its own &line (gang announcement only)"
@@ -4311,6 +4381,9 @@ msgstr "Beceriler: (&K)"
 msgid "S&peak incoming messages:"
 msgstr "Gelen mesajları seslendir: (&P)"
 
+msgid "S&tart the transfer"
+msgstr ""
+
 msgid "S&top"
 msgstr "Durdur (&T)"
 
@@ -4322,6 +4395,9 @@ msgstr "Depola (&T):"
 
 msgid "STOPPED: {why}"
 msgstr "DURDURULDU: {why}"
+
+msgid "Sa&ve"
+msgstr ""
 
 msgid "Saturation"
 msgstr ""
@@ -4503,6 +4579,9 @@ msgstr ""
 msgid "Send wait and 1 to 999 minutes, for example: wait 45"
 msgstr ""
 
+msgid "Set the arnebia transfer up first: Tools, Arnebia transfer."
+msgstr ""
+
 msgid "Set the attack &range myself"
 msgstr "Saldı&rı menzilini kendim ayarlayayım"
 
@@ -4646,6 +4725,10 @@ msgstr "Kar tanesi prensi"
 msgid "Snowflake princess"
 msgstr "Kar tanesi prensesi"
 
+msgid ""
+"So far: the payer spent {spent}, the main character received {received} ({share}%), {n} pieces in {laps} laps."
+msgstr ""
+
 msgid "Sold:"
 msgstr "Satılanlar:"
 
@@ -4775,8 +4858,18 @@ msgstr "Botu başlat veya durdur (bir oyun penceresinde: o oyunun botu)"
 msgid "Start the c&hain"
 msgstr ""
 
+msgid "Start the totals &again"
+msgstr ""
+
+msgid ""
+"Start the totals again? What is in hand (pieces, crystals, shards) is kept and handed over as before."
+msgstr ""
+
 msgid "Starting"
 msgstr "Başlıyor"
+
+msgid "Starting the arnebia transfer: {payer} to {main}."
+msgstr ""
 
 msgid "Starting the character chain."
 msgstr ""
@@ -4892,6 +4985,9 @@ msgstr "Duruyor"
 
 msgid "Stopping every bot"
 msgstr "Tüm botlar durduruluyor"
+
+msgid "Stopping the arnebia transfer."
+msgstr ""
 
 msgid "Stopping the character chain."
 msgstr ""
@@ -5040,6 +5136,9 @@ msgid ""
 "That game is in a character chain: stop the chain first (Stop, Shift+F5)."
 msgstr ""
 
+msgid "That game is in the arnebia transfer: stop it first (Stop, Shift+F5)."
+msgstr ""
+
 msgid ""
 "That is longer than the game's 200 characters: it goes in {n} parts, one every 2 seconds (3 on Global), as fast as the game allows."
 msgstr ""
@@ -5072,6 +5171,12 @@ msgstr "O saat çoktan geçti: daha sonraki bir saat seç."
 
 msgid "That was too short to send - hold on a little longer."
 msgstr "Göndermek için çok kısaydı - biraz daha uzun bas."
+
+msgid "The &main character (receives it):"
+msgstr ""
+
+msgid "The &payer (its arnebia goes):"
+msgstr ""
 
 msgid ""
 "The Log tab in the main window always shows a run's lines. This level is for the log files, which also take the app's own warnings and the crashes with their tracebacks."
@@ -5107,6 +5212,47 @@ msgstr "Ajan henüz oyuna yüklenmedi. Önce Ayarlar'dan yükle."
 msgid "The area is now 40 tiles around you."
 msgstr "Alan artık çevrendeki 40 kare."
 
+msgid "The arnebia transfer is already going."
+msgstr ""
+
+msgid ""
+"The arnebia transfer is over ({why}): the payer spent {spent}, the main character received {received} ({share}%), {lost} lost on the way; {n} pieces in {laps} laps."
+msgstr ""
+
+msgid "The arnebia transfer stopped."
+msgstr ""
+
+msgid "The arnebia transfer stopped. Start carries on where it was."
+msgstr ""
+
+msgid "The arnebia transfer stopped: another bot is running in its game."
+msgstr ""
+
+msgid "The arnebia transfer stopped: its characters were changed."
+msgstr ""
+
+msgid "The arnebia transfer stopped: its game isn't running any more."
+msgstr ""
+
+msgid "The arnebia transfer stopped: logging out didn't answer"
+msgstr ""
+
+msgid "The arnebia transfer stopped: logging out didn't work ({why})"
+msgstr ""
+
+msgid ""
+"The arnebia transfer stopped: the game was lost. Open it again, then Start carries on where it was."
+msgstr ""
+
+msgid "The arnebia transfer stopped: the half of {name} never started"
+msgstr ""
+
+msgid "The arnebia transfer stopped: two halves in a row did nothing ({why})."
+msgstr ""
+
+msgid "The arnebia transfer stopped: {why}. Start carries on where it was."
+msgstr ""
+
 msgid "The bag is full at (% of its load):"
 msgstr "Çantanın dolu sayılacağı yük yüzdesi:"
 
@@ -5118,6 +5264,12 @@ msgstr ""
 
 msgid "The best one on my hotkeys"
 msgstr "Kısayol tuşlarımdaki en iyisi"
+
+msgid "The best weapon for the payer (scan it first: Character, Scan now)"
+msgstr ""
+
+msgid "The best weapon for the payer ({name})"
+msgstr ""
 
 msgid "The bot decides"
 msgstr "Bot karar verir"
@@ -5342,6 +5494,12 @@ msgstr ""
 msgid "The listener is busy or disconnected. Try again."
 msgstr "Dinleyici meşgul ya da bağlantısı kesik. Yeniden dene."
 
+msgid "The main character's Gem C&raftsman:"
+msgstr ""
+
+msgid "The main character's ot&her gang, by name:"
+msgstr ""
+
 msgid "The market"
 msgstr ""
 
@@ -5357,6 +5515,18 @@ msgstr "En yakın şehrin"
 
 msgid "The nearest map where no monsters spawn."
 msgstr "Canavar çıkmayan en yakın harita."
+
+msgid "The p&iece to enhance:"
+msgstr ""
+
+msgid "The payer and the main character must be two characters."
+msgstr ""
+
+msgid "The payer's &Forger and Gem Craftsman:"
+msgstr ""
+
+msgid "The payer's other &gang, by name:"
+msgstr ""
 
 msgid ""
 "The pet's rows count only with a pet ticked in Character, Settings, and the blue potions only for a character that uses MP. Between two caves the bot tops up again."
@@ -5406,6 +5576,9 @@ msgstr "Betik kaydedildi ama eski dosya silinemedi: {err}"
 msgid "The script's login character is not a known saved character: {name}"
 msgstr "Betiğin login karakteri bilinen kayıtlı bir karakter değil: {name}"
 
+msgid "The settings couldn't be saved: {err}"
+msgstr ""
+
 msgid "The shards are worth about {total} arnebia at the last seen prices."
 msgstr ""
 
@@ -5442,6 +5615,9 @@ msgid ""
 msgstr ""
 "Atılacaklar listesi boş. Önce Karakter, Çanta ve sarf malzemeleri'nde neyin atılacağını seç."
 
+msgid "The totals start again."
+msgstr ""
+
 msgid "The town storehouse"
 msgstr ""
 
@@ -5453,6 +5629,10 @@ msgstr "Tetikleyici sırası ayarları geçersiz."
 
 msgid "The trigger's enabled setting must be true or false."
 msgstr "Tetikleyicinin etkin ayarı true ya da false olmalı."
+
+msgid ""
+"The two characters must be on the same account: the Soul Storehouse is shared by an account's characters only."
+msgstr ""
 
 msgid "The update couldn't start: {why}"
 msgstr "Güncelleme başlatılamadı: {why}"
@@ -5735,6 +5915,9 @@ msgstr ""
 msgid "Type one or more seller IDs."
 msgstr ""
 
+msgid "Type the gang's name, or choose another place."
+msgstr ""
+
 msgid "Type the name of the gang whose craftsmen to use."
 msgstr "Ustaları kullanılacak çetenin adını yaz."
 
@@ -5999,6 +6182,9 @@ msgstr "Rastgele dolaş"
 msgid "Warnings and errors"
 msgstr "Uyarılar ve hatalar"
 
+msgid "Weapon"
+msgstr ""
+
 msgid "Wednesday"
 msgstr "Çarşamba"
 
@@ -6081,6 +6267,9 @@ msgstr "Nerede"
 
 msgid "Where it is"
 msgstr "Olduğu yerde"
+
+msgid "Where the transfer i&s:"
+msgstr ""
 
 msgid "Where to end"
 msgstr "Nerede bitsin"
@@ -6233,6 +6422,30 @@ msgstr "bir canavar"
 
 msgid "a number the Gem Craftsman will tell"
 msgstr "Mücevher Ustasının söyleyeceği bir sayı"
+
+msgid "a piece at +0 can't be broken down - left in the bag"
+msgstr ""
+
+msgid "a piece taken out of the Soul Storehouse didn't show in the bag"
+msgstr ""
+
+msgid "a piece the transfer bought isn't in the bag any more - left out"
+msgstr ""
+
+msgid ""
+"a piece the transfer put in the Soul Storehouse isn't there any more - left out"
+msgstr ""
+
+msgid "a piece the transfer took out isn't in the bag any more - left out"
+msgstr ""
+
+msgid ""
+"a piece went into the Soul Storehouse, and {k} new ones of that name are there: none is taken for the transfer's - take it out by hand"
+msgstr ""
+
+msgid ""
+"a rune is ticked on the Forger's page and wouldn't come off - nothing was forged"
+msgstr ""
 
 msgid "a skill with no name"
 msgstr "adsız bir beceri"
@@ -6470,6 +6683,9 @@ msgstr "bloklar çok derin iç içe ({max} üstü)"
 msgid "blue"
 msgstr "mavi"
 
+msgid "bought {item} for {n} arnebia"
+msgstr ""
+
 msgid "bought {n} for {cost} gold coins"
 msgstr ""
 
@@ -6492,6 +6708,9 @@ msgid "bought {n} {shard}: the spare arnebia pays for no more"
 msgstr "{n} {shard} satın alındı: boştaki arnebia daha fazlasına yetmiyor"
 
 msgid "breaking gems"
+msgstr ""
+
+msgid "broke a piece down into {n} {crystal}"
 msgstr ""
 
 msgid "broke {n} gems and crystals"
@@ -6743,6 +6962,9 @@ msgid ""
 "come: I walk to you. Best: press E, copy it with Shift+C and send come and what you copied. come and a map's name works too."
 msgstr ""
 "come: Yanına yürürüm. En iyisi: E'ye bas, Shift+C ile kopyala ve come ile kopyaladığını gönder. come ve bir harita adı da olur."
+
+msgid "confirm"
+msgstr ""
 
 msgid "construction report published"
 msgstr ""
@@ -7034,6 +7256,9 @@ msgid ""
 msgstr ""
 "demonized elitler veya birine çok yakın olanlar, karakter ayarlarına göre bırakıldı"
 
+msgid "deposit equipment"
+msgstr ""
+
 msgid "died and came back outside {map}"
 msgstr "öldüm ve {map} dışında geri geldim"
 
@@ -7109,6 +7334,9 @@ msgid ""
 "end_at takes start, safe, hearthstone, here, or a map (and 'at x,y'): {what}"
 msgstr ""
 "end_at şunları alır: start, safe, hearthstone, here ya da bir harita (ve 'at x,y'): {what}"
+
+msgid "enhance equipment"
+msgstr ""
 
 msgid "enhancing equipment"
 msgstr "ekipman geliştiriliyor"
@@ -7757,6 +7985,9 @@ msgstr "{n} {gem} yapıldı; çantada {have}"
 msgid "made {n} {potion} for {fee} arnebia"
 msgstr ""
 
+msgid "main character"
+msgstr ""
+
 msgid "make {n} batches of {potion}"
 msgstr ""
 
@@ -7896,6 +8127,9 @@ msgstr ""
 msgid "no construction report yet: scan first"
 msgstr ""
 
+msgid "no crystals could be made for the pieces"
+msgstr ""
+
 msgid "no daily chores to do: turn some on in Tools, Daily chores"
 msgstr "yapılacak günlük iş yok: Araçlar, Günlük işler'den bazılarını aç"
 
@@ -7989,6 +8223,10 @@ msgid ""
 "no pet ticked in Character, Settings - looking after {pet}, the one out now"
 msgstr ""
 "Karakter, Ayarlar'da evcil hayvan işaretli değil - şu an dışarıda olan {pet} ile ilgileniliyor"
+
+msgid ""
+"no piece of equipment the payer can use is known - scan the payer (Character, Scan now) or choose a piece in Tools, Arnebia transfer"
+msgstr ""
 
 msgid "no potions"
 msgstr "iksir yok"
@@ -8291,6 +8529,9 @@ msgstr "{gem} yapmak için bir şey kalmadı"
 msgid "nothing left to make {gem} from, and getting more {shard} is off"
 msgstr "{gem} yapmak için bir şey kalmadı ve daha fazla {shard} almak kapalı"
 
+msgid "nothing more to hand over"
+msgstr ""
+
 msgid "nothing of the collection was sold"
 msgstr "koleksiyondan hiçbir şey satılmadı"
 
@@ -8470,6 +8711,12 @@ msgstr ""
 msgid "paused"
 msgstr "duraklatıldı"
 
+msgid "payer"
+msgstr ""
+
+msgid "pays (buys, enhances, stores)"
+msgstr ""
+
 msgid "pet amiability {n} - {item}"
 msgstr "evcil hayvan sevgisi {n} - {item}"
 
@@ -8513,6 +8760,9 @@ msgstr "muhtemelen bir zindan - yürüyerek çıkış yok"
 
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr "{code} ({what}) boş ifade tuşu {key} üzerine kondu"
+
+msgid "put {n} pieces in the Soul Storehouse"
+msgstr ""
 
 msgid "put {n} {item} into the storehouse"
 msgstr "{n} {item} depoya kondu"
@@ -8691,6 +8941,9 @@ msgstr "gizli oda: {name} ile arnebia paylaşıldı"
 msgid "secret room: {who}"
 msgstr "gizli oda: {who}"
 
+msgid "see the log"
+msgstr ""
+
 msgid "selecting"
 msgstr "seçiliyor"
 
@@ -8714,6 +8967,9 @@ msgstr ""
 
 msgid "set it up first: Tools, {tool}"
 msgstr "önce ayarla: Araçlar, {tool}"
+
+msgid "set the arnebia transfer up first: Tools, Arnebia transfer"
+msgstr ""
 
 msgid "set your target as the team's navigation target"
 msgstr "hedefini takımın yön hedefi yap"
@@ -8822,6 +9078,9 @@ msgstr "sound_wait için en az bir ses kimliği ya da all gerekli."
 
 msgid "stand still"
 msgstr "yerinde dur"
+
+msgid "start forging"
+msgstr ""
 
 msgid ""
 "start: I start the plan I ran last. start and a plan's name starts that plan, for example: start wolves"
@@ -8964,6 +9223,12 @@ msgstr "{n} haritanın keşfi"
 msgid "surveying {map}: {n} stops"
 msgstr "{map} keşfediliyor: {n} durak"
 
+msgid "take out"
+msgstr ""
+
+msgid "takes out, breaks down and sells"
+msgstr ""
+
 msgid "taking {pet} into the dungeons (Tools, Dungeons)"
 msgstr "{pet} zindanlara götürülüyor (Araçlar, Zindanlar)"
 
@@ -9038,14 +9303,42 @@ msgstr ""
 msgid "the Animal Shed has nothing to feed now"
 msgstr "Hayvan Kulübesi'nde şu an beslenecek bir şey yok"
 
+msgid "the Blacksmith didn't ask to confirm"
+msgstr ""
+
+msgid "the Blacksmith didn't ask to confirm a second time"
+msgstr ""
+
+msgid "the Blacksmith didn't list the piece to break down"
+msgstr ""
+
+msgid "the Blacksmith says there is nothing to break down - the piece is kept"
+msgstr ""
+
+msgid "the Blacksmith's menu didn't open"
+msgstr ""
+
+msgid ""
+"the Forger asks for Level {lv} {kind} Enhance Crystals for {item}, not the ones the transfer makes - nothing was forged"
+msgstr ""
+
 msgid "the Forger didn't list {item} (is it equipped or in the bag?)"
 msgstr "Dökümcü {item} eşyasını listelemedi (kuşanılmış mı, çantada mı?)"
 
 msgid "the Forger didn't say which crystal {item} needs - skipping it"
 msgstr "Dökümcü {item} için hangi kristalin gerektiğini söylemedi - atlanıyor"
 
+msgid "the Forger doesn't list a piece the transfer bought ({item})"
+msgstr ""
+
 msgid "the Forger has no enhance equipment"
 msgstr "Dökümcü'de ekipman geliştirme yok"
+
+msgid "the Forger's menu didn't open"
+msgstr ""
+
+msgid "the Forger's page for {item} didn't come up"
+msgstr ""
 
 msgid "the Gang Entrance didn't let us in"
 msgstr ""
@@ -9071,6 +9364,9 @@ msgid "the Gem Craftsman didn't ask how many {gem} to make"
 msgstr "Mücevher Ustası kaç tane {gem} yapacağını sormadı"
 
 msgid "the Gem Craftsman didn't ask how many {item} to break"
+msgstr ""
+
+msgid "the Gem Craftsman didn't break the {crystal}"
 msgstr ""
 
 msgid "the Gem Craftsman didn't list {gem}"
@@ -9167,6 +9463,9 @@ msgstr ""
 msgid "the Secret room Manager summoned no assistant"
 msgstr "Gizli oda yöneticisi asistan çağırmadı"
 
+msgid "the Shard Broker took {k} of the {n} {shard}"
+msgstr ""
+
 msgid "the Shard Market"
 msgstr "Parça pazarı"
 
@@ -9196,12 +9495,35 @@ msgstr ""
 msgid "the Shard Market's list didn't open again - bought {n} {shard}"
 msgstr "Parça pazarının listesi yeniden açılmadı - {n} {shard} satın alındı"
 
+msgid "the Soul Storehouse didn't list a piece to put in - kept in the bag"
+msgstr ""
+
+msgid "the Soul Storehouse didn't take a piece - kept in the bag"
+msgstr ""
+
+msgid "the Soul Storehouse is full"
+msgstr ""
+
+msgid ""
+"the Soul Storehouse took a piece the bag still shows - settled at the next start"
+msgstr ""
+
+msgid "the Soul Storehouse's list didn't open - nothing was taken"
+msgstr ""
+
+msgid "the Soul Storehouse's menu didn't open"
+msgstr ""
+
 msgid "the agent can't read menus by layout (agent {n} or newer needed)"
 msgstr ""
 "ajan menüleri düzenine göre okuyamıyor (ajan {n} ya da daha yenisi gerekli)"
 
 msgid "the app wasn't running then"
 msgstr "uygulama o sırada çalışmıyordu"
+
+msgid ""
+"the arnebia transfer needs the newer agent: close Mist World and open it again"
+msgstr ""
 
 msgid "the bag"
 msgstr "çanta"
@@ -9398,6 +9720,12 @@ msgstr ""
 msgid "the game didn't say this character left {team}"
 msgstr ""
 
+msgid "the game didn't say what equipment the bag holds - nothing was changed"
+msgstr ""
+
+msgid "the game didn't say what the bag holds - nothing was changed"
+msgstr ""
+
 msgid "the game didn't say {name} leads the team now"
 msgstr ""
 
@@ -9469,6 +9797,9 @@ msgstr ""
 msgid "the game said: {lines}"
 msgstr "oyun dedi ki: {lines}"
 
+msgid "the game says the payer's level is too low for {item}"
+msgstr ""
+
 msgid ""
 "the game says this character has already been in an experience dungeon today"
 msgstr "oyuna göre bu karakter bugün zaten bir deneyim zindanına girdi"
@@ -9478,6 +9809,9 @@ msgstr "oyun bugünün koleksiyon eşyalarının hepsinin alındığını söyl�
 
 msgid ""
 "the game says {boss} is dead: back to the farm without waiting any longer"
+msgstr ""
+
+msgid "the game says {item} isn't for the payer's class"
 msgstr ""
 
 msgid "the game seems frozen: nothing in it has moved - it is opened again"
@@ -9594,6 +9928,10 @@ msgstr "son 30 gün"
 msgid "the last 7 days"
 msgstr "son 7 gün"
 
+msgid ""
+"the last purchase went through before the stop: the piece is the transfer's"
+msgstr ""
+
 msgid "the last trip for {item} got none, and nothing has changed since"
 msgstr ""
 "{item} için son yolculuk hiç getirmedi ve o zamandan beri bir şey değişmedi"
@@ -9606,6 +9944,9 @@ msgid ""
 msgstr ""
 
 msgid "the login took too long"
+msgstr ""
+
+msgid "the main character has {n} arnebia from the transfer so far"
 msgstr ""
 
 msgid ""
@@ -9649,8 +9990,30 @@ msgstr ""
 msgid "the medals for farming weren't put on: {err}"
 msgstr ""
 
+msgid ""
+"the menu doesn't show {what} - nothing was chosen (see logs\\dialogs.log)"
+msgstr ""
+
 msgid "the menu has no entry like \"{want}\""
 msgstr "menüde \"{want}\" gibi bir girdi yok"
+
+msgid "the merchant didn't ask to confirm the purchase"
+msgstr ""
+
+msgid "the merchant doesn't sell {item} here"
+msgstr ""
+
+msgid "the merchant sells no more for now - start again later"
+msgstr ""
+
+msgid "the merchant sells no more for now - the payer goes on in {n} minutes"
+msgstr ""
+
+msgid "the merchant's list didn't open"
+msgstr ""
+
+msgid "the merchant's menu didn't open"
+msgstr ""
 
 msgid ""
 "the next level already needs {xp} experience (goal {goal}) - nothing to lose"
@@ -9692,11 +10055,26 @@ msgstr "açık menü: {what}"
 msgid "the open menu isn't the Shard Market's list"
 msgstr "açık menü Parça pazarının listesi değil"
 
+msgid "the payer can't pay for another piece"
+msgstr ""
+
+msgid "the payer can't pay for more"
+msgstr ""
+
+msgid "the payer is level {n}, {item} needs level {m}"
+msgstr ""
+
+msgid "the payer's bag is too heavy to buy a piece"
+msgstr ""
+
 msgid "the pet"
 msgstr "evcil hayvan"
 
 msgid "the pet's amiability is {n} but there's no {item} in the bag"
 msgstr "evcil hayvanın sevgisi {n} ama çantada {item} yok"
+
+msgid "the piece is still in the bag after the Breakdown"
+msgstr ""
 
 msgid ""
 "the plan's character has no saved account or server. Log in to it once first."
@@ -9704,6 +10082,9 @@ msgstr ""
 "planın karakterinin kayıtlı hesabı ya da sunucusu yok. Önce bir kez onunla giriş yap."
 
 msgid "the potions asked for are already there"
+msgstr ""
+
+msgid "the purchase of {item} didn't show in the bag ({said})"
 msgstr ""
 
 msgid "the quick phrase"
@@ -10028,6 +10409,9 @@ msgstr "şehir"
 msgid "town and travel"
 msgstr "şehir ve yolculuk"
 
+msgid "transfer what? give or take"
+msgstr ""
+
 msgid "travel to {map} didn't arrive"
 msgstr "{map} yolculuğu varmadı"
 
@@ -10247,6 +10631,10 @@ msgstr ""
 msgid "write it as: set name = value"
 msgstr "şöyle yaz: set ad = değer"
 
+msgid ""
+"write it as: transfer give  or  transfer take (Tools, Arnebia transfer runs them)"
+msgstr ""
+
 msgid "write it as: triggers off"
 msgstr ""
 
@@ -10454,6 +10842,9 @@ msgstr "{item} bozuk"
 msgid "{item} is no longer on key {key} - the game put something else there"
 msgstr "{item} artık {key} tuşunda değil - oyun oraya başka bir şey koydu"
 
+msgid "{item} isn't for the payer's class"
+msgstr ""
+
 msgid "{item} isn't on the buyer's list"
 msgstr "{item} alıcı listesinde değil"
 
@@ -10472,6 +10863,9 @@ msgid "{item}, keeping {n}"
 msgstr "{item}, {n} tane saklanıyor"
 
 msgid "{item}:"
+msgstr ""
+
+msgid "{item}: +{a} to +{b}"
 msgstr ""
 
 msgid ""
@@ -10693,6 +11087,10 @@ msgstr "{name} gitti ve vuruşlarımızın hiçbiri ona isabet etmedi"
 msgid "{name} is in the way - fighting it"
 msgstr "{name} yolu kesiyor - onunla dövüşülüyor"
 
+msgid ""
+"{name} is logged in, not {who}: the transfer's {side} is that character's"
+msgstr ""
+
 msgid "{name} is logged out for a while and logs back in by itself"
 msgstr "{name} bir süreliğine çıkış yaptı ve kendi kendine tekrar girecek"
 
@@ -10782,6 +11180,9 @@ msgstr "{name}, son çalışma ({what}, başlangıç {when})"
 msgid "{name}, last run: {results}"
 msgstr "{name}, son çalışma: {results}"
 
+msgid "{name}, level {level}, {price} arnebia ({kind} crystals of level {lv})"
+msgstr ""
+
 msgid "{name}, this run ({what}, running)"
 msgstr "{name}, bu çalışma ({what}, sürüyor)"
 
@@ -10796,6 +11197,10 @@ msgstr "{name}: dövüş çok uzun sürdü, bırakılıyor"
 
 msgid "{name}: no runs yet"
 msgstr "{name}: henüz çalışma yok"
+
+msgid ""
+"{name}: the payer spends about {spent}, about {got} reaches the main character ({share}%)."
+msgstr ""
 
 msgid ""
 "{name}: {dmg} damage ({hits} hits, {crits} critical, {breaks} defence breaks)"
@@ -10937,6 +11342,12 @@ msgid "{n} of them are still on display and will be skipped."
 msgstr ""
 
 msgid "{n} own points"
+msgstr ""
+
+msgid "{n} pieces are in the Soul Storehouse for the main character"
+msgstr ""
+
+msgid "{n} pieces the transfer bought aren't in the bag any more - left out"
 msgstr ""
 
 msgid "{n} sellers looked up"

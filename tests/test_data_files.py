@@ -388,6 +388,21 @@ class ShopListsFile(Strict):
     lacks: list[ShopLacks] = Field(alias="except")
 
 
+class MerchantGear(Strict):
+    type: int = Field(ge=1)
+    merchant: Literal["weapon_merchant", "armor_merchant"]
+    name: str = Field(min_length=1)
+    price: int = Field(ge=1)
+    level: int = Field(ge=1, le=100)
+    weight: int = Field(ge=0)
+    classes: list[Literal["warrior", "orc", "assassin", "hunter", "mage", "elf", "priest", "witcher"]] = Field(min_length=1)
+
+
+class MerchantGearFile(Strict):
+    about: str = Field(alias="_about")
+    items: list[MerchantGear] = Field(min_length=1)
+
+
 class MarketRow(Strict):
     cat: Literal[-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 100, 101, 102]
     name: str = Field(min_length=1)
@@ -555,6 +570,7 @@ MODELS: dict[str, type[BaseModel]] = {
     "safe_zones.json": SafeZonesFile,
     "shards.json": ShardsFile,
     "shop_lists.json": ShopListsFile,
+    "merchant_gear.json": MerchantGearFile,
     "market_list.json": MarketListFile,
     "short_loops.json": ShortLoopsFile,
     "skills.json": SkillsFile,

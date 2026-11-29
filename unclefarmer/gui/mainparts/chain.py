@@ -92,6 +92,9 @@ class ChainMixin(FrameParts):
             return _("No game with the agent is running.")
         if pid in self.runs:
             return _("Stop the bot first.")
+        if getattr(self, "transfer_job", None) is not None and callable(getattr(self, "transfer_owns", None)) \
+                and self.transfer_owns(pid):
+            return _("That game is in the arnebia transfer: stop it first (Stop, Shift+F5).")
         st = self.chain_state = chain.State(pid, rows, end)
         st.since = self.clock.time()
         if self.chain_timer is None:

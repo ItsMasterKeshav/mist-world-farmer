@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**Tools, Arnebia transfer** (Ctrl+Shift+T; untested in game as a whole - its menus were read in the game)
+
+- Moves arnebia from a payer to the main character of the same account, through equipment, at a
+  loss: the payer buys pieces (the best weapon its class can use by default), enhances them at the
+  Forger (+5 by default, no rune ever), puts them in the Soul Storehouse; the main character takes
+  them out, breaks them down at the Blacksmith, breaks the crystals and sells the shards. Lap after
+  lap, one character after the other in one game, until the payer can't pay for another piece; it
+  says what was spent, received and lost.
+- Only the transfer's own pieces, storage numbers, crystals and shards are ever touched. A piece is
+  bought only when the arnebia also pays for enhancing it. The lap's place is saved after every
+  step: Start carries on after a stop or a lost game. Scripts: `transfer give`, `transfer take`.
+
 **No second toolbox for a repair that was made after all** (untested in game)
 
 - When a toolbox's question didn't come in time (or a repair wasn't shown in the bag), the warning
