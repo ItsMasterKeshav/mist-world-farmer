@@ -13,6 +13,69 @@
   keeps it from fighting; a corpse another player harvested first is no miss of ours; loot on
   the ground, NPCs, players and summons are left. Off by default.
 
+**Daily chores: the daily shot of each gang turret this character keeps** (untested in game as a chore)
+
+- New tab in Tools, Daily chores: "Turret firing". List the highlands whose Crystal Turret the
+  character keeps. Each one fires once a game day. A turret can be in one of our gang's own
+  highlands or in one our gang occupies from another gang.
+- Aim at our gang's area (main mansion, mining area, lake or herbal garden; the herbal garden's
+  entry is untested, as our gang has none): the bot shoots the first foreign
+  player there that the game lets be shot. The shot kills that player. It never shoots our own
+  gang's players, nor the names in "Players never to shoot". With nobody to shoot, it tries
+  again later that day.
+- Or aim at other gangs' highlands: a list of targets (gang name and highland number) with a
+  percentage limit, then a list of random gangs used without the limit. Hit the turret, the wall,
+  or the higher of the two. The gang's name must match the game's list exactly, capitals too.
+- A highland that changed owner is skipped and said. So is one the game shows as "Occupied by"
+  another gang, unless its entry is set to fire even when occupied (a checkbox when adding it,
+  and an on or off item in the list's context menu).
+- A target can be paired with one turret, and a turret can have several. Each turret fires at its
+  pairs first, then at the targets with no pair, then at the random gangs, each in list order. It
+  never fires at another turret's pair.
+  The lists have Move up and Move down.
+- When construction repairs in one of these highlands, the turret fires in the same visit. The
+  firing chore does the rest.
+- The menus and the game's answers were read in the game by hand: "already fired today", "You are
+  not the turret administer", and the chat lines that tell of a shot. The bot running the whole
+  chore has not been tried in the game yet.
+- Script: `chores only=firing`.
+- Never fired at: a highland where one of the listed turrets stands, or one our gang holds (its
+  own or an occupied one, as Occupied Highlands lists them), even with "fire even when occupied".
+- A turret that doesn't fire (a mistyped number, nobody to shoot, a highland lost) is tried on
+  three runs a game day, then left until the next one: a farming run no longer goes to the gang
+  base every time for it.
+- Taking a turret off frees its targets' pairs at once in the window (they showed the old pair
+  until saved, then went free unsaid); the pairing window says only the chosen turret fires.
+- A slow menu is waited for, never read as an empty one: the list of our gang's areas, the
+  players in one, the turret's list of gangs and a gang's highlands (a late list used to be
+  taken for "its owner has changed" or "nobody can be shot"); a gang's highlands are read page
+  by page. Firing stays due before farming while a listed turret hasn't fired today.
+
+**Construction scanner: highlands taken from other gangs, and publishing after a scan**
+
+- Before, the scanner skipped highlands your gang took from another gang. It only read your gang's own.
+- New checkbox: "Include highlands taken from other gangs". It is off by default.
+  In a script, add `taken=yes` or `taken=no` to `construction_scan`.
+  Tested in the game.
+- New checkbox: "Publish when the scan finishes, without asking".
+  It sends nothing if everything is at 100%, or if nothing changed since the last report.
+  Tested in the game.
+  The box is a setting of the whole PC: a character without a gang elder's rights still scans
+  with it ticked, and only the publishing is left out (a schedule still stops at once).
+- After the last highland, the scanner no longer goes back to the highland list just to find
+  nothing left. It still checks if the list has more than one page. Tested in the game.
+
+**Daily chores: repairing highlands taken from other gangs, and one trip less**
+
+- New checkbox in Tools, Daily chores, on the Gang page: "Also repair highlands taken from other gangs".
+  It is off by default. It needs "Repair our gang's highlands" ticked too.
+- After the last highland, the bot no longer goes back to the highland list just to find nothing left.
+  This happened when a repair left a build unused, for example when only the wall needed fixing.
+- The "Construction builds a day" field now uses Alt+B. Before, it shared Alt+C with the
+  "Check only" button, so Alt+C could not press the button.
+- Tested in the game with check only, so nothing was repaired: the bot went into all the
+  highlands, taken ones too, and did not open the highland list again after the last one.
+
 **Assassin: the order of its skills, from an Assassin's own logs** (the day before and after the
 last change, on the same map)
 
