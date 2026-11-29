@@ -2784,6 +2784,19 @@ The window provides buttons to write an email or copy the address so you can con
 
 If you're reporting a bug, opening an issue on GitHub is usually the best way to share the details and help track the problem.
 
+### Prepare a report
+
+**Help → Prepare a report for the developers** puts everything the developers need into one zip
+file: choose today, the last 3 days or the last 7 days, then where to save it (the Desktop by
+default). It holds those days' logs and field logs, the start, close and update logs, the menus
+seen, the agent's own logs of the games of those days (from `agent\run`), your character profiles,
+plans, scripts and settings. Every e-mail address in it is replaced with `<email>`, and the agent's
+port files are never in it. Send that one file instead of the two folders.
+
+The field log (`logs\field-<day>.jsonl`) also has a line for every skill cast: when, how many hits
+and critical hits, the damage, and the rage or combos before it, so a log tells how a class really
+fights.
+
 ### Join the Telegram group
 
 You can also join the Uncle Farmer Telegram group to connect with other users.

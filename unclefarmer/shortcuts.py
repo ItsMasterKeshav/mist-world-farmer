@@ -135,6 +135,7 @@ ACTIONS: tuple[Action, ...] = (
     Action("help_changelog", H, N_("Change&log")),
     Action("help_updates", H, N_("Check for &updates")),
     Action("help_contact", H, N_("Contact the &developer")),
+    Action("help_report", H, N_("&Prepare a report for the developers")),
     Action("help_telegram", H, N_("Join the &Telegram group"), quiet=True),
     Action("help_about", H, N_("&About Uncle Farmer")),
 )

@@ -350,6 +350,7 @@ class MainFrame(GamesMixin, RunsMixin, LogMixin, TalkMixin, ResultsMixin, Editin
                           command("help_changelog", lambda e: self.show_changelog()),
                           command("help_updates", lambda e: self.check_updates()),
                           command("help_contact", lambda e: self.contact_developer()),
+                          command("help_report", lambda e: self.prepare_report()),
                           command("help_telegram", lambda e: self.join_telegram()),
                           command("help_about", lambda e: info(self, about_text()))])
         self.SetMenuBar(bar)
@@ -450,6 +451,12 @@ class MainFrame(GamesMixin, RunsMixin, LogMixin, TalkMixin, ResultsMixin, Editin
         from .contact import ContactDialog
         with ContactDialog(self) as d:
             d.ShowModal()
+
+    def prepare_report(self) -> None:
+        """Help, Prepare a report: the chosen days' logs, the agent's, profiles, plans and settings
+        in one zip (report.py), saved where the player says; built off the window's thread."""
+        from .reportdialog import prepare_report
+        prepare_report(self)
 
     def open_silencer(self) -> None:
         pid = self.selected_pid()

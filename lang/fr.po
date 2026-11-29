@@ -564,6 +564,9 @@ msgid "&Practise for (minutes; 0: in, share, out; time inside uses drop time):"
 msgstr ""
 "S'entraîner &pendant (minutes ; 0 : entrer, partager, sortir ; le temps passé dedans compte dans le temps de drop) :"
 
+msgid "&Prepare a report for the developers"
+msgstr "Préparer un r&apport pour les développeurs"
+
 msgid "&Press the keys..."
 msgstr "&Appuyer sur les touches..."
 
@@ -982,6 +985,10 @@ msgstr "Cercle interdit de {r} cases autour de {x}, {y} ajouté."
 
 msgid "A plan named {name} already exists. Replace it?"
 msgstr "Un plan nommé {name} existe déjà. Le remplacer ?"
+
+msgid "A report is already being prepared. Its message comes when it is saved."
+msgstr ""
+"Un rapport est déjà en préparation. Son message viendra quand il sera enregistré."
 
 msgid ""
 "A scheduled plan starts in the game the character is logged in to, as the Start button would. A time missed while Uncle Farmer was closed doesn't run later; a game busy with another run waits up to 15 minutes."
@@ -1839,6 +1846,9 @@ msgstr ""
 
 msgid "Couldn't apply the settings: {err}"
 msgstr "Impossible d'appliquer les paramètres : {err}"
+
+msgid "Couldn't be read: {names}"
+msgstr "Illisibles : {names}"
 
 msgid "Couldn't bring {name} to the front."
 msgstr "Impossible de mettre {name} au premier plan."
@@ -4111,6 +4121,12 @@ msgstr "Potion Maker"
 msgid "Potions"
 msgstr "Potions"
 
+msgid "Prepare a report"
+msgstr "Préparer un rapport"
+
+msgid "Preparing the report..."
+msgstr "Préparation du rapport..."
+
 msgid "Preparing the update to {v}"
 msgstr "Préparation de la mise à jour vers {v}"
 
@@ -4355,6 +4371,13 @@ msgstr "Phrases de réponse"
 msgid "Replying to {name}: {message}"
 msgstr "Réponse à {name} : {message}"
 
+msgid ""
+"Report saved: {path}\n"
+"{count} files. E-mail addresses in it are hidden. Send this one file to the developers."
+msgstr ""
+"Rapport enregistré : {path}\n"
+"{count} fichiers. Les adresses e-mail y sont masquées. Envoyez ce seul fichier aux développeurs."
+
 msgid "Reset the &fighting settings to their defaults"
 msgstr "Remettre les réglages de combat par dé&faut"
 
@@ -4521,6 +4544,9 @@ msgstr "Enregistrer les modifications du script ?"
 
 msgid "Save the keyboard profile before applying it."
 msgstr "Enregistrer le profil clavier avant de l'appliquer."
+
+msgid "Save the report"
+msgstr "Enregistrer le rapport"
 
 msgid "Save the results"
 msgstr "Enregistrer les résultats"
@@ -5630,6 +5656,12 @@ msgstr "La grotte la plus haute que permet mon niveau"
 msgid "The interrupted runs won't carry on."
 msgstr "Les parties interrompues ne reprendront pas."
 
+msgid "The last 3 days"
+msgstr "Les 3 derniers jours"
+
+msgid "The last 7 days"
+msgstr "Les 7 derniers jours"
+
 msgid ""
 "The last scan found no gathering skill. Learn Fishing, Mining or Collect Herbs (one of them) from the gang's Guru Elder or Master Pepper, then scan again."
 msgstr ""
@@ -5692,6 +5724,9 @@ msgstr "Le plan en script"
 msgid "The plan was saved, but the old file couldn't be removed: {err}"
 msgstr ""
 "Le plan a été enregistré, mais l'ancien fichier n'a pas pu être supprimé : {err}"
+
+msgid "The report couldn't be saved to {path}: {error}"
+msgstr "Impossible d'enregistrer le rapport dans {path} : {error}"
 
 msgid "The room"
 msgstr "La salle"
@@ -6457,6 +6492,9 @@ msgstr "Où farmer"
 msgid "Which crystal level an item takes:"
 msgstr "Niveau de cristal que prend un objet :"
 
+msgid "Which days should the report hold?"
+msgstr "Quels jours mettre dans le rapport ?"
+
 msgid "Which plan? Send: start <plan name>"
 msgstr "Quel plan ? Envoyez : start <nom du plan>"
 
@@ -6582,6 +6620,9 @@ msgid ""
 "Your system language is supported. Would you like to use {language} in Uncle Farmer?"
 msgstr ""
 "La langue de votre système est disponible. Utiliser {language} dans Uncle Farmer ?"
+
+msgid "Zip files"
+msgstr "Fichiers zip"
 
 msgid "a chat line"
 msgstr "une ligne de chat"
@@ -11780,6 +11821,9 @@ msgid ""
 msgstr ""
 "{other} est connecté maintenant, pas {name} : la partie s'arrête plutôt que de farmer avec le mauvais personnage"
 
+msgid "{path} already exists. Replace it?"
+msgstr "{path} existe déjà. Le remplacer ?"
+
 msgid "{pct}% full ({load} of {max})"
 msgstr "plein à {pct} % ({load} sur {max})"
 
@@ -11949,11 +11993,11 @@ msgstr ""
 msgid "{skill}, {rank}; character level {level}"
 msgstr "{skill}, {rank} ; personnage de niveau {level}"
 
+msgid "{skill}: critical hits doubled for {seconds} s"
+msgstr "{skill} : coups critiques doublés pendant {seconds} s"
+
 msgid "{skill}: {name}"
 msgstr "{skill} : {name}"
-
-msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
-msgstr "{skill} : {seconds} s de coups critiques pour Relentless Slash"
 
 msgid "{stage}, automatically: {job}"
 msgstr "{stage}, automatiquement : {job}"
@@ -12174,3 +12218,6 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ "{name}'s game was lost: opening it again and carrying on where the run was ({n} of {most} today)."
 #~ msgstr ""
 #~ "Le jeu de {name} est perdu : il est rouvert et la partie reprend où elle en était ({n} sur {most} aujourd'hui)."
+
+#~ msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
+#~ msgstr "{skill} : {seconds} s de coups critiques pour Relentless Slash"

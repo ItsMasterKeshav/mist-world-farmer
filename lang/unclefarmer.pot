@@ -550,6 +550,9 @@ msgstr ""
 msgid "&Practise for (minutes; 0: in, share, out; time inside uses drop time):"
 msgstr ""
 
+msgid "&Prepare a report for the developers"
+msgstr ""
+
 msgid "&Press the keys..."
 msgstr ""
 
@@ -955,6 +958,9 @@ msgid "A no-go circle of {r} tiles around {x}, {y} added."
 msgstr ""
 
 msgid "A plan named {name} already exists. Replace it?"
+msgstr ""
+
+msgid "A report is already being prepared. Its message comes when it is saved."
 msgstr ""
 
 msgid ""
@@ -1781,6 +1787,9 @@ msgid ""
 msgstr ""
 
 msgid "Couldn't apply the settings: {err}"
+msgstr ""
+
+msgid "Couldn't be read: {names}"
 msgstr ""
 
 msgid "Couldn't bring {name} to the front."
@@ -3950,6 +3959,12 @@ msgstr ""
 msgid "Potions"
 msgstr ""
 
+msgid "Prepare a report"
+msgstr ""
+
+msgid "Preparing the report..."
+msgstr ""
+
 msgid "Preparing the update to {v}"
 msgstr ""
 
@@ -4178,6 +4193,11 @@ msgstr ""
 msgid "Replying to {name}: {message}"
 msgstr ""
 
+msgid ""
+"Report saved: {path}\n"
+"{count} files. E-mail addresses in it are hidden. Send this one file to the developers."
+msgstr ""
+
 msgid "Reset the &fighting settings to their defaults"
 msgstr ""
 
@@ -4334,6 +4354,9 @@ msgid "Save changes to the script?"
 msgstr ""
 
 msgid "Save the keyboard profile before applying it."
+msgstr ""
+
+msgid "Save the report"
 msgstr ""
 
 msgid "Save the results"
@@ -5370,6 +5393,12 @@ msgstr ""
 msgid "The interrupted runs won't carry on."
 msgstr ""
 
+msgid "The last 3 days"
+msgstr ""
+
+msgid "The last 7 days"
+msgstr ""
+
 msgid ""
 "The last scan found no gathering skill. Learn Fishing, Mining or Collect Herbs (one of them) from the gang's Guru Elder or Master Pepper, then scan again."
 msgstr ""
@@ -5425,6 +5454,9 @@ msgid "The plan as a script"
 msgstr ""
 
 msgid "The plan was saved, but the old file couldn't be removed: {err}"
+msgstr ""
+
+msgid "The report couldn't be saved to {path}: {error}"
 msgstr ""
 
 msgid "The room"
@@ -6116,6 +6148,9 @@ msgstr ""
 msgid "Which crystal level an item takes:"
 msgstr ""
 
+msgid "Which days should the report hold?"
+msgstr ""
+
 msgid "Which plan? Send: start <plan name>"
 msgstr ""
 
@@ -6228,6 +6263,9 @@ msgstr ""
 
 msgid ""
 "Your system language is supported. Would you like to use {language} in Uncle Farmer?"
+msgstr ""
+
+msgid "Zip files"
 msgstr ""
 
 msgid "a chat line"
@@ -11119,6 +11157,9 @@ msgid ""
 "{other} is logged in now, not {name}: the run stops rather than farming as the wrong character"
 msgstr ""
 
+msgid "{path} already exists. Replace it?"
+msgstr ""
+
 msgid "{pct}% full ({load} of {max})"
 msgstr ""
 
@@ -11275,10 +11316,10 @@ msgstr ""
 msgid "{skill}, {rank}; character level {level}"
 msgstr ""
 
-msgid "{skill}: {name}"
+msgid "{skill}: critical hits doubled for {seconds} s"
 msgstr ""
 
-msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
+msgid "{skill}: {name}"
 msgstr ""
 
 msgid "{stage}, automatically: {job}"
