@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**The Assassin fights like an Assassin** (untested in game - worked out from the skill and talent texts)
+
+- Kidney Strike and Leap Gouge open 10 seconds of certain critical hits, and Relentless Slash (its
+  8 combos back on a critical hit, +30% each time) is pressed through them. Kidney Strike waits for
+  8 combos to spend in its window and is kept for monsters that won't die before it pays.
+- Combos are saved for Piercing Shriek (+50% critical hit for 2 minutes) while it is down; then Rapid
+  Sting or Relentless Slash, Puncture and Slit Throat on a long fight, Blade Fury Dance on four
+  monsters or more.
+- The Assassin walks up to a monster itself (Automatic attack style): no more base attack pressed
+  all the way in. Shadow Steps starts a walk to a monster more than 12 yards off, and Leap Gouge
+  teleports to one 8-20 yards off when nothing is hitting it.
+- Fixed: Blade Strike had no range, so it could be pressed at a monster anywhere; Kidney Strike and
+  Leap Gouge each named the other as the one they share a cooldown with, so they never shared it;
+  combos counted between two readings dropped by 8 even when Relentless Slash gave them back.
+
 **Tools, Arnebia transfer** (Ctrl+Shift+T; its menus were read in the game, and two laps were run in it)
 
 - Moves arnebia from a payer to the main character of the same account, through equipment, at a

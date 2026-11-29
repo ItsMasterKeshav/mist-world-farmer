@@ -904,6 +904,17 @@ Critical-hit combos require **agent version 28 or newer**, which provides the bo
 
 To disable these combinations, untick **Use the combos of the activated talents** under **Character → Settings → Fighting**.
 
+### The Assassin
+
+The Assassin has an order of its own, worked out from its skill and talent texts:
+
+- **Getting there:** the Assassin walks up to the monster itself (with **Attack style** on Automatic): its first hit is then Kidney Strike, not the base attack pressed all the way in. A walk to a monster more than 12 yards off starts with **Shadow Steps** when it is ready. From 8 to 20 yards, **Leap Gouge** teleports it beside the monster - only when nothing is hitting it, since a hit breaks the 2.5-second channel.
+- **The critical window:** Kidney Strike and Leap Gouge give 100% critical hit for 10 seconds (they share their cooldown). Relentless Slash gives its 8 combos back on a critical hit and hits 30% harder each time, so the bot presses it again and again through the window. Kidney Strike is used only with at least 8 combos to spend in it, and not on a monster about to die.
+- **Piercing Shriek** (+50% critical hit for 2 minutes) is kept up: while it is down, the combos are saved for it instead of being spent at 8.
+- **Then:** Rapid Sting, or Relentless Slash while its bonus is building; Puncture and Slit Throat on a long fight; Blade Fury Dance only on four monsters or more (per combo it does less than Relentless Slash).
+
+Skills set to **whenever ready** still go first, and skills set to **never** are left out. Without the accumulation-points key (T), nothing is saved for Piercing Shriek.
+
 ### Empty keys
 
 When a run starts, Uncle Farmer checks whether the skills and items it needs are assigned to keys.

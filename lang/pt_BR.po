@@ -11835,6 +11835,9 @@ msgstr "{skill}, {rank}; nível do personagem {level}"
 msgid "{skill}: {name}"
 msgstr "{skill}: {name}"
 
+msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
+msgstr "{skill}: {seconds} s de acertos críticos para Relentless Slash"
+
 msgid "{stage}, automatically: {job}"
 msgstr "{stage}, automaticamente: {job}"
 
