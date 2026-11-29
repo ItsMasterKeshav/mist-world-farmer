@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**Corpse harvesting: every fresh corpse in sight, not only our kills**
+
+- Character settings, Fighting, Corpses has a new box, "Harvest every fresh corpse in sight, not
+  just our kills": any fresh corpse can be harvested, whoever killed it, as long as nobody did it
+  first. A character that kills from afar used to leave most of its Vitality unspent (a mage: 12
+  harvests in some 1,150 kills). Our own corpses still come first, standing or on foot; up to 8
+  of the others after each of our kills, within 10 tiles (a monster's corpse is gone in a few
+  seconds, and longer walks would carry the bot off its spot), so a field full of corpses never
+  keeps it from fighting; a corpse another player harvested first is no miss of ours; loot on
+  the ground, NPCs, players and summons are left. Off by default.
+
 **Daily chores: the daily shot of each gang turret this character keeps** (untested in game as a chore)
 
 - New tab in Tools, Daily chores: "Turret firing". List the highlands whose Crystal Turret the

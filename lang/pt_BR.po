@@ -2730,6 +2730,11 @@ msgstr "HP:"
 msgid "Hand it to (names or ids; the &first one in the team gets it):"
 msgstr "Passar para (nomes ou ids; o &primeiro que estiver na equipe recebe):"
 
+msgid ""
+"Harvest every fresh corpse in sight, not &just our kills (ours first, up to 8 others after each kill)"
+msgstr ""
+"Coletar todos os cadáveres &frescos à vista, não só os das nossas mortes (os nossos primeiro, até 8 de outros após cada morte)"
+
 msgid "Heal a teammate when their HP is below (%):"
 msgstr "Curar um companheiro quando o HP estiver abaixo de (%):"
 
@@ -12137,6 +12142,11 @@ msgstr "{skill} não está pronta para preparar."
 
 msgid "{skill} not cast at {name}: {why}"
 msgstr "{skill} não foi lançada em {name}: {why}"
+
+msgid ""
+"{skill} on every fresh corpse in sight, ours first and up to {most} others after each kill, while Vitality lasts ({n} now)"
+msgstr ""
+"{skill} em todos os cadáveres frescos à vista, os nossos primeiro e até {most} de outros após cada morte, enquanto durar a Vitality ({n} agora)"
 
 msgid "{skill} on our kills while Vitality lasts ({n} now)"
 msgstr "{skill} nas nossas eliminações enquanto houver vitalidade ({n} agora)"
