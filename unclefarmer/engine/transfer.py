@@ -27,7 +27,8 @@ What the game does (read in Giant Rock City, 2026-11-28; reponses of that day):
     the bag's bound pieces as cmd [2, <uid>]; one choice puts one in ("deposited") and closes the
     menu. "take out" lists the whole account's storage - the player's own pieces too - as cmd
     [1, <storage number>], a number that is not the bag's uid; one choice takes one out ("taken out")
-    with a new bag uid.
+    with a new bag uid. The list is one page, whatever it holds (the player's word, as for every
+    character's own storehouse): it is read whole.
   - Blacksmith: "Breakdown Equipment" (cmd [3]) lists each enhanced piece as cmd [1, <uid>] ("enhance
     Level 5; decomposed can get 5 Level 1 Weapon Enhance Crystal"), then "Are you sure..." Confirm
     [-1], then "Please reconfirm..." with "confirm" cmd [2, uid]. One crystal per level, of the
