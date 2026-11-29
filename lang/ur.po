@@ -3412,6 +3412,11 @@ msgstr "Game mein mere dost"
 msgid "My list ({n})"
 msgstr "Meri fehrist ({n})"
 
+msgid ""
+"My list is empty. Search for an item, or Remember this item, to add one."
+msgstr ""
+"Meri fehrist khaali hai. Koi item dhoondein, ya Yeh cheez yaad rakhein dabayein, taake ek shamil ho."
+
 msgid "My own gang's (gangs pay less)"
 msgstr "Mera apna gang (gang kam dete hain)"
 
@@ -4482,6 +4487,9 @@ msgstr "Talaash"
 
 msgid "Search &for:"
 msgstr "Kis &tarah dhoondein:"
+
+msgid "Search my &whole list"
+msgstr "Meri &poori fehrist dhoondein"
 
 msgid "Secret room"
 msgstr "Secret room"
@@ -7921,6 +7929,11 @@ msgid ""
 msgstr ""
 "market ki fehrist ban gayi: {lots} lots mein {items} cheezein, {pages} safhe, {min:.1f} minute"
 
+msgid ""
+"market search mylist takes only pages=<n>: each item keeps its own most a unit"
+msgstr ""
+"market search mylist sirf pages=<n> leta hai: har item ki apni zyada se zyada qeemat rehti hai"
+
 msgid "market seller needs seller IDs: market seller 1234,5678"
 msgstr "market seller ko bechne walon ki IDs chahiye: market seller 1234,5678"
 
@@ -7985,6 +7998,12 @@ msgstr "mute: game bolna band kar deta hai (sirf mera game)."
 
 msgid "muted request"
 msgstr "khamosh darkhwast"
+
+msgid "my list is empty: remember some items first"
+msgstr "meri fehrist khaali hai: pehle kuch items yaad karwayein"
+
+msgid "my whole list ({n} items)"
+msgstr "meri poori fehrist ({n} items)"
 
 msgid "near a boss"
 msgstr "boss ke qareeb"
@@ -8728,6 +8747,9 @@ msgstr "poori market parh raha hai..."
 
 msgid "reading {cat}"
 msgstr "{cat} parh raha hai"
+
+msgid "reading {cat} for {names}"
+msgstr "{names} ke liye {cat} parh raha hai"
 
 msgid "reading {npc}'s menus"
 msgstr "{npc} ke menus parh rahe hain"
@@ -10441,9 +10463,9 @@ msgid "write it as: login  or  login <character>"
 msgstr "ise yun likhein: login  ya  login <character>"
 
 msgid ""
-"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 msgstr ""
-"aise likhein: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"aise likhein: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 
 msgid ""
 "write it as: sell_collection  or  sell_collection fish (fish, ore or herb)"
@@ -11621,6 +11643,11 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ "write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system)"
 #~ msgstr ""
 #~ "aise likho: construction_scan, construction_scan publish=broadcast ya construction_scan auto=broadcast (announcement, broadcast ya system)"
+
+#~ msgid ""
+#~ "write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+#~ msgstr ""
+#~ "aise likhein: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "{item} bag mein nahi hai."

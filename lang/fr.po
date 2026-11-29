@@ -3426,6 +3426,11 @@ msgstr "Mes amis dans le jeu"
 msgid "My list ({n})"
 msgstr "Ma liste ({n})"
 
+msgid ""
+"My list is empty. Search for an item, or Remember this item, to add one."
+msgstr ""
+"Ma liste est vide. Cherchez un objet, ou utilisez Mémoriser cet objet, pour en ajouter un."
+
 msgid "My own gang's (gangs pay less)"
 msgstr "Celui de mon gang (les gangs paient moins)"
 
@@ -4509,6 +4514,9 @@ msgstr "Recherche"
 
 msgid "Search &for:"
 msgstr "&Type de recherche :"
+
+msgid "Search my &whole list"
+msgstr "Chercher toute ma &liste"
 
 msgid "Secret room"
 msgstr "Salle secrète"
@@ -7968,6 +7976,11 @@ msgid ""
 msgstr ""
 "liste du marché faite : {items} objets en {lots} lots, {pages} pages, {min:.1f} minutes"
 
+msgid ""
+"market search mylist takes only pages=<n>: each item keeps its own most a unit"
+msgstr ""
+"market search mylist ne prend que pages=<n> : chaque objet garde son propre prix maximal à l'unité"
+
 msgid "market seller needs seller IDs: market seller 1234,5678"
 msgstr "market seller attend des ID de vendeurs : market seller 1234,5678"
 
@@ -8032,6 +8045,12 @@ msgstr "mute : le jeu se tait (seulement mon jeu)."
 
 msgid "muted request"
 msgstr "demande coupée"
+
+msgid "my list is empty: remember some items first"
+msgstr "ma liste est vide : mémorisez d'abord des objets"
+
+msgid "my whole list ({n} items)"
+msgstr "toute ma liste ({n} objets)"
 
 msgid "near a boss"
 msgstr "près d'un boss"
@@ -8774,6 +8793,9 @@ msgstr "lecture de tout le marché..."
 
 msgid "reading {cat}"
 msgstr "lecture de {cat}"
+
+msgid "reading {cat} for {names}"
+msgstr "lecture de {cat} pour {names}"
 
 msgid "reading {npc}'s menus"
 msgstr "lecture des menus de {npc}"
@@ -10498,9 +10520,9 @@ msgid "write it as: login  or  login <character>"
 msgstr "écrivez : login  ou  login <character>"
 
 msgid ""
-"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 msgstr ""
-"écrivez : market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"écrivez : market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 
 msgid ""
 "write it as: sell_collection  or  sell_collection fish (fish, ore or herb)"
@@ -11632,6 +11654,11 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ "write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system)"
 #~ msgstr ""
 #~ "écrivez : construction_scan, construction_scan publish=broadcast ou construction_scan auto=broadcast (announcement, broadcast ou system)"
+
+#~ msgid ""
+#~ "write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+#~ msgstr ""
+#~ "écrivez : market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "{item} manque dans le sac."
