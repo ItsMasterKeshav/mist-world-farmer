@@ -21,6 +21,8 @@ One command per line; `#` starts a comment. Blocks end with `end`.
     gem_breaker [check]              run the Gem Breaker as set in Tools, Gem Breaker (check: only look)
     potion_maker [check]             make and fuse potions as set in Tools, Potion Maker (check: only look)
     buy_collection [check]           buy collection items at the market as set in Tools, Buy collection items
+    transfer give | transfer take    one half of a lap of Tools, Arnebia transfer (the window runs both,
+                                     one character after the other)
     triggers off                     this script does its own Before/After farming steps: the
                                      Triggers lists don't run around it (Run, Autopilot writes it)
     enhance [check]                  run the Equipment Enhancer as set in Tools (check: only look)
@@ -114,7 +116,7 @@ from ..settings import LEVEL_KEEP_MOST
 from ..link import AgentError
 from ..clock import CLOCK, Clock, clock_for
 from ..i18n import N_, _
-from . import (activities, bosses, chores, constructionscan, dungeon, follow, keyboard, market, resume, survey,
+from . import (activities, bosses, chores, constructionscan, dungeon, follow, keyboard, market, resume, survey, transfer,
                teamlead, town, xpcard)
 from .bot import Bot, Respawned, Stopped
 from .botparts.base import GameLost, WrongCharacter
@@ -131,7 +133,7 @@ def _at(rest: str, n: int):
 BEST_MAP = "best"        # farm map=best: the best map for the character's level when the line runs
 BLOCKS = ("repeat", "while", "if", "sub", "on_stop")
 END_WORDS = ("start", "safe", "hearthstone", "here")
-COMMANDS = ("login", "end_at", "keep_drop", "keep_level", "travel", "go", "talk", "choose", "visit", "restock", "gem_maker", "gem_breaker", "potion_maker", "triggers", "enhance", "chores", "bounties", "construction_scan", "gather", "lose_xp", "dungeon", "sell_collection", "buy_collection", "market", "sell_shards", "clean_bag", "update_shard_prices", "store_items", "survey", "follow", "come", "buy", "sell", "withdraw", "deposit", "walk", "farm", "key", "hold", "wait", "say", "set", "heal", "hearthstone", "manage_team",
+COMMANDS = ("login", "end_at", "keep_drop", "keep_level", "travel", "go", "talk", "choose", "visit", "restock", "gem_maker", "gem_breaker", "potion_maker", "triggers", "enhance", "chores", "bounties", "construction_scan", "gather", "lose_xp", "dungeon", "sell_collection", "buy_collection", "market", "transfer", "sell_shards", "clean_bag", "update_shard_prices", "store_items", "survey", "follow", "come", "buy", "sell", "withdraw", "deposit", "walk", "farm", "key", "hold", "wait", "say", "set", "heal", "hearthstone", "manage_team",
             "stop_when", "stop", "break", "call", "elif", "else", "end",
             "sound_watch", "sound_mute", "sound_wait", keyboard.COMMAND, "chat", "use", "wait_until") + BLOCKS
 FARM_OPTIONS = ("map", "minutes", "kills", "patrol", "area", "points", "nogo", "only", "skip", "elites", "until")
@@ -780,7 +782,8 @@ def _prep_sell_collection(node: Node, rest: str, n: int):
 
 
 MARKET_HOW = N_("write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] "
-                  "[category=<name>] [pages=<n>] | market seller <id>[,<id>] | "
+                  "[category=<name>] [pages=<n>] | market search mylist [pages=<n>] | "
+                  "market seller <id>[,<id>] | "
                   "market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]")
 
 
@@ -805,6 +808,8 @@ def _prep_market(node: Node, rest: str, n: int):
             if not ids:
                 raise ScriptError(n, _("market seller needs seller IDs: market seller 1234,5678"))
             o.setdefault("sellers", []).extend(ids)
+        elif not _eq and key == "mylist" and what == "search":
+            o["mylist"] = True
         elif not _eq and key in ("sellers", "check", "cheapest"):
             o[key] = True
             if key == "cheapest":
@@ -817,11 +822,21 @@ def _prep_market(node: Node, rest: str, n: int):
             o["cat"] = cats[value.lower()]
         else:
             raise ScriptError(n, _(MARKET_HOW))
+    if o.get("mylist") and set(o) - {"what", "mylist", "pages"}:
+        raise ScriptError(n, _("market search mylist takes only pages=<n>: each item keeps its own most a unit"))
     if what == "seller" and not o.get("sellers"):
         raise ScriptError(n, _("market seller needs seller IDs: market seller 1234,5678"))
     if what == "buy" and o.get("names") and not o.get("count"):
         raise ScriptError(n, _("how many? write count=<n>"))
     node.opts.update(o)
+
+
+def _prep_transfer(node: Node, rest: str, n: int):
+    """transfer give / transfer take: one half of a lap of Tools, Arnebia transfer."""
+    what = rest.strip().lower()
+    if what not in ("give", "take"):
+        raise ScriptError(n, _(transfer.HOW))
+    node.opts["what"] = what
 
 
 def _prep_visit(node: Node, rest: str, n: int):
@@ -1047,7 +1062,7 @@ PREPARE = {
     "follow": _prep_follow, "come": _prep_player, "talk": _prep_talk, "survey": _prep_survey,
     "triggers": _prep_triggers, "gem_maker": _prep_check_only, "gem_breaker": _prep_check_only, "potion_maker": _prep_check_only, "enhance": _prep_check_only, "chores": _prep_chores, "bounties": _prep_check_only, "construction_scan": _prep_construction_scan, "visit": _prep_visit,
     "gather": _prep_check_only, "lose_xp": _prep_check_only, "dungeon": _prep_dungeon, "sell_collection": _prep_sell_collection, "buy_collection": _prep_check_only,
-    "market": _prep_market,
+    "market": _prep_market, "transfer": _prep_transfer,
     "buy": _prep_count_item, "withdraw": _prep_count_item, "sell": _prep_item_count, "deposit": _prep_item_count,
     "choose": _prep_choose, "walk": _prep_walk, "key": _prep_key, "hold": _prep_hold, "wait": _prep_wait,
     "farm": _prep_farm, "say": _prep_say, "chat": _prep_chat, "use": _prep_use, "wait_until": _prep_wait_until,
@@ -1478,6 +1493,10 @@ class Runner:
     def _do_market(self, node: Node, b: Bot, o: dict[str, Any]):
         with stats.doing(b, "market"):
             market.run(b, o["what"], o)
+
+    def _do_transfer(self, node: Node, b: Bot, o: dict[str, Any]):
+        with stats.doing(b, "transfer"):
+            transfer.run(b, o["what"])
 
     def _do_visit(self, node: Node, b: Bot, o: dict[str, Any]):
         w = o["what"]

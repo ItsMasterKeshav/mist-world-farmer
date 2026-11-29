@@ -25,6 +25,188 @@
 - Tested in the game with check only, so nothing was repaired: the bot went into all the
   highlands, taken ones too, and did not open the highland list again after the last one.
 
+**Assassin: the order of its skills, from an Assassin's own logs** (the day before and after the
+last change, on the same map)
+
+- Kidney Strike, Leap Gouge ("Increase 100% Critical Hit") and Piercing Shriek multiply the
+  critical hit stat; they never make every hit critical. The Assassin's log showed it: 41-42%
+  critical hits every day before, 50% the day the bot opened 288 of these windows, and Relentless
+  Slash crit 49% of the time inside them. The bot no longer presses only Relentless Slash after
+  Kidney Strike, and it saves Relentless Slash's combos for Piercing Shriek like the others'.
+- Rapid Sting is back: it hit about 42,500 a cast against Relentless Slash's 35,000 but went 62
+  times in a day. It goes when it is up and 16 combos are there (8 left for a Relentless Slash),
+  and Relentless Slash (about 4 combos a cast at half the hits critical) the rest of the time.
+- Blade Fury Dance from three monsters round us (four before; it went twice in a day, for
+  110,000-280,000 a cast on a pack), before Fan of Knives, and both inside the window too.
+- Leap Gouge from 15 yards (8 before): nearer, walking up and Kidney Strike open the same critical
+  hits, without a 2.5 s channel a hit can break (a player's advice).
+
+**Help, Prepare a report for the developers: one zip instead of two folders**
+
+- Today, the last 3 days or the last 7 days: those days' logs and field logs, the start, close and
+  update logs, the menus seen, the agent's own logs of those days' games (they live in
+  `agent\run`, apart from `logs`), the character profiles, plans, scripts and settings. Every
+  e-mail address is replaced with `<email>`; the agent's port files and the transfer's accounts
+  are never in it. A file that can't be read is left out and named in the zip's README.
+- The field log now has a line for every cast (kind "cast": hits, critical hits, damage, the
+  rage or combos before it; for an Assassin whether Kidney Strike's critical hits, Piercing Shriek
+  and a run of Relentless Slashes were on) and for every T-key reading (kind "points"): what the
+  texts can't say, a log will.
+
+**Arnebia transfer and character chain: the change of character no longer stops** (seen in two
+players' games, the cause found with the game read every tenth of a second)
+
+- Half a second after Switch account, the window wrote the character that had just left back into
+  its game's row, from a reading of a few seconds before; the transfer and the chain then logged it
+  out a second time at the login screen and stopped ("logging out didn't work (the setting menu
+  didn't open)"). A reading older than the game list no longer changes a row, and the transfer and
+  the chain now ask the game itself who is in it before logging anyone out, never the list's rows.
+- A piece missing from the Blacksmith's Breakdown Equipment list, or a merchant's Purchase list
+  that doesn't open, is asked for again, 2 s apart and three times in all (as an NPC's first menu
+  and a dungeon's entry are), before the transfer stops: one player's 17th piece wasn't on the
+  list in time and broke at once on the next Start, and in the game a list didn't open once after
+  several laps that had it at once. The menu seen goes to logs\dialogs.log, and the log says
+  how far the NPC was, to tell a slow game from a character that moved away.
+- The same asks for the marketplace's menu (Tools, Market) and for the Gang Entrance (the
+  outer hall for the Gem Maker and Potion Maker, the inner hall for bounties, constructions and
+  gathering in the gang base): both stopped at once before. A character let in a moment after the
+  wait gave up is never walked out again.
+- Airships and cable cars are asked three times too (two before), and a ride or a Gang Entrance
+  that didn't move us is told in 5 s once no menu is up, instead of 15: measured in the game, the
+  move comes 0.10-0.15 s after the menu closes (four cable cars, two airships, a Gang Entrance).
+  While a menu is still up (a confirm, a fee), the wait stays 15 s at most. A dungeon's entry is
+  told missed in 7 s the same way, instead of 10 (measured: in 0.10-0.15 s after its menu closed).
+- The window's own lines (a tool, the transfer, the chain) go to today's log file too, with the
+  time: a stopped transfer said why only in the window.
+
+**The Assassin fights like an Assassin** (untested in game - worked out from the skill and talent texts)
+
+- Kidney Strike and Leap Gouge open 10 seconds of certain critical hits, and Relentless Slash (its
+  8 combos back on a critical hit, +30% each time) is pressed through them. Kidney Strike waits for
+  8 combos to spend in its window and is kept for monsters that won't die before it pays.
+- Combos are saved for Piercing Shriek (+50% critical hit for 2 minutes) while it is down (never
+  with a full bar, never more than 20 s in a row); then Fan of Knives on two monsters or more,
+  Relentless Slash while Shriek is up or its bonus builds, else Rapid Sting, Puncture and Slit Throat
+  on a long fight, Blade Fury Dance on four monsters or more.
+- The Assassin walks up to a monster itself (Automatic attack style): no more base attack pressed
+  all the way in. Shadow Steps starts a walk to a monster more than 12 yards off, and Leap Gouge
+  teleports to one 8-20 yards off when nothing is hitting it and there are combos for its window;
+  nothing is pressed during its 2.5 s channel.
+- Fixed: Blade Strike had no range, so it could be pressed at a monster anywhere; Kidney Strike and
+  Leap Gouge each named the other as the one they share a cooldown with, so they never shared it;
+  combos counted between two readings dropped by 8 even when Relentless Slash gave them back.
+
+**Tools, Arnebia transfer** (Ctrl+Shift+T; its menus were read in the game, and two laps were run in it)
+
+- Moves arnebia from a payer to the main character of the same account, through equipment, at a
+  loss: the payer buys pieces (the best weapon its class can use by default), enhances them at the
+  Forger (+5 by default, no rune ever), puts them in the Soul Storehouse; the main character takes
+  them out, breaks them down at the Blacksmith, breaks the crystals and sells the shards. Lap after
+  lap, one character after the other in one game, until the payer can't pay for another piece; it
+  says what was spent, received and lost.
+- Only the transfer's own pieces, storage numbers, crystals and shards are ever touched. A piece is
+  bought only when the arnebia also pays for enhancing it. The lap's place is saved after every
+  step: Start carries on after a stop or a lost game. Scripts: `transfer give`, `transfer take`.
+- **A quicker change of character, here and in Run, Character chain**: the next character logs in
+  half a second after the last one has left the game (about 2 s from Switch account to the next
+  one, measured in the game) instead of about 15 s: the bot no longer waits for the game's
+  connection to close, which it never does, nor 3 s before each step.
+
+**Gathering: no lost seconds, and the Storehouse** (untested in game)
+
+- Any action or fight key stops a profession skill, and so does the use key on the skill while it
+  is going. The bot thought that key opened a "Stop" menu and took no menu for a start: now it
+  presses once more when its press stopped the skill, never touches a skill that is still
+  gathering, and starts it again right after a potion, a pet's command or a fight of its own
+  instead of nine seconds later.
+- A run that starts inside a gang's gathering area (after a disconnection, or started there)
+  gathers there until the half hour ends instead of walking away from it.
+- **Put it in the Storehouse instead of selling it** (Tools, Gathering, Selling): what is gathered
+  goes to the nearest storehouse wherever it would be sold.
+
+**Market: search my whole list** (untested in game)
+
+- **Search my whole list** (Tools, Market searcher and buyer) looks for every item of My list in
+  one go: each category they are in is read once, cheapest first (all goods when an item isn't on
+  the market list), and each item keeps its own most a unit, when searching and when buying.
+  Scripts: `market search mylist`.
+- Buying now uses the most a unit of the search that found the lots, not the box as it is now:
+  a value left in the box hidden for a seller search no longer held back lots found by seller.
+
+**No second toolbox for a repair that was made after all** (untested in game)
+
+- When a toolbox's question didn't come in time (or a repair wasn't shown in the bag), the warning
+  stayed, and ten minutes later the bot used another toolbox - even when the first one had been used
+  meanwhile, by a late answer or by the player repairing by hand. A player lost an Alloy Toolbox that
+  way. Now the toolboxes are counted before trying again, and every 30 seconds while waiting: one
+  fewer than before (of the one the bot asked with, or of all of them) is the repair, and nothing
+  more is spent. A count that didn't drop, a bag that can't be
+  read, or gear still broken is no proof, and the repair is tried again as before.
+
+**Experience cards in dungeons** (untested in game)
+
+- Once the game puts the character out of a dungeon (an experience dungeon's timer, a dungeon's end
+  chest, a death), a running card is paused at once, with **Pause the card while away
+  from the monsters** ticked. It used to run on until the next trip, or until the end of the run.
+  A character following a player pauses it too: the game had run a paused card again on the way in.
+- No more resume at an experience dungeon's door: the game runs a paused card again by itself as
+  the character goes in, so the resume only spent the card on the walk in. The door is still where
+  the card is looked at: with a game agent older than 74, whose character sheet shows no card inside
+  a dungeon, no card is used inside unless a sheet read outside said none was running.
+- In an experience dungeon, with no card running, a ticked card now starts at the first moment
+  inside. The waits between looks (up to 10 minutes after "none in the bag") are cleared on the way in.
+- Any other dungeon gives its experience only with its end chest, said a player: no new card is
+  used while it is farmed (one was, and ran for nothing until the chest), and with none running, a
+  ticked card is used just before the chest is opened.
+- White Bone Cave and Bottomless pit count as dungeons for the card (and the `in_dungeon` script
+  value) too: they are "instance" maps in the data.
+
+**Keyboard shortcuts: the next game goes round from inside a game, and keys for the games only**
+(untested in game)
+
+- From inside a game, Select the next game (or the previous one) now goes round the list as it does
+  in the bot's window. It used to start again from the game in front each time, so it always gave
+  the same other game. Speak the selected game's status and Bring the selected game to the front
+  now keep the game just selected too. Start or stop the bot still acts on the game in front.
+- A third choice for where a key works: in Uncle Farmer and in the games only (`games` in
+  `shortcuts.txt`). The key is held only while one of the games of the Games list is in front, so in
+  any other program it does what it always did.
+
+- File, Keyboard shortcuts has a **Press the keys...** button: a small window takes the next keys
+  pressed and puts them in the Keys box, checked as typed keys are. Escape leaves it. A player asked
+  for it. Help, Keyboard shortcuts lists the keys that work in the games only in their own part.
+
+**Dungeons: never left by the bot's own doing** (untested in game)
+
+- Every dungeon puts the player out by itself (its timer, its end chest, the time it allows), and
+  leaving it loses the day's visit; players lost theirs to a run started inside one, a tool, a Before
+  or After farming list, or the end of a run going to its end place. A trip that starts in a dungeon
+  now farms it until the game moves the character out, then goes on from there. Its own end chest is
+  still opened to go out. After 2 hours still inside, the run stops there, inside.
+- A farm on the dungeon the character stands in is a dungeon's farm: no trip out for the bag, the
+  supplies or the drop time.
+- A wedding hall isn't left by the bot either (leaving through the Action menu loses the wedding's
+  gift): the run stops there and says so.
+- Walk to, following a team leader and coming to a player who called leave as before; so do secret
+  rooms, the gang's areas and events.
+
+**The drop time: only farm lines are held to it** (untested in game)
+
+- Only killing monsters on public maps spends the day's drop time. The daily stop, and the refusal to
+  start near the reset, now only hold runs with a `farm` line: the Dungeons tool, a dungeon step of
+  the Before or After farming list, the Tools menu (Gem Maker and the others) and scripts that only
+  run dungeons or gather run at any hour.
+- A script that only runs dungeons starts even with the day's drop time used up.
+- Inside a dungeon the daily stop waits until the game moves the character out.
+
+**Bosses: back to the farm as soon as the game says the boss died** (untested in game)
+
+- During the wait away from a boss that keeps coming back, the bot reads the game's news. When the
+  boss's last words come (the game tells the whole server, for example "Fire Lord: Damn... I want to
+  vaporize the person named ..."), it says so and goes back to the farm at once instead of waiting
+  out the minutes. The line names no map, so it goes by the boss's name: one of the same name dead
+  elsewhere brings it back early, and it leaves again if the boss is still there.
+
 **Market: a lot chosen by its listing command, and no purchase made blind after an unsure one** (untested in game)
 
 - A lot is chosen by its listing command, looked up in the menu at the moment of choosing: the

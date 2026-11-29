@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from unclefarmer.engine import beasts, chores, dungeon, pets, script, town
+from unclefarmer.engine import beasts, chores, dungeon, pets, script, town, xpcard
 from unclefarmer.engine.bot import Stopped
 from conftest import as_bot, as_kind, stand_in
 from collections.abc import Callable
@@ -49,6 +49,7 @@ class Game:
     def __init__(self, level: int=80, bag: dict[str, int] | None=None, pets: bool=True, menu: bool=True, lets_in: bool=True, moves_out: bool=True, pet_out: bool=False) -> None:
         self.clock = Clock()
         self.a = Agent(pet_out)
+        self.menu_up = False         # a menu still up after the choice (landed waits longer)
         self.p: dict[str, Any] = {"mp_use": True, "pets": [{"name": "Pixie Sparky", "use": pets}],
                                   "smart_skills": False, "use_key": "enter"}
         self.skillbook = None
@@ -134,6 +135,9 @@ class Game:
         if rows is not None and self.takes_summons:
             rows[self.cursor]["usable_at"] = -1
             self.did.append("pet out")
+
+    def dialog(self) -> dict[str, Any]:
+        return {"open": 1 if self.menu_up else 0}
 
     def wait_dialog(self, seconds: float) -> dict[str, Any] | None:
         return {"open": 1}
@@ -304,6 +308,34 @@ def test_still_inside_after_the_timer_it_leaves_itself(shop: None) -> None:
     g._enter()
     dungeon.run(as_bot(g), dungeon.config({"dungeon": {"cave": "Spider cave"}}))
     assert g.left == 1 and g.mid == 1531
+
+
+@pytest.mark.parametrize("moves_out", [True, False])     # the timer moved us out, or the bot left after it
+def test_the_card_is_paused_once_out_of_the_cave_not_at_the_next_trip(
+        shop: None, monkeypatch: pytest.MonkeyPatch, moves_out: bool) -> None:
+    out: list[tuple[int, str]] = []
+
+    def left(b: Any, why: str) -> None:
+        out.append((b.map_id(), why))
+    monkeypatch.setattr(xpcard, "left_dungeon", left)
+    g = Game(moves_out=moves_out, bag={"pet large blue potion": 30, "pet rice roll": 5,
+                                       "large blue potion": 80, "large red potion": 40})
+    g._enter()
+    dungeon.run(as_bot(g), dungeon.config({"dungeon": {"cave": "Spider cave"}}))
+    assert out == [(1531, "out of Spider cave")]
+
+
+def test_nothing_is_done_with_the_card_at_the_door(shop: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    # the game runs a paused card by itself as we go in: a resume at the door spent it on the walk
+    touched: list[str] = []
+    for name in ("_toggle", "_use"):          # (a look is fine: nothing pressed)
+        def call(*_a: Any, n: str = name, **_k: Any) -> None:
+            touched.append(n)
+        monkeypatch.setattr(xpcard, name, call)
+    g = Game(bag={"pet large blue potion": 30, "pet rice roll": 5, "large blue potion": 80, "large red potion": 40})
+    g.p.update(xp_cards=[2.0], xp_card_pause=True)
+    dungeon.make_ready(as_bot(g), "Scorpion Cave", dungeon.config(g.p))
+    assert touched == []
 
 
 def test_turned_away_is_written_down_and_no_other_cave_is_tried(shop: None) -> None:
@@ -631,11 +663,15 @@ def test_the_landing_is_taken_the_moment_the_game_has_moved_us(shop: None, monke
     g.cave = "Scorpion Cave"
     g.mid = 1539                                  # moved in already
     assert dungeon.landed(as_bot(g), 1531) and g.slept == []      # no settling second on the timer
-    g.mid = 1531                                  # not let in: looked at till LANDING is over
+    g.mid = 1531                                  # not let in, no menu up: a miss in LANDING_NO_MENU
+    began = g.clock.now
+    assert not dungeon.landed(as_bot(g), 1531)
+    assert g.clock.now - began == pytest.approx(dungeon.LANDING_NO_MENU, abs=2 * dungeon.LANDING_LOOK)
+    assert set(g.slept) == {dungeon.LANDING_LOOK}
+    g.menu_up = True                              # a menu still up: looked at till LANDING is over
     began = g.clock.now
     assert not dungeon.landed(as_bot(g), 1531)
     assert g.clock.now - began == pytest.approx(dungeon.LANDING, abs=dungeon.LANDING_LOOK)
-    assert set(g.slept) == {dungeon.LANDING_LOOK}
 
 
 def test_a_pet_ready_soon_is_waited_for_at_the_door(shop: None, monkeypatch: pytest.MonkeyPatch) -> None:

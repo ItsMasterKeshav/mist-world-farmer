@@ -20,7 +20,8 @@ OLD = {"run_toggle": "Pause", "run_speak_front": "Shift+Pause", "run_start": "F5
        "tools_gem": "Ctrl+G", "tools_breaker": "Ctrl+Shift+B", "tools_potions": "Ctrl+Shift+O",
        "tools_enhance": "Ctrl+Shift+E", "tools_chores": "Ctrl+Shift+D", "tools_gather": "Ctrl+Shift+F",
        "tools_dungeon": "Ctrl+Shift+G", "tools_xploss": "Ctrl+Shift+X", "tools_market": "Ctrl+Shift+K",
-       "tools_buycoll": "Ctrl+Shift+L", "character_settings": "Ctrl+P", "character_bag": "Ctrl+B",
+       "tools_buycoll": "Ctrl+Shift+L", "tools_transfer": "Ctrl+Shift+T",   # Arnebia transfer, added 2026-11-28
+       "character_settings": "Ctrl+P", "character_bag": "Ctrl+B",
        "messages_private": "Ctrl+Shift+M", "messages_chat": "Ctrl+T", "plans_new": "Ctrl+N",
        "plans_new_script": "Ctrl+Shift+N", "plans_edit": "Ctrl+E", "plans_duplicate": "Ctrl+D",
        "view_bot": "Ctrl+1", "view_plans": "Ctrl+2", "view_log": "Ctrl+3", "help_quick": "F1"}
@@ -105,7 +106,7 @@ def test_lines_that_can_t_be_used_are_said_and_the_rest_still_counts() -> None:
     assert table["run_stop"].keys == "Shift+F5" and table["run_pause"].keys == "F6" and table["run_walk"].keys == "Ctrl+W"
     assert [p.split(":")[0] for p in problems] == ["shortcuts.txt line 3", "shortcuts.txt line 4",
                                                    "shortcuts.txt line 5", "shortcuts.txt line 6"]
-    assert "no action called bogus" in problems[0] and "sideways isn't global or inapp" in problems[1]
+    assert "no action called bogus" in problems[0] and "sideways isn't global, games or inapp" in problems[1]
 
 
 def test_none_takes_a_key_away() -> None:

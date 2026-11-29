@@ -26,9 +26,10 @@ from .mainparts.gamespeech import GameSpeechMixin
 from .mainparts.keys import KeysMixin
 from .mainparts.logpane import LogMixin
 from .mainparts.results import ResultsMixin
-from .mainparts.runs import RunsMixin
+from .mainparts.runs import RunsMixin, stoppable
 from .mainparts.scheduling import SchedulingMixin
 from .mainparts.talk import TalkMixin
+from .mainparts.transfer import TransferMixin
 from .mainparts.updates import UpdatesMixin
 from .market import MarketFrame
 from .silencer import SilencerDialog
@@ -47,12 +48,12 @@ def about_text() -> str:
 
 
 def action_menu_states(*, available: bool, running: bool, any_running: bool, has_items: bool,
-                       has_messengers: bool, selected: tuple[str, str] | None) -> dict[str, bool]:
+                       has_messengers: bool, selected: tuple[str, str] | None, stoppable: bool = False) -> dict[str, bool]:
     """The menu availability matrix, kept separate from wx so every game and plan state is testable."""
     plan = bool(selected and selected[0] == "plan")
     return {
-        "run_start": available and not running and has_items, "run_stop": running,
-        "run_pause": running, "run_stop_all": any_running, "run_walk": available and not running,
+        "run_start": available and not running and has_items, "run_stop": running or stoppable,
+        "run_pause": running, "run_stop_all": any_running or stoppable, "run_walk": available and not running,
         "run_schedules": True, "run_autopilot": available and not running and has_items, "run_chain": True,
         "run_results": True, "run_speak_results": True,
         "game_mute": available, "game_unmute": available, "game_mute_all": True, "game_unmute_all": True,
@@ -66,7 +67,7 @@ def action_menu_states(*, available: bool, running: bool, any_running: bool, has
         "tools_keyboard": available and not running,
         "tools_chores": available and not running, "tools_gather": available and not running,
         "tools_dungeon": available and not running, "tools_xploss": available and not running,
-        "tools_buycoll": available and not running,
+        "tools_buycoll": available and not running, "tools_transfer": True,
         "tools_silencer": available, "tools_market": available, "tools_bounties": available and not running,
         "tools_construction": True,
         **{key: available and not running for key in ("tools_collection", "tools_shards", "tools_clean",
@@ -78,7 +79,8 @@ def action_menu_states(*, available: bool, running: bool, any_running: bool, has
 
 
 class MainFrame(GamesMixin, RunsMixin, LogMixin, TalkMixin, ResultsMixin, EditingMixin,
-                UpdatesMixin, SchedulingMixin, CarryOnMixin, ChainMixin, KeysMixin, GameSpeechMixin, wx.Frame):
+                UpdatesMixin, SchedulingMixin, CarryOnMixin, ChainMixin, TransferMixin, KeysMixin, GameSpeechMixin,
+                wx.Frame):
     """The window, its three tabs and its menus; what each part does is in gui/mainparts."""
     clock: Clock = CLOCK
 
@@ -281,6 +283,7 @@ class MainFrame(GamesMixin, RunsMixin, LogMixin, TalkMixin, ResultsMixin, Editin
                            command("tools_xploss", lambda e: self.open_tool("xploss")),
                            command("tools_market", lambda e: self.open_market()),
                            command("tools_buycoll", lambda e: self.open_tool("buycoll")),
+                           command("tools_transfer", lambda e: self.open_transfer()),
                            command("tools_bounties", lambda e: self.open_tool("bounties")),
                            command("tools_construction", lambda e: self.open_construction_scan()),
                            command("tools_collection", lambda e: self.sell_collection_now()),
@@ -347,6 +350,7 @@ class MainFrame(GamesMixin, RunsMixin, LogMixin, TalkMixin, ResultsMixin, Editin
                           command("help_changelog", lambda e: self.show_changelog()),
                           command("help_updates", lambda e: self.check_updates()),
                           command("help_contact", lambda e: self.contact_developer()),
+                          command("help_report", lambda e: self.prepare_report()),
                           command("help_telegram", lambda e: self.join_telegram()),
                           command("help_about", lambda e: info(self, about_text()))])
         self.SetMenuBar(bar)
@@ -390,7 +394,9 @@ class MainFrame(GamesMixin, RunsMixin, LogMixin, TalkMixin, ResultsMixin, Editin
         enabled = action_menu_states(available=available, running=running,
                                      any_running=bool(self.runs) or bool(getattr(self, "carry_queue", []))
                                      or bool(getattr(self, "carry_closing", ())),
-                                     has_items=bool(self.items), has_messengers=bool(self.messengers), selected=selected)
+                                     has_items=bool(self.items), has_messengers=bool(self.messengers), selected=selected,
+                                     stoppable=stoppable(self, pid) or getattr(self, "chain_state", None) is not None
+                                     or getattr(self, "transfer_job", None) is not None)
         for key, value in enabled.items():
             if key in self.action_items:
                 self.action_items[key].Enable(value)
@@ -445,6 +451,12 @@ class MainFrame(GamesMixin, RunsMixin, LogMixin, TalkMixin, ResultsMixin, Editin
         from .contact import ContactDialog
         with ContactDialog(self) as d:
             d.ShowModal()
+
+    def prepare_report(self) -> None:
+        """Help, Prepare a report: the chosen days' logs, the agent's, profiles, plans and settings
+        in one zip (report.py), saved where the player says; built off the window's thread."""
+        from .reportdialog import prepare_report
+        prepare_report(self)
 
     def open_silencer(self) -> None:
         pid = self.selected_pid()
@@ -570,6 +582,7 @@ def shortcuts_text(table: shortcuts.Table) -> str:
     lines = [_("KEYBOARD SHORTCUTS"), "", _("Change them in File, Keyboard shortcuts, or in {file}.",
                                              file=shortcuts.file_path()), ""]
     for where, title in ((shortcuts.EVERYWHERE, _("Anywhere, even inside the game")),
+                         (shortcuts.IN_GAMES, _("In Uncle Farmer and in the games only")),
                          (shortcuts.IN_APP, _("In Uncle Farmer's main window"))):
         lines.append(title)
         rows = [(table[a.id].keys, shortcuts.label(a)) for a in shortcuts.ACTIONS
@@ -577,7 +590,9 @@ def shortcuts_text(table: shortcuts.Table) -> str:
         lines += ["  %-20s%s" % row for row in rows] or ["  " + _("none")]
         lines.append("")
     lines.append(_("A key that works from anywhere acts on the game in front when it is one of yours (the Games "
-                   "list selects it), and from any other program on the game selected in the list."))
+                   "list selects it), and from any other program on the game selected in the list. The keys "
+                   "about the selected game (the next or previous one, its status, its window) keep the "
+                   "selection, so the next game, then the next, goes round the list even from inside a game."))
     lines.append(_("Ctrl+Tab moves between the main window's tabs."))
     return "\n".join(lines) + "\n\n" + SHORTCUTS
 

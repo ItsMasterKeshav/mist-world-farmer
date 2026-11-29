@@ -13,7 +13,7 @@ from typing import Any
 from ... import applog, atlas, jsonio
 from ...settings import TARGET_MODES
 from ...i18n import N_, _
-from .. import beasts, bosses, combat, followopts, pets, picking, refusals, teamheal
+from .. import assassin, beasts, bosses, combat, followopts, pets, picking, refusals, teamheal
 from .base import (MOVE_SHOT_REACH, STOPPING, LosingFight, Respawned, Stopped, agent_strike, note_failure,
                    skill_things, snap_map)
 from ...link import GameLink
@@ -930,7 +930,9 @@ class FightingMixin(Parts):
     def _leap_in(self, mob: dict[str, Any], rng: float) -> dict[str, Any]:
         """The monster, selected, is past our reach but inside a ready leap's: jump to it instead of
         walking (Phase 1b item 5; Leap Slash lands 1.0 tile from the target, measured on 251 casts).
-        Not on a fusion beast (a beast casts nothing of ours). The monster as it is after."""
+        Not on a fusion beast (a beast casts nothing of ours). The monster as it is after.
+        Leap Gouge's teleport comes after a 2.5 s channel, which is waited for too; a hit breaks the
+        channel, so a monster striking at us meanwhile ends the wait (the fight walks in instead)."""
         me = self.me()
         sb = self.skillbook
         if sb is None or not self.leap_ready(me, mob, rng):
@@ -947,17 +949,42 @@ class FightingMixin(Parts):
         if rec is not None:
             rec["leap"] = press[1]
         self.key(press[0])
-        end = now + self.LEAP_WAIT
+        channel = float(leap.get("cast") or 0) if leap is not None else 0.0
+        end = now + self.LEAP_WAIT + channel
         while self.clock.time() < end:
             snap = self.snap()
             m = next((e for e in snap["entities"] if e["id"] == mob["id"]), None)
             if m is None or m["hp"] <= 0:
                 return mob
             me = snap["self"]
-            if math.hypot(m["x"] - me["x"], m["y"] - me["y"]) <= rng:
+            # a monster that walks up to us during the channel is no reason to press anything yet:
+            # an attack would break the channel (and its cooldown, shared with Kidney Strike)
+            if math.hypot(m["x"] - me["x"], m["y"] - me["y"]) <= rng and self.clock.time() >= now + channel:
                 return m
+            if channel and self.attackers():
+                return m              # struck while channelling: broken, walk in
             self.sleep(0.1)
         return mob
+
+    def _speed_to(self, mob: dict[str, Any]) -> None:
+        """An Assassin's walk to a monster more than SPEED_FROM yards off starts with Shadow Steps
+        (+50% movement speed) when it is up. Not on a fusion beast, not with a menu open, not when
+        walking only (walk_only)."""
+        sb = self.skillbook
+        if sb is None or not sb.ok or getattr(sb, "play", None) is None or self.walk_only:
+            return
+        me = self.me()
+        if math.hypot(mob["x"] - me["x"], mob["y"] - me["y"]) < assassin.SPEED_FROM:
+            return
+        now = self.clock.time()
+        if not any(sb.speed_skill(x) and sb.ready(x, now) for row in sb.slots.values() for x in row):
+            return                # nothing ready: no need to ask the game about beasts
+        if any(r.get("active") for r in beasts.owned(as_bot(self))):
+            return
+        press = sb.speed_now(now)
+        if press and not self.dialog().get("open"):
+            self.log(_("{skill} to reach {name}", skill=press[1], name=mob["name"]))
+            self.key(press[0])
 
     def note_unselectable(self, mob: dict[str, Any]) -> None:
         """The game won't let us select this monster even from as close as we got: seen, but not
@@ -1015,6 +1042,7 @@ class FightingMixin(Parts):
         self.approaching = True       # shields may go up on the way in (support_between_fights)
         try:
             with self.timed("approach"):
+                self._speed_to(mob)
                 walked = self.walk_to((mob["x"], mob["y"]), near=way.stop)
         finally:
             self.approaching = False

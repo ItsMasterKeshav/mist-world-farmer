@@ -34,7 +34,7 @@ from .. import atlas, gamekeys
 from .. import phrases as phrase_book
 from ..clock import clock_for
 from ..i18n import N_, _
-from . import followopts, teamheal
+from . import followopts, teamheal, xpcard
 from .botparts.base import STOPPING, NoWay, note_failure, snap_map
 from .botparts.parts import Sighting
 
@@ -246,6 +246,15 @@ def parse_location(text: str):
 def come_to(bot: Bot, name: str, map_id: int | None = None, cell: tuple[int, int] | None = None) -> str:
     """Walk up to the player. map_id / cell: where they said they are (`come <map>`, or the
     location key E's text). Returns a short answer for them."""
+    was = getattr(bot, "coming", False)
+    bot.coming = True            # they called: a dungeon we stand in may be left (dungeonhold.applies)
+    try:
+        return _come_to(bot, name, map_id, cell)
+    finally:
+        bot.coming = was
+
+
+def _come_to(bot: Bot, name: str, map_id: int | None, cell: tuple[int, int] | None) -> str:
     looked: Sighting | None = None
     went_to_cell = False
 
@@ -407,12 +416,14 @@ def _follow(bot: Bot, name: str):
     seen: tuple[int, float, float] | None = None     # (map id, x, y) where we last saw them
     lost_since = None
     searched = False            # walked to where one of our games last saw them
+    dungeon: Any = None         # the dungeon we were in at the last look (None: not in one)
     while True:
         bot.check()
         try:
             snap = bot.snap()
             me = bot.look_after(snap["self"])
             here = snap_map(snap)
+            dungeon = _out_of_dungeon(bot, dungeon, here)
             p = find_player(snap, name)
             if teamheal.look_after(bot, snap):
                 continue
@@ -451,6 +462,16 @@ def _follow(bot: Bot, name: str):
             # never the end of the follow - wait for the game to let us teleport to the leader
             _wait_for_leader(bot, name, str(e))
             lost_since, seen, searched = None, None, False
+
+
+def _out_of_dungeon(bot: Bot, was: Any, here: Any) -> Any:
+    """The dungeon we are in now (None: none). Just put out of one (the leader's way out, its end
+    chest, a death): the experience card the game ran on the way in is paused again, with
+    xp_card_pause on - following never pauses or uses a card otherwise."""
+    now = here if xpcard.dungeon_map(here) else None
+    if was is not None and now is None:
+        xpcard.left_dungeon(bot, _("out of {map}", map=atlas.label(was)))
+    return now
 
 
 def _wait_for_leader(bot: Bot, name: str, why: str) -> None:
