@@ -957,7 +957,9 @@ class FightingMixin(Parts):
             if m is None or m["hp"] <= 0:
                 return mob
             me = snap["self"]
-            if math.hypot(m["x"] - me["x"], m["y"] - me["y"]) <= rng:
+            # a monster that walks up to us during the channel is no reason to press anything yet:
+            # an attack would break the channel (and its cooldown, shared with Kidney Strike)
+            if math.hypot(m["x"] - me["x"], m["y"] - me["y"]) <= rng and self.clock.time() >= now + channel:
                 return m
             if channel and self.attackers():
                 return m              # struck while channelling: broken, walk in

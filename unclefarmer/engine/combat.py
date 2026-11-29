@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any, TYPE_CHECKING
+import functools
 import math
 import os
 import re
@@ -123,6 +124,7 @@ def base_reach(skill_range: float) -> float:
     """The distance a class fights from, given its base attack's range: just inside it, and never
     under 4 (a melee class's 5 would otherwise put it on the monster's own tile)."""
     return max(4.0, float(skill_range) - REACH_MARGIN)
+@functools.lru_cache(maxsize=512)
 def _shares_with(text: str) -> str | None:
     """The skill a text says it shares its cooldown with, or None."""
     m = re.search(r"share[sd]? CD with ([A-Z][\w' ]+?)(?:[,.;]|$)", text, re.I)
@@ -1225,7 +1227,8 @@ class SkillBook:
             gouges = [dict(x, page=pg) for pg, row in self.slots.items() for x in row
                       if self.gouge_skill(x) and self.allowed(x) and float(x.get("range") or 0) - LEAP_MARGIN >= dist
                       and self.ready(x, now) and self.affordable(x, now)]
-            if gouges and self.calm(now):     # (who strikes at us: read only for a gouge that is up)
+            pays = self.play is None or self.play.window_pays(now)
+            if gouges and pays and self.calm(now):     # (who strikes at us: read only for a gouge that is up)
                 cands += gouges
         cands = [x for x in cands if self.ready(x, now) and self.affordable(x, now)]
         return max(cands, key=lambda x: float(x.get("range") or 0)) if cands else None

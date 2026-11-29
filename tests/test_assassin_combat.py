@@ -383,3 +383,74 @@ def test_a_fight_opens_with_kidney_strike_and_slashes_through_the_window(clock: 
     names = [x.rstrip("*") for x in g.log]
     assert names[0] == "Kidney Strike"
     assert names[1:4] == ["Relentless Slash"] * 3
+
+
+# ---------------------------------------------------------------- after the reviews
+def test_saving_for_shriek_gives_up_after_a_while_and_tries_again(clock: Clock) -> None:
+    _b, sb = book(clock, SHRIEK_KIT, points=12)
+    assert sb.play is not None
+    x = sb.skill("Rapid Sting") or {}
+    assert sb.play.holds(x, clock.now)
+    clock.advance(assassin.HOLD_MOST + 1)
+    sb.pts_at = clock.now
+    assert not sb.play.holds(x, clock.now)              # the bar never got to 20: spend
+    clock.advance(assassin.HOLD_REST + 1)
+    sb.pts_at = clock.now
+    assert sb.play.holds(x, clock.now)                  # and save again
+
+
+def test_a_full_bar_is_always_spent(clock: Clock) -> None:
+    _b, sb = book(clock, SHRIEK_KIT, points=20, talents=("Assassin's Determination",))
+    assert sb.play is not None and sb.play.most == 22
+    assert sb.play.holds(sb.skill("Rapid Sting") or {}, clock.now)
+    sb.pts = 22
+    assert not sb.play.holds(sb.skill("Rapid Sting") or {}, clock.now)
+
+
+def test_void_shift_doesn_t_take_shriek_s_combos_even_in_a_window(clock: Clock) -> None:
+    _b, sb = book(clock, SHRIEK_KIT + ["Void Shift"], points=12)
+    assert sb.play is not None
+    sb.play.cast("Kidney Strike", clock.now, False)
+    assert sb.play.holds(sb.skill("Void Shift") or {}, clock.now)
+    assert sb.play.holds(sb.skill("Rapid Sting") or {}, clock.now)
+    assert not sb.play.holds(sb.skill("Relentless Slash") or {}, clock.now)
+
+
+def test_leap_gouge_waits_for_combos_to_spend_in_its_window(clock: Clock) -> None:
+    _b, sb = book(clock, KIT + ["Leap Gouge"], points=4)
+    assert sb.leap_for(15.0, clock.now) is None
+    sb.pts = 8
+    got = sb.leap_for(15.0, clock.now)
+    assert got is not None and got["name"] == "Leap Gouge"
+    sb.pts_at = clock.now - combat.POINTS_FRESH - 1           # the T key is set but no fresh reading yet
+    assert sb.leap_for(15.0, clock.now) is None
+
+
+def test_a_monster_walking_up_during_the_channel_is_not_attacked_yet(monkeypatch: pytest.MonkeyPatch,
+                                                                     clock: Any) -> None:
+    b = gouge_bot(monkeypatch, clock)
+    began = clock.now
+
+    def sleep(seconds: float) -> None:
+        clock.now += seconds
+        b.entities[0]["x"] = 103.0                                   # it came to us at once
+    b.sleep = sleep
+    b._leap_in(b.snap()["entities"][0], 4.5)
+    assert clock.now - began >= 2.5                                  # the channel was left to end
+
+
+def test_fan_of_knives_goes_on_two_monsters(clock: Clock) -> None:
+    _b, sb = book(clock, KIT, points=16)
+    sb.used[sb.cd_group(sb.skill("Kidney Strike") or {})] = clock.now
+    assert picked(sb, pack=2, dist=2.0) == "Fan of Knives"
+
+
+def test_a_window_on_a_dying_monster_is_fine_when_another_is_there(clock: Clock) -> None:
+    _b, sb = book(clock, KIT, points=8)
+    assert picked(sb, pack=2, hp=10000, maxhp=50000) == "Kidney Strike"
+
+
+def test_relentless_slash_before_rapid_sting_while_shriek_is_up(clock: Clock) -> None:
+    _b, sb = book(clock, ["Blade Strike", "Relentless Slash", "Rapid Sting", "Piercing Shriek"], points=16)
+    sb.used["Piercing Shriek"] = clock.now - 5
+    assert picked(sb) == "Relentless Slash"
