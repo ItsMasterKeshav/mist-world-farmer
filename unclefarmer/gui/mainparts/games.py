@@ -11,7 +11,7 @@ from ...engine import logout
 from ...engine.runner import Run
 from ...errors import carry_on
 from ...i18n import _
-from ...link import AgentError, AgentLink, agents, games, server_name
+from ...link import AgentError, AgentLink, agents, character_in, games, server_name
 from .. import agentfix
 from ..common import error, first_selected, select_row
 from .base import SNAP_FRESH, FrameParts, Game, duration_text, out_of, profile_of, saved_item
@@ -150,6 +150,11 @@ class GamesMixin(FrameParts):
             self.pick_last_run()
         self.update_buttons()
         self.poll()
+
+    def game_character(self, pid: int) -> tuple[bool, str | None]:
+        """Who is in that game right now, from the game itself (link.character_in): what the
+        arnebia transfer and the character chain decide from, never the rows of the list."""
+        return character_in(pid)
 
     def game_changed(self) -> None:
         self.pick_last_run()

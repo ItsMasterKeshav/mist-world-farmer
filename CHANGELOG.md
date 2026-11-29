@@ -8,7 +8,8 @@ players' games, the cause found with the game read every tenth of a second)
 - Half a second after Switch account, the window wrote the character that had just left back into
   its game's row, from a reading of a few seconds before; the transfer and the chain then logged it
   out a second time at the login screen and stopped ("logging out didn't work (the setting menu
-  didn't open)"). A reading older than the game list no longer changes a row.
+  didn't open)"). A reading older than the game list no longer changes a row, and the transfer and
+  the chain now ask the game itself who is in it before logging anyone out, never the list's rows.
 - A piece missing from the Blacksmith's Breakdown Equipment list, or a merchant's Purchase list
   that doesn't open, is asked for again, 2 s apart and three times in all (as an NPC's first menu
   and a dungeon's entry are), before the transfer stops: one player's 17th piece wasn't on the
