@@ -9702,6 +9702,15 @@ msgid "the Soul Storehouse is full"
 msgstr "Soul Storehouse bhara hua hai"
 
 msgid ""
+"the Soul Storehouse is full ({n} places, the account's own pieces too): {k} pieces wait in the payer's bag for the next lap - free some places there to move more at once"
+msgstr ""
+"Soul Storehouse bhara hua hai ({n} jagahein, account ki apni cheezein bhi): {k} cheezein agle chakkar ke liye dene wale ke baste mein intezar karti hain - ek saath zyada le jane ke liye wahan kuch jagah khaali karein"
+
+msgid "the Soul Storehouse is full: free some places in it, then start again"
+msgstr ""
+"Soul Storehouse bhara hua hai: us mein kuch jagah khaali karein, phir dobara shuru karein"
+
+msgid ""
 "the Soul Storehouse took a piece the bag still shows - settled at the next start"
 msgstr ""
 "Soul Storehouse ne woh cheez li jo basta abhi bhi dikhata hai - agli shuruat par tay hoga"

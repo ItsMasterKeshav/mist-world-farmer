@@ -937,8 +937,15 @@ def deposit(b: Bot, lap: Lap, uids: list[int]) -> str:
             b.close_dialogs()
         heard = said_after(b, since, DEPOSITED, SOUL_FULL)
         if heard and SOUL_FULL.search(heard):
+            # full with this many in it (seen live 2026-11-29: 30 places, the account's own pieces
+            # included): kept, so a lap buys no more than will go in
+            lap.st.learned["soul"] = {"capacity": len(known)}
             lap.st.pending = {}
             lap.save()
+            left = [u for u in uids if u in lap.st.bought]
+            b.log(_("the Soul Storehouse is full ({n} places, the account's own pieces too): {k} pieces wait in the "
+                    "payer's bag for the next lap - free some places there to move more at once",
+                    n=len(known), k=len(left)), speak=True)
             why = "full"
             break
         if not _gone(b, uid):
@@ -1268,10 +1275,17 @@ def _give(b: Bot, lap: Lap, stored_before: int) -> str:
     lap.save()
     c = costs(g, st.learned)
 
+    # the Soul Storehouse's free places, once its size is known: no more is bought than will go in
+    capacity = int((st.learned.get("soul") or {}).get("capacity") or 0)
+    places = max(0, capacity - len(stored_numbers(b))) if capacity else None
+
     def room() -> bool:
         # until the Forger has taken this piece from this payer once, only one is bought: a piece
         # it refuses (the class) would be worth 500 to the merchant
-        if len(st.bought) >= (int(cfg["per_lap"]) if g.type in st.proven else 1):
+        most = int(cfg["per_lap"]) if g.type in st.proven else 1
+        if places is not None:
+            most = min(most, places)
+        if len(st.bought) >= most:
             return False
         now = pieces(b)
         levels = [level_of(now.get(u)) for u in st.bought] + [0]
@@ -1305,6 +1319,10 @@ def _give(b: Bot, lap: Lap, stored_before: int) -> str:
         return st.note
     if lap.did:
         st.waits = 0
+    if places == 0 and not handed and not lap.did:
+        st.over = True                  # no place left for a piece: nothing to do until some are freed
+        st.note = _("the Soul Storehouse is full: free some places in it, then start again")
+        return st.note
     if why or (not handed and not lap.did):
         st.over = True                  # what was handed over is still taken (next_side: take first)
         st.note = (_("the payer can't pay for more") if why == "money" or why_buy == "money" else

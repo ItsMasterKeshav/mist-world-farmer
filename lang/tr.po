@@ -9505,6 +9505,13 @@ msgid "the Soul Storehouse is full"
 msgstr ""
 
 msgid ""
+"the Soul Storehouse is full ({n} places, the account's own pieces too): {k} pieces wait in the payer's bag for the next lap - free some places there to move more at once"
+msgstr ""
+
+msgid "the Soul Storehouse is full: free some places in it, then start again"
+msgstr ""
+
+msgid ""
 "the Soul Storehouse took a piece the bag still shows - settled at the next start"
 msgstr ""
 

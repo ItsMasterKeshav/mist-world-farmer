@@ -200,6 +200,7 @@ following a player), the card is paused at once with the pause tick.
   The first level binds the piece to the soul ("it will be bound to your soul after being enhanced").
 - **Soul Storehouse** (Giant Rock City): soul-bound equipment and some fusion beasts, shared by every
   character of the account. Deposit and take out one piece at a time (the menu closes after each).
+  30 places on one page; full, it says "Soul storage is full" (seen 2026-11-29).
 - **Blacksmith, Breakdown Equipment:** an enhanced piece gives one crystal per enhancement level,
   of its crystal level ("enhance Level 5; decomposed can get 5 Level 1 Weapon Enhance Crystal"),
   after two confirmations; a piece at +0 can't be broken down.

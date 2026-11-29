@@ -52,7 +52,7 @@ class World:
         self.limit: int | None = None                      # purchases before "Repeated purchases too many"
         self.purchases = 0
         self.overweight_after: int | None = None           # pieces the bag takes before "overweight"
-        self.soul_room: int | None = None                  # pieces the Soul Storehouse still takes
+        self.capacity: int | None = None                   # places in the Soul Storehouse (30 in the game)
         self.class_ok = True
         self.runes_ticked = False
         self.chosen: list[tuple[int, ...]] = []            # every command chosen, in order
@@ -283,11 +283,9 @@ class World:
             r["p"] -= 1
 
     def _deposit(self, u: int) -> None:
-        if self.soul_room is not None and self.soul_room <= 0:
+        if self.capacity is not None and len(self.soul) >= self.capacity:
             self.say("Soul storage is full")
             return
-        if self.soul_room is not None:
-            self.soul_room -= 1
         r = self.gear.pop(u)
         words = "%s%s;common ; bound" % ("Refined " if r["p"] >= 5 else "", NAMES.get(r["type"], "piece"))
         self.soul[self.next_number] = (words, r)

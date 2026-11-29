@@ -299,10 +299,36 @@ def test_a_lap_that_buys_again_forgets_the_waits(world: World) -> None:
 
 def test_a_full_soul_storehouse_keeps_the_rest_for_the_next_lap(world: World) -> None:
     w = world
-    w.soul_room = 1
-    transfer.give(as_bot(payer(w)))
+    w.capacity = 3                                        # the player's two pieces and one place
+    b = payer(w)
+    transfer.give(as_bot(b))
     st = state()
     assert len(st.stored) == 1 and len(st.bought) == 1 and not st.over
+    assert st.learned["soul"]["capacity"] == 3
+    assert any("Soul Storehouse is full" in line and "1 pieces wait" in line for line in b.logged)
+
+
+def test_a_known_size_keeps_a_lap_to_what_goes_in(world: World) -> None:
+    w = world
+    w.capacity = 4                                        # two places for the transfer
+    transfer.save_settings({**transfer.load_settings(), "per_lap": 4})
+    transfer.give(as_bot(payer(w)))                       # learns the size: 2 in, 2 waiting
+    assert w.purchases == 4 and len(state().stored) == 2
+    transfer.take(as_bot(main(w)))
+    transfer.give(as_bot(payer(w)))                       # the 2 waiting go in; none bought for no place
+    st = state()
+    assert w.purchases == 4 and len(st.stored) == 2 and st.bought == []
+    transfer.take(as_bot(main(w)))
+    transfer.give(as_bot(payer(w)))                       # 2 places: 2 bought, not 4
+    assert w.purchases == 6 and len(state().stored) == 2
+
+
+def test_a_storehouse_with_no_place_left_ends_with_its_reason(world: World) -> None:
+    w = world
+    pair = transfer.pair_key(PAYER, MAIN)
+    transfer.save_state(pair, transfer.State(learned={"soul": {"capacity": 2}}, proven=[BONES]))
+    note = transfer.give(as_bot(payer(w)))
+    assert w.purchases == 0 and state().over and "free some places" in note
 
 
 def test_the_wrong_class_stops_and_ends_the_transfer(world: World) -> None:

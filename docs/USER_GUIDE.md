@@ -1534,6 +1534,10 @@ start, so no piece bought is ever forgotten. **Stop** stops the transfer, betwee
 **Start** carries on where it was. When the merchant says it sells no more for now, the payer goes on
 half an hour later (at most four times in a row).
 
+The Soul Storehouse has 30 places, your account's own pieces included. When it is full, the bot says so
+and the pieces that didn't fit wait in the payer's bag for the next lap; from then on a lap buys no
+more pieces than there are free places. Free some places there to move more at once.
+
 ## Shard prices
 
 Uncle Farmer keeps track of shard prices so it can estimate how much your collected shards are worth.

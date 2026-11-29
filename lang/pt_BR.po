@@ -9688,6 +9688,15 @@ msgid "the Soul Storehouse is full"
 msgstr "o Soul Storehouse está cheio"
 
 msgid ""
+"the Soul Storehouse is full ({n} places, the account's own pieces too): {k} pieces wait in the payer's bag for the next lap - free some places there to move more at once"
+msgstr ""
+"o Soul Storehouse está cheio ({n} lugares, os itens da conta incluídos): {k} itens esperam a próxima volta na bolsa do pagador - libere lugares lá para passar mais de uma vez"
+
+msgid "the Soul Storehouse is full: free some places in it, then start again"
+msgstr ""
+"o Soul Storehouse está cheio: libere alguns lugares nele e comece de novo"
+
+msgid ""
 "the Soul Storehouse took a piece the bag still shows - settled at the next start"
 msgstr ""
 "o Soul Storehouse aceitou um item que a bolsa ainda mostra - resolvido no próximo início"
