@@ -981,6 +981,10 @@ msgstr "{x}, {y} ke gird {r} tiles ka no-go circle shamil kiya."
 msgid "A plan named {name} already exists. Replace it?"
 msgstr "{name} naam ka mansooba pehle se mojood hai. Isay badlein?"
 
+msgid "A report is already being prepared. Its message comes when it is saved."
+msgstr ""
+"Ek report pehle se tayyar ho rahi hai. Mahfooz hone par uska message aayega."
+
 msgid ""
 "A scheduled plan starts in the game the character is logged in to, as the Start button would. A time missed while Uncle Farmer was closed doesn't run later; a game busy with another run waits up to 15 minutes."
 msgstr ""
@@ -4098,6 +4102,9 @@ msgstr "Potions"
 
 msgid "Prepare a report"
 msgstr "Report tayyar karein"
+
+msgid "Preparing the report..."
+msgstr "Report tayyar ho rahi hai..."
 
 msgid "Preparing the update to {v}"
 msgstr "{v} ka update tayyar ho raha hai"
@@ -11750,6 +11757,9 @@ msgid ""
 "{other} is logged in now, not {name}: the run stops rather than farming as the wrong character"
 msgstr ""
 "ab {other} login hai, {name} nahin: ghalat character se farming ke bajaye run ruk raha hai"
+
+msgid "{path} already exists. Replace it?"
+msgstr "{path} pehle se maujood hai. Isay badal dein?"
 
 msgid "{pct}% full ({load} of {max})"
 msgstr "{pct}% bhara ({load} / {max})"

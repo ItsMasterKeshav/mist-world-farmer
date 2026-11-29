@@ -986,6 +986,10 @@ msgstr "Cercle interdit de {r} cases autour de {x}, {y} ajouté."
 msgid "A plan named {name} already exists. Replace it?"
 msgstr "Un plan nommé {name} existe déjà. Le remplacer ?"
 
+msgid "A report is already being prepared. Its message comes when it is saved."
+msgstr ""
+"Un rapport est déjà en préparation. Son message viendra quand il sera enregistré."
+
 msgid ""
 "A scheduled plan starts in the game the character is logged in to, as the Start button would. A time missed while Uncle Farmer was closed doesn't run later; a game busy with another run waits up to 15 minutes."
 msgstr ""
@@ -4119,6 +4123,9 @@ msgstr "Potions"
 
 msgid "Prepare a report"
 msgstr "Préparer un rapport"
+
+msgid "Preparing the report..."
+msgstr "Préparation du rapport..."
 
 msgid "Preparing the update to {v}"
 msgstr "Préparation de la mise à jour vers {v}"
@@ -11813,6 +11820,9 @@ msgid ""
 "{other} is logged in now, not {name}: the run stops rather than farming as the wrong character"
 msgstr ""
 "{other} est connecté maintenant, pas {name} : la partie s'arrête plutôt que de farmer avec le mauvais personnage"
+
+msgid "{path} already exists. Replace it?"
+msgstr "{path} existe déjà. Le remplacer ?"
 
 msgid "{pct}% full ({load} of {max})"
 msgstr "plein à {pct} % ({load} sur {max})"

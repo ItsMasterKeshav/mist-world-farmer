@@ -976,6 +976,9 @@ msgstr ""
 msgid "A plan named {name} already exists. Replace it?"
 msgstr "Ya existe un plan llamado {name}. ¿Reemplazarlo?"
 
+msgid "A report is already being prepared. Its message comes when it is saved."
+msgstr "Ya se está preparando un informe. Su mensaje llegará cuando se guarde."
+
 msgid ""
 "A scheduled plan starts in the game the character is logged in to, as the Start button would. A time missed while Uncle Farmer was closed doesn't run later; a game busy with another run waits up to 15 minutes."
 msgstr ""
@@ -4066,6 +4069,9 @@ msgstr "Pociones"
 
 msgid "Prepare a report"
 msgstr "Preparar un informe"
+
+msgid "Preparing the report..."
+msgstr "Preparando el informe..."
 
 msgid "Preparing the update to {v}"
 msgstr "Preparando la actualización a {v}"
@@ -11592,6 +11598,9 @@ msgstr "{opt} no es un patrón de nombre válido"
 msgid ""
 "{other} is logged in now, not {name}: the run stops rather than farming as the wrong character"
 msgstr ""
+
+msgid "{path} already exists. Replace it?"
+msgstr "{path} ya existe. ¿Reemplazarlo?"
 
 msgid "{pct}% full ({load} of {max})"
 msgstr "{pct} % lleno ({load} de {max})"

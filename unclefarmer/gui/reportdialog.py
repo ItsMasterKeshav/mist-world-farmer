@@ -1,5 +1,7 @@
 """Help, Prepare a report: which days, where to save, then the zip (report.py) built off the
-window's thread, and a message that says where it went or why it couldn't."""
+window's thread, and a message that says where it went or why it couldn't. One report at a time:
+"Preparing the report" is spoken as it starts (a week of logs takes some seconds), and a second
+ask while it runs is told so instead of writing the same file twice."""
 
 from __future__ import annotations
 
@@ -8,9 +10,11 @@ import threading
 
 import wx
 
-from .. import report, updater
+from .. import report, speech, updater
 from ..i18n import _
-from .common import error, info
+from .common import ask, error, info
+
+_busy = threading.Event()               # a report is being built
 
 
 def day_choices() -> list[str]:
@@ -18,6 +22,9 @@ def day_choices() -> list[str]:
 
 
 def prepare_report(parent: wx.Window) -> None:
+    if _busy.is_set():
+        info(parent, _("A report is already being prepared. Its message comes when it is saved."))
+        return
     d = wx.SingleChoiceDialog(parent, _("Which days should the report hold?"), _("Prepare a report"), day_choices())
     try:
         if d.ShowModal() != wx.ID_OK:
@@ -37,20 +44,32 @@ def prepare_report(parent: wx.Window) -> None:
         f.Destroy()
     if not target.lower().endswith(".zip"):
         target += ".zip"
+        # the dialog asked about the name as typed, not this one
+        if os.path.exists(target) and not ask(parent, _("{path} already exists. Replace it?", path=target)):
+            return
+    start(parent, target, days)
+
+
+def start(parent: wx.Window, target: str, days: int) -> None:
+    """Build the report off the window's thread; the message comes back on it."""
     version = updater.installed_version()
+    _busy.set()
+    speech.speak(_("Preparing the report..."))
 
     def work() -> None:
         try:
             count, skipped = report.build(target, days, version=version)
-        except OSError as e:
+        except Exception as e:             # no room, no right to write there, anything else
             wx.CallAfter(_failed, parent, target, e)
             return
+        finally:
+            _busy.clear()
         wx.CallAfter(_done, parent, target, count, skipped)
 
     threading.Thread(target=work, name="report", daemon=True).start()
 
 
-def _failed(parent: wx.Window, target: str, e: OSError) -> None:
+def _failed(parent: wx.Window, target: str, e: Exception) -> None:
     if not parent:              # the window closed meanwhile
         return
     error(parent, _("The report couldn't be saved to {path}: {error}", path=target, error=e))

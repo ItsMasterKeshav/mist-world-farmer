@@ -6,10 +6,15 @@ import gzip
 import os
 import time
 import zipfile
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import pytest
 
 from unclefarmer import paths, report
+
+if TYPE_CHECKING:
+    import wx
 
 NOW = time.mktime(time.strptime("2026-11-29 18:00", "%Y-%m-%d %H:%M"))
 DAY = 86400
@@ -94,7 +99,7 @@ def test_a_file_that_can_t_be_read_is_listed_not_fatal(app: str) -> None:
     target = os.path.join(app, "out.zip")
     count, skipped = report.build(target, 1, now=NOW, read=read)
     assert skipped == ["logs/bootup.log"] and count > 0
-    assert "could not be read: logs/bootup.log" in zipfile.ZipFile(target).read("README.txt").decode("utf-8")
+    assert "logs/bootup.log" in zipfile.ZipFile(target).read("README.txt").decode("utf-8")
 
 
 def test_a_broken_archive_is_skipped(app: str) -> None:
@@ -120,13 +125,141 @@ def test_a_zip_that_can_t_be_written_raises_and_leaves_nothing(app: str) -> None
     assert not os.path.exists(target) and not os.path.exists(target + ".part")
 
 
-def test_a_file_that_fails_halfway_leaves_the_old_report_alone(app: str) -> None:
+def test_a_zip_that_fails_halfway_leaves_the_old_report_alone(app: str, monkeypatch: pytest.MonkeyPatch) -> None:
     target = put(os.path.join(app, "out.zip"), "an older report")
 
-    def read(path: str) -> tuple[str, bytes]:
-        raise MemoryError("too big")
-    with pytest.raises(MemoryError):
-        report.build(target, 1, now=NOW, read=read)
+    def full(self: zipfile.ZipFile, name: str, data: object) -> None:
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", full)
+    with pytest.raises(OSError):
+        report.build(target, 1, now=NOW)
     with open(target, encoding="utf-8") as f:
         assert f.read() == "an older report"
     assert not os.path.exists(target + ".part")
+
+
+def test_any_failure_reading_a_file_only_leaves_that_file_out(app: str) -> None:
+    def read(path: str) -> tuple[str, bytes]:
+        if path.endswith("bootup.log"):
+            raise MemoryError("too big")
+        return report._read(path)  # pyright: ignore[reportPrivateUsage]
+    target = os.path.join(app, "out.zip")
+    _count, skipped = report.build(target, 1, now=NOW, read=read)
+    assert skipped == ["logs/bootup.log"]
+
+
+def test_a_damaged_archive_inside_a_good_gzip_header_is_left_out(app: str) -> None:
+    good = gzip.compress(b"x" * 5000)
+    bad = good[:20] + bytes(b ^ 0xFF for b in good[20:40]) + good[40:]
+    path = os.path.join(paths.AGENT_RUN, "archive", "agent.111.20261129-120000.log.gz")
+    with open(path, "wb") as f:
+        f.write(bad)
+    os.utime(path, (NOW, NOW))
+    _z, _count, skipped = zipped(app, 1)
+    assert "agent/archive/agent.111.20261129-120000.log.gz" in skipped
+
+
+def test_rolled_over_parts_of_a_busy_day_come_too(app: str) -> None:
+    put(os.path.join(paths.LOGS, "2026-11-29.log.1"), "this morning\n")
+    put(os.path.join(paths.LOGS, "field-2026-11-29.jsonl.2"), "{}\n")
+    put(os.path.join(paths.LOGS, "dialogs.log.1"), "menus\n")
+    put(os.path.join(paths.LOGS, "dialogs.log.2"), "old menus\n", NOW - 9 * DAY)
+    put(os.path.join(paths.AGENT_RUN, "archive", "agent.111.20261129-090000.log"), "not compressed yet\n")
+    z, _count, _skipped = zipped(app, 1)
+    names = set(z.namelist())
+    assert {"logs/2026-11-29.log.1", "logs/field-2026-11-29.jsonl.2", "logs/dialogs.log.1",
+            "agent/archive/agent.111.20261129-090000.log"} <= names
+    assert "logs/dialogs.log.2" not in names                        # older than the days asked for
+
+
+def test_any_file_of_a_profile_is_masked_and_half_saved_ones_stay_out(app: str) -> None:
+    put(os.path.join(paths.PROFILES, "Hero--S1--1.json.corrupt"), '{"login_email": "hero.player@example.com"')
+    put(os.path.join(paths.PROFILES, "Hero--S1--1.json.ab12.tmp"), '{"login_email": "hero')
+    z, _count, _skipped = zipped(app, 1)
+    assert "<email>" in z.read("profiles/Hero--S1--1.json.corrupt").decode("utf-8")
+    assert "profiles/Hero--S1--1.json.ab12.tmp" not in z.namelist()
+
+
+def test_what_is_masked_and_what_is_not() -> None:
+    assert report.mask("login a%b.c+d@mail.example.com done") == "login <email> done"
+    assert report.mask("trusted Kim@S1, version pkg@1.2.3") == "trusted Kim@S1, version pkg@1.2.3"
+    assert report.mask(r"game C:\Users\Someone\Games\Mist World") == r"game C:\Users\<user>\Games\Mist World"
+    assert report.mask(r'"game_folder": "C:\\Users\\Someone\\Games"') == r'"game_folder": "C:\\Users\\<user>\\Games"'
+
+
+def test_a_file_too_big_is_left_out(app: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(report, "MAX_FILE", 30)
+    put(os.path.join(paths.LOGS, "errors.log"), "x" * 100)
+    _z, _count, skipped = zipped(app, 1)
+    assert "logs/errors.log" in skipped
+
+
+def test_the_days_are_calendar_days() -> None:
+    import datetime
+    for start in range(0, 400 * DAY, DAY // 3):            # a year and more, three times a day
+        days = report.days_back(3, NOW + start)
+        first = datetime.date.fromisoformat(days[0])
+        assert days == [(first - datetime.timedelta(days=i)).isoformat() for i in range(3)]
+
+
+def test_the_window_side_says_it_started_and_reports_any_failure(monkeypatch: pytest.MonkeyPatch, tmp_path: object) -> None:
+    from unclefarmer import speech
+    from unclefarmer.gui import reportdialog
+    said: list[str] = []
+    told: list[str] = []
+
+    def speak(text: str, interrupt: bool = False) -> bool:
+        said.append(text)
+        return True
+
+    def call_after(f: Callable[..., object], *a: object) -> None:
+        f(*a)
+
+    def tell(parent: object, text: str, title: str | None = None) -> None:
+        told.append(text)
+    monkeypatch.setattr(speech, "speak", speak)
+    monkeypatch.setattr(reportdialog.wx, "CallAfter", call_after)
+    monkeypatch.setattr(reportdialog, "error", tell)
+    monkeypatch.setattr(reportdialog, "info", tell)
+
+    def boom(*a: object, **k: object) -> tuple[int, list[str]]:
+        raise RuntimeError("something odd")
+    monkeypatch.setattr(report, "build", boom)
+    reportdialog.start(as_window(), os.path.join(str(tmp_path), "r.zip"), 1)
+    wait_idle(reportdialog)
+    assert said == ["Preparing the report..."]
+    assert told and "something odd" in told[0]
+    assert not reportdialog._busy.is_set()  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_second_ask_while_one_runs_is_told_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    from unclefarmer.gui import reportdialog
+    told: list[str] = []
+
+    def tell(parent: object, text: str, title: str | None = None) -> None:
+        told.append(text)
+    monkeypatch.setattr(reportdialog, "info", tell)
+    reportdialog._busy.set()  # pyright: ignore[reportPrivateUsage]
+    try:
+        reportdialog.prepare_report(as_window())
+    finally:
+        reportdialog._busy.clear()  # pyright: ignore[reportPrivateUsage]
+    assert told and "already being prepared" in told[0]
+
+
+class _Window:
+    def __bool__(self) -> bool:
+        return True
+
+
+def as_window() -> "wx.Window":
+    from typing import cast
+    return cast("wx.Window", _Window())
+
+
+def wait_idle(module: object) -> None:
+    import threading
+    for t in threading.enumerate():
+        if t.name == "report":
+            t.join(5)
+

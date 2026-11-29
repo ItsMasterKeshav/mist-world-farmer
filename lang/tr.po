@@ -973,6 +973,9 @@ msgstr ""
 msgid "A plan named {name} already exists. Replace it?"
 msgstr "{name} adlı bir plan zaten mevcut. Değiştirilsin mi?"
 
+msgid "A report is already being prepared. Its message comes when it is saved."
+msgstr "Bir rapor zaten hazırlanıyor. Kaydedildiğinde mesajı gelecek."
+
 msgid ""
 "A scheduled plan starts in the game the character is logged in to, as the Start button would. A time missed while Uncle Farmer was closed doesn't run later; a game busy with another run waits up to 15 minutes."
 msgstr ""
@@ -4045,6 +4048,9 @@ msgstr "İksirler"
 
 msgid "Prepare a report"
 msgstr "Rapor hazırla"
+
+msgid "Preparing the report..."
+msgstr "Rapor hazırlanıyor..."
 
 msgid "Preparing the update to {v}"
 msgstr "{v} güncellemesi hazırlanıyor"
@@ -11502,6 +11508,9 @@ msgstr "{opt} geçerli bir ad deseni değil"
 msgid ""
 "{other} is logged in now, not {name}: the run stops rather than farming as the wrong character"
 msgstr ""
+
+msgid "{path} already exists. Replace it?"
+msgstr "{path} zaten var. Değiştirilsin mi?"
 
 msgid "{pct}% full ({load} of {max})"
 msgstr "%{pct} dolu ({load}/{max})"

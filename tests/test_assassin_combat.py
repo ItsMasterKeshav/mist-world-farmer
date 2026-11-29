@@ -517,9 +517,30 @@ def test_a_t_key_reading_goes_to_the_field_log_and_casts_carry_the_combos(clock:
     sb.take_points({"points": {"n": 12, "age_ms": 0}})               # the same answer again: one row
     rows = field_rows("points")
     assert [r["n"] for r in rows] == [12]
+    clock.advance(0.5)
     sb._record_cast("Rapid Sting", clock.now, [[-5, 5, 40000]], True)
     cast = field_rows("cast")[-1]
     assert cast["points"] == 12 and cast["dmg"] == 40000 and cast["crits"] == 1
+
+
+def test_a_cast_read_after_a_newer_reading_has_no_combos_before_it(clock: Clock) -> None:
+    """A Relentless Slash at 10.0 s, a reading of 4 at 10.3 s, the cast read at 10.4 s: the 4
+    already counts it, so it isn't what the combos were before."""
+    _b, sb = book(clock, KIT)
+    cast_at = clock.now
+    clock.advance(0.3)
+    sb.take_points({"points": {"n": 4, "age_ms": 0}})
+    clock.advance(0.1)
+    sb._record_cast("Relentless Slash", cast_at + 0.01, [[-5, 1, 30000]], False)
+    assert field_rows("cast")[-1]["points"] is None
+
+
+def test_the_agent_s_backlog_of_casts_isn_t_logged_again_by_a_new_book(clock: Clock) -> None:
+    _b, sb = book(clock, KIT)
+    sb._record_cast("Rapid Sting", clock.now - 60, [[-5, 1, 40000]], False)    # a cast of the last run
+    assert field_rows("cast") == []
+    sb._record_cast("Rapid Sting", clock.now + 1, [[-5, 1, 40000]], False)
+    assert len(field_rows("cast")) == 1
 
 
 def test_another_class_s_casts_go_to_the_log_without_the_assassin_s_fields(clock: Clock) -> None:

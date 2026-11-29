@@ -960,6 +960,9 @@ msgstr ""
 msgid "A plan named {name} already exists. Replace it?"
 msgstr ""
 
+msgid "A report is already being prepared. Its message comes when it is saved."
+msgstr ""
+
 msgid ""
 "A scheduled plan starts in the game the character is logged in to, as the Start button would. A time missed while Uncle Farmer was closed doesn't run later; a game busy with another run waits up to 15 minutes."
 msgstr ""
@@ -3957,6 +3960,9 @@ msgid "Potions"
 msgstr ""
 
 msgid "Prepare a report"
+msgstr ""
+
+msgid "Preparing the report..."
 msgstr ""
 
 msgid "Preparing the update to {v}"
@@ -11149,6 +11155,9 @@ msgstr ""
 
 msgid ""
 "{other} is logged in now, not {name}: the run stops rather than farming as the wrong character"
+msgstr ""
+
+msgid "{path} already exists. Replace it?"
 msgstr ""
 
 msgid "{pct}% full ({load} of {max})"
