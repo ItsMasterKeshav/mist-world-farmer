@@ -974,6 +974,12 @@ hangings, shawls, armors, belts, shoes, pant legs, handwears, rings, other equip
 collections, usable items. Without it the category comes from the market list (all goods when
 the item isn't on it). `pages=` reads at most that many pages.
 
+    market search mylist
+    market search mylist pages=5
+
+Looks for every item of the window's **My list** at once: each category they are in is read
+once, cheapest first, and each item keeps its own most a unit. `pages=` counts in each category.
+
     market seller 1234
     market seller 1234,5678 category=materials
 

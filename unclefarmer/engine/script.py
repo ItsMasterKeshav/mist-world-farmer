@@ -763,7 +763,8 @@ def _prep_sell_collection(node: Node, rest: str, n: int):
 
 
 MARKET_HOW = N_("write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] "
-                  "[category=<name>] [pages=<n>] | market seller <id>[,<id>] | "
+                  "[category=<name>] [pages=<n>] | market search mylist [pages=<n>] | "
+                  "market seller <id>[,<id>] | "
                   "market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]")
 
 
@@ -788,6 +789,8 @@ def _prep_market(node: Node, rest: str, n: int):
             if not ids:
                 raise ScriptError(n, _("market seller needs seller IDs: market seller 1234,5678"))
             o.setdefault("sellers", []).extend(ids)
+        elif not _eq and key == "mylist" and what == "search":
+            o["mylist"] = True
         elif not _eq and key in ("sellers", "check", "cheapest"):
             o[key] = True
             if key == "cheapest":
@@ -800,6 +803,8 @@ def _prep_market(node: Node, rest: str, n: int):
             o["cat"] = cats[value.lower()]
         else:
             raise ScriptError(n, _(MARKET_HOW))
+    if o.get("mylist") and set(o) - {"what", "mylist", "pages"}:
+        raise ScriptError(n, _("market search mylist takes only pages=<n>: each item keeps its own most a unit"))
     if what == "seller" and not o.get("sellers"):
         raise ScriptError(n, _("market seller needs seller IDs: market seller 1234,5678"))
     if what == "buy" and o.get("names") and not o.get("count"):

@@ -324,6 +324,9 @@ Joining a gang opens:
   locusts, collect materials.
 - **Vitality:** every profession skill (mining, fishing, herbs, corpse harvesting) uses Vitality;
   the daily amount is enough for normal play and more can be bought.
+- **A profession skill stops** at any action or fight key, and at the use key on the skill itself
+  while it is going (no question then; stopped, the same key asks "Start Mining?"). Logging in
+  again always stops it.
 - **Gang production areas:** one entry a day per player, for a fee set by the gang; results depend on
   the area's level, its saturation (best above 50%) and boost facilities.
 - **Experience dungeons** (Spider Cave and others): one a day, as many monsters as you can within the

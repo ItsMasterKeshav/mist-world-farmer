@@ -3365,6 +3365,10 @@ msgstr ""
 msgid "My list ({n})"
 msgstr ""
 
+msgid ""
+"My list is empty. Search for an item, or Remember this item, to add one."
+msgstr ""
+
 msgid "My own gang's (gangs pay less)"
 msgstr ""
 
@@ -3998,6 +4002,10 @@ msgstr ""
 msgid "Program version: {v}"
 msgstr ""
 
+msgid ""
+"Pu&t it in the Storehouse instead of selling it (to sell at the market later)"
+msgstr ""
+
 msgid "Publish &as:"
 msgstr ""
 
@@ -4402,6 +4410,9 @@ msgid "Search"
 msgstr ""
 
 msgid "Search &for:"
+msgstr ""
+
+msgid "Search my &whole list"
 msgstr ""
 
 msgid "Secret room"
@@ -6332,6 +6343,9 @@ msgstr ""
 msgid "already fed today"
 msgstr ""
 
+msgid "already in a gang's area: {skill} here until its half hour ends"
+msgstr ""
+
 msgid "already in a town - staying here"
 msgstr ""
 
@@ -6906,6 +6920,9 @@ msgid "couldn't put the PK mode back to {mode} - please set it by hand"
 msgstr ""
 
 msgid "couldn't put things on empty keys: {err}"
+msgstr ""
+
+msgid "couldn't put {item} in the storehouse: {why}"
 msgstr ""
 
 msgid "couldn't put {pet} away; keeping it out"
@@ -7769,6 +7786,10 @@ msgid ""
 "market list made: {items} items in {lots} lots, {pages} pages, {min:.1f} minutes"
 msgstr ""
 
+msgid ""
+"market search mylist takes only pages=<n>: each item keeps its own most a unit"
+msgstr ""
+
 msgid "market seller needs seller IDs: market seller 1234,5678"
 msgstr ""
 
@@ -7831,6 +7852,12 @@ msgid "mute: the game stops talking (only my game)."
 msgstr ""
 
 msgid "muted request"
+msgstr ""
+
+msgid "my list is empty: remember some items first"
+msgstr ""
+
+msgid "my whole list ({n} items)"
 msgstr ""
 
 msgid "near a boss"
@@ -8500,6 +8527,9 @@ msgstr ""
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr ""
 
+msgid "put {n} gathered items in the storehouse"
+msgstr ""
+
 msgid "put {n} pieces in the Soul Storehouse"
 msgstr ""
 
@@ -8513,6 +8543,9 @@ msgid "putting on the talents for farming: {names}"
 msgstr ""
 
 msgid "putting the usual talents back on: {names}"
+msgstr ""
+
+msgid "putting what is gathered in the nearest storehouse"
 msgstr ""
 
 msgid "quick"
@@ -8544,6 +8577,9 @@ msgid "reading the whole market..."
 msgstr ""
 
 msgid "reading {cat}"
+msgstr ""
+
+msgid "reading {cat} for {names}"
 msgstr ""
 
 msgid "reading {npc}'s menus"
@@ -9273,6 +9309,9 @@ msgstr ""
 msgid "the bag is full - off to sell, then back to {place}"
 msgstr ""
 
+msgid "the bag is full - off to the storehouse, then back to {place}"
+msgstr ""
+
 msgid "the bag is full: load {load} of {max}"
 msgstr ""
 
@@ -9596,6 +9635,9 @@ msgid "the gang's area didn't let us in: {why}"
 msgstr ""
 
 msgid "the gang's area is under your {least}% saturation ({about})"
+msgstr ""
+
+msgid "the gang's area we were in"
 msgstr ""
 
 msgid "the gang's area: {about}"
@@ -10298,7 +10340,7 @@ msgid "write it as: login  or  login <character>"
 msgstr ""
 
 msgid ""
-"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 msgstr ""
 
 msgid ""
@@ -11186,6 +11228,9 @@ msgstr ""
 msgid "{skill} stopped - starting it again"
 msgstr ""
 
+msgid "{skill} stopped by what the bot just did - starting it again"
+msgstr ""
+
 msgid "{skill} to jump ahead"
 msgstr ""
 
@@ -11194,6 +11239,9 @@ msgstr ""
 
 msgid ""
 "{skill} was broken off before it ended (something hit us) - fighting first"
+msgstr ""
+
+msgid "{skill} was still going and the key stopped it - pressing it again"
 msgstr ""
 
 msgid ""

@@ -3488,6 +3488,11 @@ msgstr "Mes amis dans le jeu"
 msgid "My list ({n})"
 msgstr "Ma liste ({n})"
 
+msgid ""
+"My list is empty. Search for an item, or Remember this item, to add one."
+msgstr ""
+"Ma liste est vide. Cherchez un objet, ou utilisez Mémoriser cet objet, pour en ajouter un."
+
 msgid "My own gang's (gangs pay less)"
 msgstr "Celui de mon gang (les gangs paient moins)"
 
@@ -4159,6 +4164,11 @@ msgstr "N&om du profil :"
 msgid "Program version: {v}"
 msgstr "Version du programme : {v}"
 
+msgid ""
+"Pu&t it in the Storehouse instead of selling it (to sell at the market later)"
+msgstr ""
+"Mettre la récolte au &Storehouse au lieu de la vendre (pour la vendre au marché plus tard)"
+
 msgid "Publish &as:"
 msgstr "Publier &comme :"
 
@@ -4589,6 +4599,9 @@ msgstr "Recherche"
 
 msgid "Search &for:"
 msgstr "&Type de recherche :"
+
+msgid "Search my &whole list"
+msgstr "Chercher toute ma &liste"
 
 msgid "Secret room"
 msgstr "Salle secrète"
@@ -6691,6 +6704,10 @@ msgstr "déjà fait aujourd'hui"
 msgid "already fed today"
 msgstr "déjà nourri aujourd'hui"
 
+msgid "already in a gang's area: {skill} here until its half hour ends"
+msgstr ""
+"déjà dans la zone d'un gang : {skill} ici jusqu'à la fin de sa demi-heure"
+
 msgid "already in a town - staying here"
 msgstr "déjà en ville - on reste ici"
 
@@ -7307,6 +7324,9 @@ msgstr "impossible de remettre le mode PK sur {mode} - le régler à la main"
 
 msgid "couldn't put things on empty keys: {err}"
 msgstr "impossible de placer des éléments sur les touches libres : {err}"
+
+msgid "couldn't put {item} in the storehouse: {why}"
+msgstr "impossible de mettre {item} au storehouse : {why}"
 
 msgid "couldn't put {pet} away; keeping it out"
 msgstr "impossible de rappeler {pet} ; il reste sorti"
@@ -8218,6 +8238,11 @@ msgid ""
 msgstr ""
 "liste du marché faite : {items} objets en {lots} lots, {pages} pages, {min:.1f} minutes"
 
+msgid ""
+"market search mylist takes only pages=<n>: each item keeps its own most a unit"
+msgstr ""
+"market search mylist ne prend que pages=<n> : chaque objet garde son propre prix maximal à l'unité"
+
 msgid "market seller needs seller IDs: market seller 1234,5678"
 msgstr "market seller attend des ID de vendeurs : market seller 1234,5678"
 
@@ -8282,6 +8307,12 @@ msgstr "mute : le jeu se tait (seulement mon jeu)."
 
 msgid "muted request"
 msgstr "demande coupée"
+
+msgid "my list is empty: remember some items first"
+msgstr "ma liste est vide : mémorisez d'abord des objets"
+
+msgid "my whole list ({n} items)"
+msgstr "toute ma liste ({n} objets)"
 
 msgid "near a boss"
 msgstr "près d'un boss"
@@ -8998,6 +9029,9 @@ msgstr "sans doute un donjon - pas de sortie à pied"
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr "{code} ({what}) placé sur la phrase libre {key}"
 
+msgid "put {n} gathered items in the storehouse"
+msgstr "{n} objets récoltés mis au storehouse"
+
 msgid "put {n} pieces in the Soul Storehouse"
 msgstr "{n} objets mis au Soul Storehouse"
 
@@ -9012,6 +9046,9 @@ msgstr "mise en place des talents pour farmer : {names}"
 
 msgid "putting the usual talents back on: {names}"
 msgstr "remise des talents habituels : {names}"
+
+msgid "putting what is gathered in the nearest storehouse"
+msgstr "la récolte va au storehouse le plus proche"
 
 msgid "quick"
 msgstr "rapide"
@@ -9044,6 +9081,9 @@ msgstr "lecture de tout le marché..."
 
 msgid "reading {cat}"
 msgstr "lecture de {cat}"
+
+msgid "reading {cat} for {names}"
+msgstr "lecture de {cat} pour {names}"
 
 msgid "reading {npc}'s menus"
 msgstr "lecture des menus de {npc}"
@@ -9809,6 +9849,9 @@ msgstr "le sac est plein : sortie de la zone du gang"
 msgid "the bag is full - off to sell, then back to {place}"
 msgstr "le sac est plein : départ pour vendre, puis retour à {place}"
 
+msgid "the bag is full - off to the storehouse, then back to {place}"
+msgstr "le sac est plein : départ pour le storehouse, puis retour à {place}"
+
 msgid "the bag is full: load {load} of {max}"
 msgstr "le sac est plein : charge {load} sur {max}"
 
@@ -10164,6 +10207,9 @@ msgstr "la zone du gang a refusé l'entrée : {why}"
 msgid "the gang's area is under your {least}% saturation ({about})"
 msgstr ""
 "la zone du gang est sous votre seuil de {least} % de saturation ({about})"
+
+msgid "the gang's area we were in"
+msgstr "la zone de gang où l'on était"
 
 msgid "the gang's area: {about}"
 msgstr "zone du gang : {about}"
@@ -10916,9 +10962,9 @@ msgid "write it as: login  or  login <character>"
 msgstr "écrivez : login  ou  login <character>"
 
 msgid ""
-"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 msgstr ""
-"écrivez : market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"écrivez : market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 
 msgid ""
 "write it as: sell_collection  or  sell_collection fish (fish, ore or herb)"
@@ -11855,6 +11901,9 @@ msgstr "{skill} placé sur la touche de sort libre {key} (page {page})"
 msgid "{skill} stopped - starting it again"
 msgstr "{skill} arrêté : nouveau lancement"
 
+msgid "{skill} stopped by what the bot just did - starting it again"
+msgstr "{skill} arrêté par la dernière action du bot : nouveau lancement"
+
 msgid "{skill} to jump ahead"
 msgstr "{skill} pour sauter en avant"
 
@@ -11864,6 +11913,9 @@ msgstr "{skill} pour atteindre {name}"
 msgid ""
 "{skill} was broken off before it ended (something hit us) - fighting first"
 msgstr "{skill} a été interrompu avant la fin (un coup reçu) - combat d'abord"
+
+msgid "{skill} was still going and the key stopped it - pressing it again"
+msgstr "{skill} était en cours et la touche l'a arrêté : nouvel appui"
 
 msgid ""
 "{skill} went out at {n} corpses in a row and the game never answered - trying again in 5 minutes"
@@ -12032,9 +12084,6 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgstr ""
 #~ "Mettre la carte en pause &hors des combats : trajets en ville, retour après une mort, fin du farming (chaque pause coûte une minute de la carte ; jamais dans un donjon)"
 
-#~ msgid "Recycle"
-#~ msgstr "Recycle"
-
 #~ msgid ""
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
@@ -12058,12 +12107,6 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "Le personnage n'a pas appris {skill}."
 
-#~ msgid "The main character's Gem Cra&ftsman:"
-#~ msgstr "Gem Craftsman du perso principa&l :"
-
-#~ msgid "The payer's Forger and Gem &Craftsman:"
-#~ msgstr "Forger et Gem Craftsman du payeu&r :"
-
 #~ msgid ""
 #~ "When a chest, airship, cable car or dungeon menu does nothing, try once &more with the arrow keys and Enter"
 #~ msgstr ""
@@ -12072,27 +12115,14 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgid "going into a dungeon"
 #~ msgstr "entrée dans un donjon"
 
-#~ msgid ""
-#~ "no piece of equipment the payer can use is known - choose one in Tools, Arnebia transfer"
-#~ msgstr ""
-#~ "aucun équipement utilisable par le payeur n'est connu - choisissez-en un dans Tools, Arnebia transfer"
-
 #~ msgid "not bought: the game's quantity box didn't take the number"
 #~ msgstr "pas acheté : la zone de quantité du jeu n'a pas pris le nombre"
 
 #~ msgid "patrol is random, full, quick or short"
 #~ msgstr "patrol vaut random, full, quick ou short"
 
-#~ msgid ""
-#~ "put {n} pieces in the Soul Storehouse and see {k} new ones of that name there: only those are taken out"
-#~ msgstr ""
-#~ "{n} objets mis au Soul Storehouse, et {k} nouveaux de ce nom y apparaissent : seuls ceux-là seront sortis"
-
 #~ msgid "shortcuts.txt line {n}: {where} isn't global or inapp."
 #~ msgstr "shortcuts.txt ligne {n} : {where} n'est ni global ni inapp."
-
-#~ msgid "sold {n} pieces at +0 back to the merchant"
-#~ msgstr "{n} objets à +0 revendus au marchand"
 
 #~ msgid "the game said nothing - look in the bag"
 #~ msgstr "le jeu n'a rien dit - vérifiez le sac"
@@ -12104,6 +12134,11 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ "write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system)"
 #~ msgstr ""
 #~ "écrivez : construction_scan, construction_scan publish=broadcast ou construction_scan auto=broadcast (announcement, broadcast ou system)"
+
+#~ msgid ""
+#~ "write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+#~ msgstr ""
+#~ "écrivez : market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "{item} manque dans le sac."

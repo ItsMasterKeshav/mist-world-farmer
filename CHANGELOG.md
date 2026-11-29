@@ -14,6 +14,27 @@
   bought only when the arnebia also pays for enhancing it. The lap's place is saved after every
   step: Start carries on after a stop or a lost game. Scripts: `transfer give`, `transfer take`.
 
+**Gathering: no lost seconds, and the Storehouse** (untested in game)
+
+- Any action or fight key stops a profession skill, and so does the use key on the skill while it
+  is going. The bot thought that key opened a "Stop" menu and took no menu for a start: now it
+  presses once more when its press stopped the skill, never touches a skill that is still
+  gathering, and starts it again right after a potion, a pet's command or a fight of its own
+  instead of nine seconds later.
+- A run that starts inside a gang's gathering area (after a disconnection, or started there)
+  gathers there until the half hour ends instead of walking away from it.
+- **Put it in the Storehouse instead of selling it** (Tools, Gathering, Selling): what is gathered
+  goes to the nearest storehouse wherever it would be sold.
+
+**Market: search my whole list** (untested in game)
+
+- **Search my whole list** (Tools, Market searcher and buyer) looks for every item of My list in
+  one go: each category they are in is read once, cheapest first (all goods when an item isn't on
+  the market list), and each item keeps its own most a unit, when searching and when buying.
+  Scripts: `market search mylist`.
+- Buying now uses the most a unit of the search that found the lots, not the box as it is now:
+  a value left in the box hidden for a seller search no longer held back lots found by seller.
+
 **No second toolbox for a repair that was made after all** (untested in game)
 
 - When a toolbox's question didn't come in time (or a repair wasn't shown in the bag), the warning

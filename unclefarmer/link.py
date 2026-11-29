@@ -78,6 +78,11 @@ def agents(run_dir: str | None = None) -> list[tuple[int, int, str]]:
     return [(port, pid, secret) for _, port, pid, secret in found]
 
 
+# Requests that make the character do something in the game - a key, an item used, a skill cast,
+# something worn - so they stop a gathering skill that was going (any action or fight key does).
+ACTION_VERBS = frozenset({"key", "keydown", "use", "cast", "slot", "pick", "gearwear"})
+
+
 class AgentLink:
     """One authenticated connection. Thread-safe: one request at a time.
 
@@ -88,6 +93,7 @@ class AgentLink:
     reading one reply as the answer to another."""
 
     broken: str | None = None       # why the link can no longer be used (a request failed half way)
+    actions = 0                     # requests that act in the game (ACTION_VERBS) sent so far
 
     def __init__(self, pid: int | None = None, run_dir: str | None = None, timeout: float = 10.0) -> None:
         live = agents(run_dir)
@@ -112,6 +118,8 @@ class AgentLink:
         with self.lock:
             if self.broken:
                 raise AgentError(self.broken)
+            if line.split(" ", 1)[0] in ACTION_VERBS:
+                self.actions += 1
             try:
                 self.sock.sendall((line + "\n").encode("utf-8"))
                 buf = self.buf
