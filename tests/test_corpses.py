@@ -539,9 +539,54 @@ def test_a_corpse_seen_dead_too_long_ago_is_left() -> None:
 def test_an_id_we_killed_long_ago_can_be_someone_else_s_corpse_now() -> None:
     g = every_corpse()
     g.counted[-40] = g.clock.now - 10 * corpses.FRESH            # our kill of that id, long gone
-    theirs(g, -40)
+    theirs(g, -40, hp=900)                                       # the game gave the id to a new monster...
+    assert harvest(g) is False
+    g.clock.now += 5
+    g.entities[0]["hp"] = 0                                      # ... which another player killed
     assert harvest(g) is True and g.sent == ["cast 21 -40"]
     assert corpses.state(as_bot(g)).others == 1                  # counted as another's
+
+
+def test_our_own_old_corpse_is_never_taken_again_as_another_s() -> None:
+    g = every_corpse()
+    g.answers = False                                            # our try brings no report
+    g.kill(-7)
+    assert harvest(g) is True and g.casts_sent() == ["cast 21 -7"]
+    g.clock.now += corpses.FRESH + 1
+    assert harvest(g) is False and g.casts_sent() == ["cast 21 -7"]
+
+
+def test_a_race_lost_to_another_player_is_no_miss_of_ours() -> None:
+    g = every_corpse()
+    g.answers = False
+    theirs(g, -40)
+
+    def they_harvest(seconds: float) -> None:
+        g.clock.now += seconds
+        g.entities[0]["hp"] = -1                                 # their key got there first
+    g.sleep = they_harvest                                       # type: ignore[method-assign]
+    assert harvest(g) is True
+    assert corpses.state(as_bot(g)).misses == 0
+    assert "harvested by someone else" in g.text()
+
+
+def test_another_s_corpse_further_than_a_short_walk_is_left() -> None:
+    g = every_corpse()
+    theirs(g, -40, x=100.0 + corpses.OTHERS_REACH + 2)           # within our walk for our own, not for theirs
+    assert harvest(g) is False and g.sent == [] and g.walks == []
+    g.kill(-7, x=100.0 + corpses.OTHERS_REACH + 2)
+    assert harvest(g) is True and g.walks                        # our own: walked to as before
+
+
+def test_a_new_map_forgets_the_ids_seen_on_the_last() -> None:
+    g = every_corpse()
+    theirs(g, -40, x=130.0)
+    corpses.harvest(as_bot(g), dict(g.snap(), map={"id": 5301}))
+    st = corpses.state(as_bot(g))
+    assert -40 in st.seen_dead
+    g.entities.clear()
+    corpses.harvest(as_bot(g), dict(g.snap(), map={"id": 5281}))
+    assert st.seen_dead == {} and st.map_id == 5281
 
 
 def test_an_id_that_comes_back_alive_starts_fresh_when_it_dies_again() -> None:
