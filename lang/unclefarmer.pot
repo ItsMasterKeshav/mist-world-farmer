@@ -11254,6 +11254,9 @@ msgstr ""
 msgid "{skill}: {name}"
 msgstr ""
 
+msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
+msgstr ""
+
 msgid "{stage}, automatically: {job}"
 msgstr ""
 
