@@ -559,6 +559,9 @@ msgid "&Practise for (minutes; 0: in, share, out; time inside uses drop time):"
 msgstr ""
 "&Practicar durante (minutos; 0: entrar, compartir, salir; el tiempo dentro consume tiempo de caída de recompensas):"
 
+msgid "&Prepare a report for the developers"
+msgstr "&Preparar un informe para los desarrolladores"
+
 msgid "&Press the keys..."
 msgstr ""
 
@@ -1815,6 +1818,9 @@ msgstr ""
 
 msgid "Couldn't apply the settings: {err}"
 msgstr "No se pudieron aplicar los ajustes: {err}"
+
+msgid "Couldn't be read: {names}"
+msgstr "No se pudieron leer: {names}"
 
 msgid "Couldn't bring {name} to the front."
 msgstr "No se pudo traer {name} al frente."
@@ -4058,6 +4064,9 @@ msgstr ""
 msgid "Potions"
 msgstr "Pociones"
 
+msgid "Prepare a report"
+msgstr "Preparar un informe"
+
 msgid "Preparing the update to {v}"
 msgstr "Preparando la actualización a {v}"
 
@@ -4295,6 +4304,13 @@ msgstr "Líneas de respuesta"
 msgid "Replying to {name}: {message}"
 msgstr "Respondiendo a {name}: {message}"
 
+msgid ""
+"Report saved: {path}\n"
+"{count} files. E-mail addresses in it are hidden. Send this one file to the developers."
+msgstr ""
+"Informe guardado: {path}\n"
+"{count} archivos. Las direcciones de correo están ocultas. Envía solo este archivo a los desarrolladores."
+
 msgid "Reset the &fighting settings to their defaults"
 msgstr "Volver los ajustes de &combate a los valores por defecto"
 
@@ -4457,6 +4473,9 @@ msgstr "¿Guardar los cambios del script?"
 
 msgid "Save the keyboard profile before applying it."
 msgstr "Guarda el perfil de teclado antes de aplicarlo."
+
+msgid "Save the report"
+msgstr "Guardar el informe"
 
 msgid "Save the results"
 msgstr ""
@@ -5537,6 +5556,12 @@ msgstr "La cueva más alta que permite mi nivel"
 msgid "The interrupted runs won't carry on."
 msgstr ""
 
+msgid "The last 3 days"
+msgstr "Los últimos 3 días"
+
+msgid "The last 7 days"
+msgstr "Los últimos 7 días"
+
 msgid ""
 "The last scan found no gathering skill. Learn Fishing, Mining or Collect Herbs (one of them) from the gang's Guru Elder or Master Pepper, then scan again."
 msgstr ""
@@ -5595,6 +5620,9 @@ msgstr "El plan como script"
 
 msgid "The plan was saved, but the old file couldn't be removed: {err}"
 msgstr "El plan se guardó, pero no se pudo quitar el archivo antiguo: {err}"
+
+msgid "The report couldn't be saved to {path}: {error}"
+msgstr "No se pudo guardar el informe en {path}: {error}"
 
 msgid "The room"
 msgstr "La sala"
@@ -6342,6 +6370,9 @@ msgstr "Dónde farmear"
 msgid "Which crystal level an item takes:"
 msgstr "Qué nivel de cristal necesita un objeto:"
 
+msgid "Which days should the report hold?"
+msgstr "¿Qué días debe incluir el informe?"
+
 msgid "Which plan? Send: start <plan name>"
 msgstr "¿Qué plan? Envía: start <nombre del plan>"
 
@@ -6463,6 +6494,9 @@ msgid ""
 "Your system language is supported. Would you like to use {language} in Uncle Farmer?"
 msgstr ""
 "El idioma de tu sistema es compatible. ¿Quieres usar {language} en Uncle Farmer?"
+
+msgid "Zip files"
+msgstr "Archivos zip"
 
 msgid "a chat line"
 msgstr "una línea de chat"
@@ -11725,11 +11759,11 @@ msgstr ""
 msgid "{skill}, {rank}; character level {level}"
 msgstr "{skill}, {rank}; nivel de personaje {level}"
 
+msgid "{skill}: critical hits doubled for {seconds} s"
+msgstr "{skill}: golpes críticos duplicados durante {seconds} s"
+
 msgid "{skill}: {name}"
 msgstr "{skill}: {name}"
-
-msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
-msgstr ""
 
 msgid "{stage}, automatically: {job}"
 msgstr "{stage}, automáticamente: {job}"

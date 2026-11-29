@@ -24,7 +24,7 @@ import math
 import os
 import re
 
-from .. import gamekeys, jsonio as json, paths
+from .. import applog, gamekeys, jsonio as json, paths
 from ..clock import clock_for
 from ..i18n import _
 from . import assassin
@@ -668,6 +668,7 @@ class SkillBook:
         # Execute just cast still looked affordable). Answers come at least points_every apart.
         if abs(at - self.pts_at) > 0.5 or int(p["n"]) != self.pts:
             self.pts, self.pts_at, self.pts_delta = int(p["n"]), at, 0
+            self.note_points_read(self.pts, at)
 
     def points(self, now: float | None = None) -> int | None:
         """Rage / marks / combos now: the last reading plus what our casts did since; None when
@@ -890,6 +891,7 @@ class SkillBook:
                 for k in sorted(self.landed, key=lambda k: self.landed[k])[:100]:
                     del self.landed[k]
         self._note_frozen(info, [h for h in hits if h[1] & 7 != 2], t)
+        self._record_cast(name, t, hits, crit)
         self._count_points(name, t, info, touched, crit)
         self.used[name] = t
         if info.get("role") not in CALM_ROLES:
@@ -900,6 +902,25 @@ class SkillBook:
             self.combos.cast(name, t, target, crit, touched, info)
         if self.play is not None:
             self.play.cast(name, t, crit)
+
+    def _record_cast(self, name: str, t: float, hits: list[list[int]], crit: bool) -> None:
+        """One cast of ours to the field log (kind "cast"): when (the game's time, in ms), how many
+        hits and critical hits, the damage, the rage or combos before it (None: no fresh T-key
+        reading), and for an Assassin whether Kidney Strike or Leap Gouge's critical hits, Piercing
+        Shriek, and how many Relentless Slashes in a row were on. A player's log then tells what
+        the texts can't: how often a skill really crits, what a cast does to the combos."""
+        rec: dict[str, object] = {
+            "kind": "cast", "who": getattr(self.b, "character", None), "ms": int(t * 1000), "skill": name,
+            "crit": crit, "hits": len(hits), "crits": sum(1 for h in hits if h[1] & 7 == combo_rules.CRIT),
+            "dmg": sum(h[2] for h in hits if len(h) >= 3), "points": self.points(t),
+        }
+        if self.play is not None:
+            rec.update(boost=self.play.in_window(t), shriek=self.play.shriek_up(t), streak=self.play.streaking(t))
+        applog.field(rec)
+
+    def note_points_read(self, n: int, at: float) -> None:
+        """A new T-key reading (rage, marks, combos) to the field log (kind "points")."""
+        applog.field({"kind": "points", "who": getattr(self.b, "character", None), "ms": int(at * 1000), "n": n})
 
     def _time_cast(self, name: str, t: float, info: Skill) -> None:
         """The global cooldown measured from the gaps between our casts, and the press confirmed."""

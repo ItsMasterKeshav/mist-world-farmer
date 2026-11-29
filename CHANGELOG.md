@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+**Assassin: the order of its skills, from an Assassin's own logs** (the day before and after the
+last change, on the same map)
+
+- Kidney Strike, Leap Gouge ("Increase 100% Critical Hit") and Piercing Shriek multiply the
+  critical hit stat; they never make every hit critical. The Assassin's log showed it: 41-42%
+  critical hits every day before, 50% the day the bot opened 288 of these windows, and Relentless
+  Slash crit 49% of the time inside them. The bot no longer presses only Relentless Slash after
+  Kidney Strike, and it saves Relentless Slash's combos for Piercing Shriek like the others'.
+- Rapid Sting is back: it hit about 42,500 a cast against Relentless Slash's 35,000 but went 62
+  times in a day. It goes when it is up and 16 combos are there (8 left for a Relentless Slash),
+  and Relentless Slash (about 4 combos a cast at half the hits critical) the rest of the time.
+- Blade Fury Dance from three monsters round us (four before; it went twice in a day, for
+  110,000-280,000 a cast on a pack), before Fan of Knives, and both inside the window too.
+- Leap Gouge from 15 yards (8 before): nearer, walking up and Kidney Strike open the same critical
+  hits, without a 2.5 s channel a hit can break (a player's advice).
+
+**Help, Prepare a report for the developers: one zip instead of two folders**
+
+- Today, the last 3 days or the last 7 days: those days' logs and field logs, the start, close and
+  update logs, the menus seen, the agent's own logs of those days' games (they live in
+  `agent\run`, apart from `logs`), the character profiles, plans, scripts and settings. Every
+  e-mail address is replaced with `<email>`; the agent's port files and the transfer's accounts
+  are never in it. A file that can't be read is left out and named in the zip's README.
+- The field log now has a line for every cast (kind "cast": hits, critical hits, damage, the
+  rage or combos before it; for an Assassin whether Kidney Strike's critical hits, Piercing Shriek
+  and a run of Relentless Slashes were on) and for every T-key reading (kind "points"): what the
+  texts can't say, a log will.
+
 **Arnebia transfer and character chain: the change of character no longer stops** (seen in two
 players' games, the cause found with the game read every tenth of a second)
 

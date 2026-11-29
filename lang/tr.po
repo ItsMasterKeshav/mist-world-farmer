@@ -558,6 +558,9 @@ msgid "&Practise for (minutes; 0: in, share, out; time inside uses drop time):"
 msgstr ""
 "Alıştırma süresi (dakika; 0: gir, &paylaş, çık; içeride geçen süre ganimet süresinden düşer):"
 
+msgid "&Prepare a report for the developers"
+msgstr "Geliştiriciler için &rapor hazırla"
+
 msgid "&Press the keys..."
 msgstr ""
 
@@ -1808,6 +1811,9 @@ msgstr "Ses dinleme bırakılamadı; bağlantı kapanınca bırakılır."
 
 msgid "Couldn't apply the settings: {err}"
 msgstr "Ayarlar uygulanamadı: {err}"
+
+msgid "Couldn't be read: {names}"
+msgstr "Okunamadı: {names}"
 
 msgid "Couldn't bring {name} to the front."
 msgstr "{name} öne getirilemedi."
@@ -4037,6 +4043,9 @@ msgstr ""
 msgid "Potions"
 msgstr "İksirler"
 
+msgid "Prepare a report"
+msgstr "Rapor hazırla"
+
 msgid "Preparing the update to {v}"
 msgstr "{v} güncellemesi hazırlanıyor"
 
@@ -4273,6 +4282,13 @@ msgstr "Yanıt satırları"
 msgid "Replying to {name}: {message}"
 msgstr "{name} yanıtlanıyor: {message}"
 
+msgid ""
+"Report saved: {path}\n"
+"{count} files. E-mail addresses in it are hidden. Send this one file to the developers."
+msgstr ""
+"Rapor kaydedildi: {path}\n"
+"{count} dosya. İçindeki e-posta adresleri gizlendi. Bu tek dosyayı geliştiricilere gönderin."
+
 msgid "Reset the &fighting settings to their defaults"
 msgstr "&Dövüş ayarlarını varsayılana döndür"
 
@@ -4433,6 +4449,9 @@ msgstr "Betikteki değişiklikler kaydedilsin mi?"
 
 msgid "Save the keyboard profile before applying it."
 msgstr "Uygulamadan önce klavye profilini kaydet."
+
+msgid "Save the report"
+msgstr "Raporu kaydet"
 
 msgid "Save the results"
 msgstr ""
@@ -5494,6 +5513,12 @@ msgstr "Seviyemin izin verdiği en yüksek mağara"
 msgid "The interrupted runs won't carry on."
 msgstr ""
 
+msgid "The last 3 days"
+msgstr "Son 3 gün"
+
+msgid "The last 7 days"
+msgstr "Son 7 gün"
+
 msgid ""
 "The last scan found no gathering skill. Learn Fishing, Mining or Collect Herbs (one of them) from the gang's Guru Elder or Master Pepper, then scan again."
 msgstr ""
@@ -5552,6 +5577,9 @@ msgstr "Betik olarak plan"
 
 msgid "The plan was saved, but the old file couldn't be removed: {err}"
 msgstr "Plan kaydedildi ama eski dosya silinemedi: {err}"
+
+msgid "The report couldn't be saved to {path}: {error}"
+msgstr "Rapor {path} konumuna kaydedilemedi: {error}"
 
 msgid "The room"
 msgstr "Oda"
@@ -6291,6 +6319,9 @@ msgstr "Nerede farm yapılsın"
 msgid "Which crystal level an item takes:"
 msgstr "Bir eşyanın aldığı kristal seviyesi:"
 
+msgid "Which days should the report hold?"
+msgstr "Rapor hangi günleri içersin?"
+
 msgid "Which plan? Send: start <plan name>"
 msgstr "Hangi plan? Şunu gönder: start <plan adı>"
 
@@ -6412,6 +6443,9 @@ msgid ""
 "Your system language is supported. Would you like to use {language} in Uncle Farmer?"
 msgstr ""
 "Sistem dilin destekleniyor. Uncle Farmer'da {language} kullanmak ister misin?"
+
+msgid "Zip files"
+msgstr "Zip dosyaları"
 
 msgid "a chat line"
 msgstr "bir sohbet satırı"
@@ -11633,11 +11667,11 @@ msgstr ""
 msgid "{skill}, {rank}; character level {level}"
 msgstr "{skill}, {rank}; karakter seviyesi {level}"
 
+msgid "{skill}: critical hits doubled for {seconds} s"
+msgstr "{skill}: {seconds} sn boyunca kritik vuruşlar iki katı"
+
 msgid "{skill}: {name}"
 msgstr "{skill}: {name}"
-
-msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
-msgstr ""
 
 msgid "{stage}, automatically: {job}"
 msgstr "{stage}, otomatik: {job}"

@@ -561,6 +561,9 @@ msgid "&Practise for (minutes; 0: in, share, out; time inside uses drop time):"
 msgstr ""
 "&Treinar por (minutos; 0: entrar, compartilhar e sair; tempo dentro conta no tempo de coleta):"
 
+msgid "&Prepare a report for the developers"
+msgstr "&Preparar um relatório para os desenvolvedores"
+
 msgid "&Press the keys..."
 msgstr "P&ressionar as teclas..."
 
@@ -1835,6 +1838,9 @@ msgstr ""
 
 msgid "Couldn't apply the settings: {err}"
 msgstr "Não foi possível aplicar as configurações: {err}"
+
+msgid "Couldn't be read: {names}"
+msgstr "Não foi possível ler: {names}"
 
 msgid "Couldn't bring {name} to the front."
 msgstr "Não foi possível trazer {name} para a frente."
@@ -4091,6 +4097,9 @@ msgstr ""
 msgid "Potions"
 msgstr "Poções"
 
+msgid "Prepare a report"
+msgstr "Preparar um relatório"
+
 msgid "Preparing the update to {v}"
 msgstr "Preparando a atualização para {v}"
 
@@ -4331,6 +4340,13 @@ msgstr "Linhas de resposta"
 msgid "Replying to {name}: {message}"
 msgstr "Respondendo a {name}: {message}"
 
+msgid ""
+"Report saved: {path}\n"
+"{count} files. E-mail addresses in it are hidden. Send this one file to the developers."
+msgstr ""
+"Relatório salvo: {path}\n"
+"{count} arquivos. Os endereços de e-mail estão ocultos. Envie só este arquivo aos desenvolvedores."
+
 msgid "Reset the &fighting settings to their defaults"
 msgstr "Voltar as configurações de &luta ao padrão"
 
@@ -4494,6 +4510,9 @@ msgstr "Salvar as alterações no script?"
 
 msgid "Save the keyboard profile before applying it."
 msgstr "Salve o perfil de teclado antes de aplicá-lo."
+
+msgid "Save the report"
+msgstr "Salvar o relatório"
 
 msgid "Save the results"
 msgstr ""
@@ -5590,6 +5609,12 @@ msgstr "A caverna de nível mais alto que meu nível permite"
 msgid "The interrupted runs won't carry on."
 msgstr "As execuções interrompidas não vão continuar."
 
+msgid "The last 3 days"
+msgstr "Os últimos 3 dias"
+
+msgid "The last 7 days"
+msgstr "Os últimos 7 dias"
+
 msgid ""
 "The last scan found no gathering skill. Learn Fishing, Mining or Collect Herbs (one of them) from the gang's Guru Elder or Master Pepper, then scan again."
 msgstr ""
@@ -5651,6 +5676,9 @@ msgstr "O plano como script"
 
 msgid "The plan was saved, but the old file couldn't be removed: {err}"
 msgstr "O plano foi salvo, mas não foi possível remover o arquivo antigo: {err}"
+
+msgid "The report couldn't be saved to {path}: {error}"
+msgstr "Não foi possível salvar o relatório em {path}: {error}"
 
 msgid "The room"
 msgstr "A sala"
@@ -6406,6 +6434,9 @@ msgstr "Onde coletar"
 msgid "Which crystal level an item takes:"
 msgstr "Qual nível de cristal um item exige:"
 
+msgid "Which days should the report hold?"
+msgstr "Quais dias o relatório deve conter?"
+
 msgid "Which plan? Send: start <plan name>"
 msgstr "Qual plano? Envie: start <nome do plano>"
 
@@ -6530,6 +6561,9 @@ msgid ""
 "Your system language is supported. Would you like to use {language} in Uncle Farmer?"
 msgstr ""
 "O idioma do seu sistema é compatível. Deseja usar {language} no Uncle Farmer?"
+
+msgid "Zip files"
+msgstr "Arquivos zip"
 
 msgid "a chat line"
 msgstr "uma linha de bate-papo"
@@ -11856,11 +11890,11 @@ msgstr ""
 msgid "{skill}, {rank}; character level {level}"
 msgstr "{skill}, {rank}; nível do personagem {level}"
 
+msgid "{skill}: critical hits doubled for {seconds} s"
+msgstr "{skill}: acertos críticos dobrados por {seconds} s"
+
 msgid "{skill}: {name}"
 msgstr "{skill}: {name}"
-
-msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
-msgstr "{skill}: {seconds} s de acertos críticos para Relentless Slash"
 
 msgid "{stage}, automatically: {job}"
 msgstr "{stage}, automaticamente: {job}"
@@ -12101,3 +12135,6 @@ msgstr "{w} por {h} casas, {n} saídas."
 #~ "{name}'s game was lost: opening it again and carrying on where the run was ({n} of {most} today)."
 #~ msgstr ""
 #~ "O jogo de {name} foi perdido: reabrindo e continuando de onde a execução parou ({n} de {most} hoje)."
+
+#~ msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
+#~ msgstr "{skill}: {seconds} s de acertos críticos para Relentless Slash"
