@@ -24,7 +24,7 @@ from ...engine.runner import Run
 from ...i18n import _
 from ...link import AgentLink
 from .base import FrameParts
-from .chain import gone_world
+from .chain import NEXT_MS
 
 
 STEP_MS = 3000                 # between one half's end and the next step
@@ -221,8 +221,6 @@ class TransferMixin(FrameParts):
                                 clock=self.clock)
                         b.profile_key = key
                         why = logout.log_out(b)
-                        if why is None:
-                            gone_world(link, self.clock.time, self.clock.sleep)
             except Exception as e:      # Stopped, a game lost or frozen meanwhile: said, never lost
                 why = str(e) or e.__class__.__name__
             finally:
@@ -239,7 +237,7 @@ class TransferMixin(FrameParts):
         if why is not None:
             self.cancel_transfer(_("The arnebia transfer stopped: logging out didn't work ({why})", why=why))
             return
-        self.transfer_later(job)
+        self.transfer_later(job, NEXT_MS)
 
     # ---------------------------------------------------------------- a half's end
     def transfer_run_ended(self, run: Run, reason: str = "") -> None:
@@ -271,7 +269,7 @@ class TransferMixin(FrameParts):
             self.cancel_transfer(_("The arnebia transfer stopped: two halves in a row did nothing ({why}).",
                                    why=st.note or _("see the log")))
             return
-        self.transfer_later(job)
+        self.transfer_later(job, NEXT_MS)
 
     def transfer_tick(self) -> None:
         """The transfer's watch: a step that never came is moved on from."""

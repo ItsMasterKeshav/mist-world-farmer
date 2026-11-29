@@ -198,6 +198,10 @@ following a player), the card is paused at once with the pause tick.
   arnebia and one Level 1 crystal a try, a level 30 one 3200 and one Level 2 crystal; 100, 100, 90,
   75 and 60% for +1 to +5. A failed try says nothing (the level, from +3 down by one, is what tells).
   The first level binds the piece to the soul ("it will be bound to your soul after being enhanced").
+- **Switch account** (the setting menu): the character leaves the game about 0.5 s after the
+  choice, and the next one can log in at once - about 2 s from the choice to the next character in
+  the game, measured four times in a row. The game's connection stays open meanwhile: nothing needs
+  waiting for.
 - **Soul Storehouse** (Giant Rock City): soul-bound equipment and some fusion beasts, shared by every
   character of the account. Deposit and take out one piece at a time (the menu closes after each).
   30 places on one page; full, it says "Soul storage is full" (seen 2026-11-29).

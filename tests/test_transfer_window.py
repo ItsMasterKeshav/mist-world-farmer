@@ -438,3 +438,24 @@ def test_another_payer_keeps_the_piece_chosen_when_it_can_use_it() -> None:
     finally:
         host.Destroy()
         del app
+
+
+def test_the_next_character_comes_half_a_second_after_the_last_one_left(later: list[Any],
+                                                                       monkeypatch: pytest.MonkeyPatch) -> None:
+    """Measured in the game: the next character can log in as soon as the last one has left the game,
+    with no wait for the game's connection (Switch account to the next one in about 2 s)."""
+    waits: list[int] = []
+    monkeypatch.setattr(part.wx, "CallLater", lambda ms, fn, *a: (waits.append(ms), later.append(fn)))
+    f = Frame(PAYER)
+    f.start_transfer()
+    go(later)
+    ended(f, later, transfer.State(stored=[717150], spent=60000))
+    f.transfer_logged_out(f.transfer_job, None)
+    go(later)
+    assert f.halves == [("give", PAYER), ("take", MAIN)]
+    assert waits == [part.NEXT_MS, part.NEXT_MS] and part.NEXT_MS <= 500
+
+
+def test_logging_out_doesn_t_wait_for_the_game_s_connection_to_close() -> None:
+    import inspect
+    assert "gone_world" not in inspect.getsource(part) and "noworld" not in inspect.getsource(part)

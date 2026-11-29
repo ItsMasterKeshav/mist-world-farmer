@@ -17,7 +17,6 @@ came (a logout that never answered, a run that never started).
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 import wx
@@ -32,12 +31,13 @@ from .base import FrameParts, Item
 if TYPE_CHECKING:
     from ...engine.runner import Run
 
-STEP_MS = 3000                 # between one character's end and the next step
+STEP_MS = 3000                 # before reading the game again (a slow answer, nothing to run)
+NEXT_MS = 500                  # between one character's end (or logout) and the next step: the next
+                               # character can log in as soon as the last one has left (about 1 s)
 TICK_MS = 10000                # the chain's watch
 WAIT_MOST = 12 * 60.0          # seconds a lost game's carried-on run may take to show up
 LOGOUT_MOST = 90.0             # seconds a logout may take before the chain gives up
 START_MOST = 60.0              # seconds a step may go without the row's run showing up
-NOWORLD_WAIT = 8.0             # seconds, after Switch account, for the game's connection to close
 MISSING_MOST = 3               # game list readings without the chain's game before it is given up
 
 
@@ -233,8 +233,6 @@ class ChainMixin(FrameParts):
                         b = Bot(link, settings.load_profile(key), self.chain_log, threading.Event(), clock=self.clock)
                         b.profile_key = key
                         why = logout.log_out(b)
-                        if why is None:
-                            gone_world(link, self.clock.time, self.clock.sleep)
             except Exception as e:      # Stopped, a game lost or frozen meanwhile: said, never lost
                 why = str(e) or e.__class__.__name__
             finally:
@@ -251,7 +249,7 @@ class ChainMixin(FrameParts):
         if why is not None:
             self.cancel_chain(_("The character chain stopped: logging out didn't work ({why})", why=why))
             return
-        self.chain_later(st)
+        self.chain_later(st, NEXT_MS)
 
     # ---------------------------------------------------------------- a run's end
     def chain_run_ended(self, run: Run) -> None:
@@ -276,7 +274,7 @@ class ChainMixin(FrameParts):
             self.say(_("Character chain: waiting for {name}'s game to come back",
                        name=settings.profile_display(st.current.profile)))
         else:
-            self.chain_later(st)
+            self.chain_later(st, NEXT_MS)
 
     def chain_revived(self, key: str) -> bool:
         """revive (CarryOnMixin) is opening this character's game again, or carrying its run on."""
@@ -330,17 +328,3 @@ class ChainMixin(FrameParts):
             self.say(_("Character chain: the game is closed"))
         except (AgentError, OSError) as e:
             self.say(_("Character chain: couldn't close the game ({err})", err=e))
-
-
-def gone_world(link: AgentLink, now: Callable[[], float], sleep: Callable[[float], None]) -> None:
-    """After Switch account: until the game's connection has closed ("noworld", about 5 s after the
-    character left), so the next login starts on a closed connection; NOWORLD_WAIT at most."""
-    end = now() + NOWORLD_WAIT
-    while now() < end:
-        try:
-            got = link.json("mem state")
-        except (AgentError, OSError, ValueError):
-            return
-        if str(got.get("error", "")).startswith("noworld"):
-            return
-        sleep(0.5)
