@@ -8217,6 +8217,9 @@ msgstr ""
 msgid "not fed: {why}"
 msgstr ""
 
+msgid "not in sight"
+msgstr ""
+
 msgid "not in the bag: {list}"
 msgstr ""
 
@@ -9764,6 +9767,9 @@ msgstr ""
 msgid "the merchant's list didn't open"
 msgstr ""
 
+msgid "the merchant's list didn't open - asking once more"
+msgstr ""
+
 msgid "the merchant's menu didn't open"
 msgstr ""
 
@@ -10379,6 +10385,9 @@ msgid ""
 "written by Run, Autopilot: the best map for the level, with the Triggers lists around it"
 msgstr ""
 
+msgid "yes (in logs\\dialogs.log)"
+msgstr ""
+
 msgid "yesterday"
 msgstr ""
 
@@ -10943,6 +10952,9 @@ msgstr ""
 msgid "{npc} offers no hunting bounty"
 msgstr ""
 
+msgid "{npc} was {far}; menu open: {menu}"
+msgstr ""
+
 msgid "{npc}'s menu didn't open its list - trying the next nearest shop"
 msgstr ""
 
@@ -11074,6 +11086,9 @@ msgid "{n} times, {first} to {last}: {why}"
 msgstr ""
 
 msgid "{n} used up"
+msgstr ""
+
+msgid "{n} yards off"
 msgstr ""
 
 msgid "{n} {gem} went into the storehouse"
