@@ -57,9 +57,12 @@ DETAILS_FLAG = 0x40             # the entry has details for the G key
 PAGE_WAIT = 4.0                 # seconds for the server's next page (measured: 0.25 s)
 SAID_WAIT = 2.5                 # seconds for a spoken answer (details: 0.26 s, a purchase: 0.27 s)
 POLL = 0.03
+OPEN_TRIES = 3                  # the marketplace's menu asked for before the market gives up (as talk())
+OPEN_RETRY_GAP = 2.0            # seconds between two asks
 BOUGHT_TEXT = re.compile(r"(?i)successfully\s+purchased")
 SELLER_TEXT = re.compile(r"(?i)seller\s+id\s*:\s*(\d+)")
 KEEP_SELLERS = 20000            # listing ids kept in the seller cache (the newest)
+LIST_NAMES_SAID = 3             # names a whole-list search's status line says for each category
 
 # Row texts (the game's english wording; gamelang turns other packs' rows back into it)
 _ITEM = re.compile(r"^\s*(?:New;\s*)?(\d+)\s+(.+?)\s*;\s*Unit price\s+(\d+)\s+gold coins?\s*;\s*(.*)$", re.I | re.S)
@@ -359,12 +362,52 @@ def build_list(lots: Iterable[Lot], counted_sellers: bool, old: Sequence[ListRow
     return out
 
 
+def cats_of(name: str, rows: Iterable[ListRow]) -> set[int]:
+    """Every category the market list has an item of that name (or names, a | b) in."""
+    names = [" ".join(n.split()).casefold() for n in names_of(name)]
+    return {r.cat for r in rows if any(n in r.label.casefold() for n in names)}
+
+
 def category_of(name: str, rows: Iterable[ListRow]) -> int | None:
     """The one category the market list has an item of that name in, or None (unknown, or more
     than one: then all goods is read)."""
-    names = names_of(name)
-    cats = {r.cat for r in rows if any(" ".join(n.split()).casefold() in r.label.casefold() for n in names)}
+    cats = cats_of(name, rows)
     return next(iter(cats)) if len(cats) == 1 else None
+
+
+def list_plan(names: Sequence[str], rows: Sequence[ListRow]) -> list[tuple[int, list[str]]]:
+    """The categories a search of several names reads, each once in the game's order, with the names
+    looked for in it. A name the market list doesn't know: all goods alone, which holds them all."""
+    where = {n: cats_of(n, rows) for n in names}
+    if not names or any(not cats for cats in where.values()):
+        return [(ALL, list(names))]
+    order = sorted({c for cats in where.values() for c in cats},
+                   key=lambda c: CATEGORY_IDS.index(c) if c in CATEGORY_IDS else 99)
+    return [(c, [n for n in names if c in where[n]]) for c in order]
+
+
+def limit_for(lot: Lot, limits: Mapping[str, int], names: Iterable[str] | None = None) -> int | None:
+    """The most a unit for that lot from the names that name it (0: one of them has no limit, so
+    any price), or None when none of them names it."""
+    hits = [limits.get(n, 0) for n in (limits if names is None else names) if matches(lot, [n])]
+    if not hits:
+        return None
+    return 0 if 0 in hits else max(hits)
+
+
+def list_limits(items: Iterable[Mapping[str, Any]]) -> dict[str, int]:
+    """My list (saved.json "items": name, and the most a unit if set) as name -> most, each name
+    once (case set aside)."""
+    out: dict[str, int] = {}
+    seen: set[str] = set()
+    for i in items:
+        name = " ".join(str(i.get("name") or "").split())
+        if not name or name.casefold() in seen:
+            continue
+        seen.add(name.casefold())
+        most: object = i.get("max")
+        out[name] = most if isinstance(most, int) and not isinstance(most, bool) and most > 0 else 0
+    return out
 
 
 def category_name(cat: int) -> str:
@@ -569,11 +612,18 @@ def open_market(b: Bot) -> dict[str, Any]:
         return top
     if top is not None:
         b.close_dialogs()
-    town.visit(b, ROLE)
-    top = _wait_new(b, None, lambda t: is_home(t) or read_page(t) is not None, 5.0)
-    if top is None:
-        raise Stopped(_("the marketplace didn't open its menu"))
-    return top
+    for attempt in range(1, OPEN_TRIES + 1):
+        town.visit(b, ROLE)
+        top = _wait_new(b, None, lambda t: is_home(t) or read_page(t) is not None, 5.0)
+        if top is not None:
+            return top
+        b.close_dialogs()
+        if attempt < OPEN_TRIES:
+            # an NPC's menu that didn't come once came at the next ask in the arnebia transfer
+            # (the merchant's list, the Blacksmith's): the marketplace is asked again, OPEN_TRIES in all
+            b.log(_("the marketplace didn't open its menu - asking once more"))
+            b.sleep(OPEN_RETRY_GAP)
+    raise Stopped(_("the marketplace didn't open its menu"))
 
 
 def goto(b: Bot, cat: int, order: int, page: int) -> Page | None:
@@ -757,29 +807,34 @@ def scan(b: Bot, sellers: bool = False) -> list[ListRow]:
 
 @dataclass
 class Search:
-    kind: str = "item"                  # item, cheapest, seller, browse
+    kind: str = "item"                  # item, cheapest, seller, browse, list (my whole list)
     names: list[str] = field(default_factory=lambda: [])
     sellers: list[int] = field(default_factory=lambda: [])
     cat: int | None = None              # None: from the market list, else all goods
     max_price: int = 0                  # 0: no limit
-    pages: int = 0                      # 0: all
+    pages: int = 0                      # 0: all (a list search: in each category)
+    limits: dict[str, int] = field(default_factory=lambda: {})     # a list search: name -> most a unit, 0 any
 
     @staticmethod
     def from_json(d: Mapping[str, Any]) -> Search:
         names: list[Any] = d.get("names") or []
         sellers: list[Any] = d.get("sellers") or []
         cat = d.get("cat")
+        raw: object = d.get("limits")
+        limits = list_limits({"name": k, "max": v} for k, v in raw.items()) if json.is_object(raw) else {}
         return Search(kind=str(d.get("kind") or "item"),
                       names=[str(n) for n in names if str(n).strip()],
                       sellers=[int(s) for s in sellers if isinstance(s, int) and not isinstance(s, bool)],
                       cat=int(cat) if isinstance(cat, int) and not isinstance(cat, bool) else None,
-                      max_price=int(d.get("max_price") or 0), pages=int(d.get("pages") or 0))
+                      max_price=int(d.get("max_price") or 0), pages=int(d.get("pages") or 0), limits=limits)
 
     def to_json(self) -> dict[str, Any]:
         return {"kind": self.kind, "names": self.names, "sellers": self.sellers, "cat": self.cat,
-                "max_price": self.max_price, "pages": self.pages}
+                "max_price": self.max_price, "pages": self.pages, "limits": self.limits}
 
     def describe(self) -> str:
+        if self.kind == "list":
+            return _("my whole list ({n} items)", n=len(self.limits))
         if self.kind == "seller":
             return _("lots of seller {ids}", ids=", ".join(str(s) for s in self.sellers))
         if self.kind == "browse":
@@ -816,6 +871,8 @@ def _search(b: Bot, s: Search, server: str, status: Status) -> list[Lot]:
     rows, _head = load_list(server)
     if s.kind == "seller":
         return _seller_search(b, s, server, status)
+    if s.kind == "list":
+        return _list_search(b, s, rows, status)
     cat = s.cat
     if cat is None:
         cat = category_of("|".join(s.names), rows) if s.names else None
@@ -838,6 +895,32 @@ def _search(b: Bot, s: Search, server: str, status: Status) -> list[Lot]:
         return True
 
     read_pages(b, cat, order, on_page, most=s.pages)
+    return sorted(status.found.values(), key=lambda x: (x.price, x.id))
+
+
+def _list_search(b: Bot, s: Search, rows: Sequence[ListRow], status: Status) -> list[Lot]:
+    """My whole list: each category its items are in, read once, cheapest first; a lot is kept when
+    one of the names names it at or under that name's most a unit."""
+    if not s.limits:
+        raise Stopped(_("my list is empty: remember some items first"))
+    for cat, names in list_plan(list(s.limits), rows):
+        shown = ", ".join(names[:LIST_NAMES_SAID]) + (", ..." if len(names) > LIST_NAMES_SAID else "")
+        status.line(_("reading {cat} for {names}", cat=category_name(cat), names=shown))
+        tops = [s.limits[n] for n in names]
+        top = 0 if 0 in tops else max(tops)        # 0: a name with no limit, so every page counts
+
+        def on_page(pg: Page, names: list[str] = names, top: int = top) -> bool:
+            status.data["pages"] += 1
+            status.data["lots_read"] += len(pg.lots)
+            status.data["unread"] += pg.unread
+            for x in pg.lots:
+                most = limit_for(x, s.limits, names)
+                if most is not None and (not most or x.price <= most):
+                    status.add(x)
+            status.write()
+            return not (top and pg.lots and min(x.price for x in pg.lots) > top)
+
+        read_pages(b, cat, PRICE, on_page, most=s.pages)
     return sorted(status.found.values(), key=lambda x: (x.price, x.id))
 
 
@@ -1142,6 +1225,10 @@ def run(b: Bot, what: str, opts: Mapping[str, Any]) -> object:
     if what == "scan":
         return scan(b, bool(opts.get("sellers")))
     if what == "search":
+        if opts.get("mylist"):
+            saved: list[Any] = read_file(SAVED_FILE).get("items") or []
+            return search(b, Search(kind="list", limits=list_limits(i for i in saved if json.is_object(i)),
+                                    pages=int(opts.get("pages") or 0)))
         if opts.get("names") or opts.get("kind"):
             s = Search(kind=str(opts.get("kind") or "item"), names=list(opts.get("names") or []),
                        cat=opts.get("cat"), max_price=int(opts.get("max_price") or 0), pages=int(opts.get("pages") or 0))

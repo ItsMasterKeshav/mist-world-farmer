@@ -88,6 +88,9 @@ msgstr "&Ajnabiyon ko jawab dein:"
 msgid "&Apply profile"
 msgstr "Profile &lagayen"
 
+msgid "&Arnebia transfer"
+msgstr "&Arnebia ki muntaqili"
+
 msgid "&Assistant (it kills for you; you can't fight in there):"
 msgstr "&Madadgar (yeh aap ke liye maarta hai; wahan aap lad nahi sakte):"
 
@@ -173,11 +176,6 @@ msgstr "Game khud jo windows kholta hai unhein &band karein"
 msgid "&Commands for trusted players"
 msgstr "&Trusted players ke commands"
 
-msgid ""
-"&Construction builds a day (the game allows 2; free, each pays contribution and arnebia):"
-msgstr ""
-"&Construction builds roz (game 2 deta hai; muft, har aik contribution aur arnebia deti hai):"
-
 msgid "&Copy the address"
 msgstr "Pata &copy karein"
 
@@ -241,6 +239,9 @@ msgstr "&Chalu"
 
 msgid "&End:"
 msgstr "&Aakhir:"
+
+msgid "&Enhance each piece to (+1 to +5):"
+msgstr "Har cheez ko yahan tak &behtar karein (+1 se +5):"
 
 msgid "&Equipment Enhancer"
 msgstr "&Equipment Enhancer"
@@ -576,6 +577,9 @@ msgstr "&Mansoobe"
 msgid "&Practise for (minutes; 0: in, share, out; time inside uses drop time):"
 msgstr ""
 "&Mashq kitni der (minute; 0: andar, share, bahar; andar ka waqt drop time leta hai):"
+
+msgid "&Prepare a report for the developers"
+msgstr "Developers ke liye &report tayyar karein"
 
 msgid "&Press the keys..."
 msgstr "Keys da&bayein..."
@@ -998,6 +1002,10 @@ msgstr "{x}, {y} ke gird {r} tiles ka no-go circle shamil kiya."
 msgid "A plan named {name} already exists. Replace it?"
 msgstr "{name} naam ka mansooba pehle se mojood hai. Isay badlein?"
 
+msgid "A report is already being prepared. Its message comes when it is saved."
+msgstr ""
+"Ek report pehle se tayyar ho rahi hai. Mahfooz hone par uska message aayega."
+
 msgid ""
 "A scheduled plan starts in the game the character is logged in to, as the Start button would. A time missed while Uncle Farmer was closed doesn't run later; a game busy with another run waits up to 15 minutes."
 msgstr ""
@@ -1208,6 +1216,9 @@ msgstr "Pehle se chal raha hai."
 msgid "Also count se&llers (slow the first time)"
 msgstr "Bechne walon ko bhi &ginein (pehli dafa dheema)"
 
+msgid "Also repair highlands taken from other &gangs"
+msgstr "&Doosre gangs se liye gaye highlands ki bhi marammat karein"
+
 msgid "Also: {names}"
 msgstr "Yeh bhi: {names}"
 
@@ -1236,6 +1247,9 @@ msgstr "Doosra kirdaar"
 
 msgid "Another gang's, by its name"
 msgstr "Doosre gang ka, uske naam se"
+
+msgid "Another gang's, by name"
+msgstr "Kisi aur gang ka, naam se"
 
 msgid ""
 "Another program is using {keys}, so {action} works only in Uncle Farmer."
@@ -1289,6 +1303,23 @@ msgid ""
 "Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
 msgstr ""
 "Istemal shuda cheezon par kharch hua arnebia (mahfooz qeematon se; khareedi hui cheezein yahan nahi gini jaatin):"
+
+msgid "Arnebia the payer always &keeps:"
+msgstr "Dene wala hamesha itni arnebia &rakhe:"
+
+msgid "Arnebia transfer"
+msgstr "Arnebia ki muntaqili"
+
+msgid "Arnebia transfer: logging {old} out for {new}"
+msgstr "Arnebia ki muntaqili: {new} ke liye {old} ko log out kar rahe hain"
+
+msgid ""
+"Arnebia transfer: the merchant sells no more for now - going on at {time}"
+msgstr ""
+"Arnebia ki muntaqili: dukandaar abhi aur nahi bechta - {time} par aage barhenge"
+
+msgid "Arnebia transfer: {name} {what}"
+msgstr "Arnebia ki muntaqili: {name} {what}"
 
 msgid "As File, Settings, Speech and language says"
 msgstr "Jaisa File, Tarteeb, Awaaz aur zaban mein hai"
@@ -1403,6 +1434,9 @@ msgstr "Kahan tak torna hai (&D):"
 msgid "Break them now?"
 msgstr "Abhi toren?"
 
+msgid "Breakdown Equipment"
+msgstr "Breakdown Equipment"
+
 msgid "Breaking can't be undone."
 msgstr "Torna wapas nahi ho sakta."
 
@@ -1438,6 +1472,9 @@ msgstr "Zer-e-tameer S&upply Camp build karo"
 
 msgid "Busy - in a character chain. Send stop first."
 msgstr "Masroof - kirdaaron ki chain mein. Pehle stop bhejein."
+
+msgid "Busy - in the arnebia transfer. Send stop first."
+msgstr "Masroof - arnebia ki muntaqili mein. Pehle stop bhejein."
 
 msgid "Busy - send stop first."
 msgstr "Masroof hai - pehle stop bhejein."
@@ -1680,8 +1717,16 @@ msgstr "Dialog mein chunein"
 msgid "Choose the Mist World folder (the one with mw.exe)"
 msgstr "Mist World ka folder chunein (jis mein mw.exe ho)"
 
+msgid "Choose the payer and the main character."
+msgstr "Dene wala aur asal character chunein."
+
 msgid "Choose the pet to rebirth, or untick pet rebirth."
 msgstr "Rebirth ke liye pet chunein, ya pet rebirth ka nishan hata dein."
+
+msgid ""
+"Choose the piece to enhance (or scan the payer first: Character, Scan now)."
+msgstr ""
+"Behtar karne wali cheez chunein (ya pehle dene wale ko scan karein: Character, Scan now)."
 
 msgid "Choose where to go first."
 msgstr "Pehle kahan jaana hai wo chunein."
@@ -1771,11 +1816,19 @@ msgstr "Hukm: {list}"
 msgid "Common"
 msgstr "Common"
 
+msgid "Confirm"
+msgstr "Confirm"
+
 msgid "Connected"
 msgstr "Jura hua"
 
 msgid "Connecting..."
 msgstr "Jura ja raha hai..."
+
+msgid ""
+"Construction &builds a day (the game allows 2; free, each pays contribution and arnebia):"
+msgstr ""
+"Roz ki &tameerat (game 2 deta hai; muft, har ek contribution aur arnebia deti hai):"
 
 msgid "Construction &scanner"
 msgstr "Construction &scanner"
@@ -1843,6 +1896,9 @@ msgstr "Sound sunna band nahi ho saka; connection band hone par band hoga."
 
 msgid "Couldn't apply the settings: {err}"
 msgstr "Tarteeb lagayi nahi ja saki: {err}"
+
+msgid "Couldn't be read: {names}"
+msgstr "Parhi nahin ja sakin: {names}"
 
 msgid "Couldn't bring {name} to the front."
 msgstr "{name} ko saamne nahin la sake."
@@ -2115,6 +2171,9 @@ msgstr "Character settings e&xport karein"
 
 msgid "Each from its own recipe"
 msgstr "Har ek apni recipe se"
+
+msgid "Each piece, &on average:"
+msgstr "Har c&heez, ausatan:"
 
 msgid "Each sound needs an ID, a name, and a mute setting."
 msgstr "Har sound ko ID, naam aur khamosh intikhab chahiye."
@@ -2917,8 +2976,16 @@ msgstr "Uncle Farmer ki main window mein"
 msgid "In all"
 msgstr "Kul"
 
+msgid ""
+"In hand: {bought} pieces with the payer, {stored} in the Soul Storehouse, {taken} with the main character, {crystals} crystals and {shards} shards still to sell."
+msgstr ""
+"Haath mein: dene wale ke paas {bought} cheezein, Soul Storehouse mein {stored}, asal character ke paas {taken}, {crystals} crystals aur {shards} shards abhi bechne hain."
+
 msgid "In the bag: {n} {gem}."
 msgstr "Baste mein: {n} {gem}."
+
+msgid "Include highlands taken from other &gangs"
+msgstr "Doosre &gangs se liye gaye highlands bhi shamil karein"
 
 msgid "Include maps &without monsters"
 msgstr "&Baghair monsters wale maps shamil karein"
@@ -2991,6 +3058,9 @@ msgstr "Bila rule wali cheezein: sirf wohi &chhuein jo is run ne uthaya"
 
 msgid "Its Autopilot day"
 msgstr "Us ka Autopilot din"
+
+msgid "Its own gang's (cheaper)"
+msgstr "Apne gang ka (sasta)"
 
 msgid "JSON files (*.json)|*.json"
 msgstr "JSON files (*.json)|*.json"
@@ -3114,6 +3184,9 @@ msgstr "Aakhri mara gaya monster: {name}"
 
 msgid "Last run: {r}"
 msgstr "Pichla run: {r}"
+
+msgid "Last: {note}"
+msgstr "Aakhri: {note}"
 
 msgid "Leading a team"
 msgstr "Team ki qayadat"
@@ -3498,6 +3571,11 @@ msgstr "Phenkne mein le ja&yein"
 msgid "Move u&p"
 msgstr ""
 
+msgid ""
+"Moves arnebia from a character made for paying to your main character of the same account, at a loss: the payer buys pieces of equipment from the Weapon or Armor Merchant, enhances them at the Forger and puts them in the Soul Storehouse of Giant Rock City; the main character takes them out, breaks them down at the Blacksmith, breaks the crystals into shards and sells them. One character after the other in the game selected when it starts, lap after lap, until the payer can't pay for another piece. Nothing of yours is touched: only the pieces, crystals and shards of the transfer. Stop stops it; Start carries on where it was."
+msgstr ""
+"Ada karne ke liye banaye gaye character se usi account ke aap ke asal character tak arnebia le jata hai, nuqsan ke saath: dene wala Weapon ya Armor Merchant se equipment khareedta hai, Forger par behtar karta hai aur Giant Rock City ke Soul Storehouse mein rakhta hai; asal character unhein nikalta hai, Blacksmith par torta hai, crystals ko shards mein torta hai aur bechta hai. Shuru hote waqt chune gaye game mein ek character ke baad doosra, chakkar par chakkar, jab tak dene wala aur cheez ki qeemat na de sake. Aap ki koi cheez nahi chhui jati: sirf muntaqili ki cheezein, crystals aur shards. Stop rokta hai; Start wahin se jaari rakhta hai."
+
 msgid "Moving on to the next character of the chain."
 msgstr "Chain ke agle kirdaar par ja rahe hain."
 
@@ -3512,6 +3590,11 @@ msgstr "Game mein mere dost"
 
 msgid "My list ({n})"
 msgstr "Meri fehrist ({n})"
+
+msgid ""
+"My list is empty. Search for an item, or Remember this item, to add one."
+msgstr ""
+"Meri fehrist khaali hai. Koi item dhoondein, ya Yeh cheez yaad rakhein dabayein, taake ek shamil ho."
 
 msgid "My own gang's (gangs pay less)"
 msgstr "Mera apna gang (gang kam dete hain)"
@@ -3669,6 +3752,9 @@ msgstr "Koi pet nahi"
 msgid "No pet out"
 msgstr "Koi pet bahar nahi"
 
+msgid "No piece the payer can use is known yet."
+msgstr "Abhi tak dene wale ke kaam ki koi cheez maloom nahi."
+
 msgid "No plan called {name}."
 msgstr "{name} naam ka koi plan nahi."
 
@@ -3773,6 +3859,9 @@ msgstr "Abhi kuch nahi mila."
 
 msgid "Nothing has happened yet."
 msgstr "Abhi tak kuch nahi hua."
+
+msgid "Nothing in hand."
+msgstr "Haath mein kuch nahi."
 
 msgid "Nothing to do: no gems or shards in the bag yet."
 msgstr "Kuch karne ko nahi: abhi baste mein koi gems ya shards nahi."
@@ -3999,9 +4088,9 @@ msgid "Patrol loops: {loops}"
 msgstr "Patrol loops: {loops}"
 
 msgid ""
-"Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+"Pause the card while a&way from the monsters: town trips, the walk back after a death, the way out of a dungeon, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 msgstr ""
-"Monsters se d&oor hon to card rok dein: shehar ke chakkar, maut ke baad wapsi, farming ka khatma (har rokne par card ka ek minute jata hai; dungeon mein kabhi nahi)"
+"Monsters se d&oor hon to card rok dein: shehar ke chakkar, maut ke baad wapsi, dungeon se bahar aana, farming ka khatma (har rokne par card ka ek minute jata hai; dungeon mein kabhi nahi)"
 
 msgid "Paused"
 msgstr "Waqfa"
@@ -4076,6 +4165,9 @@ msgid "Pick someone in People, or type a name or id in New chat first."
 msgstr ""
 "Pehle Log mein se kisi ko chunein, ya Nayi baat-cheet mein naam ya id likhein."
 
+msgid "Pieces &bought in a lap, at most:"
+msgstr "Ek chakkar mein zyada se zyada &khareedi cheezein:"
+
 msgid "Pla&n:"
 msgstr "Mansoo&ba:"
 
@@ -4136,6 +4228,12 @@ msgstr "Potion Maker"
 msgid "Potions"
 msgstr "Potions"
 
+msgid "Prepare a report"
+msgstr "Report tayyar karein"
+
+msgid "Preparing the report..."
+msgstr "Report tayyar ho rahi hai..."
+
 msgid "Preparing the update to {v}"
 msgstr "{v} ka update tayyar ho raha hai"
 
@@ -4189,8 +4287,19 @@ msgstr "Profile k&a naam:"
 msgid "Program version: {v}"
 msgstr "Program ka version: {v}"
 
+msgid ""
+"Pu&t it in the Storehouse instead of selling it (to sell at the market later)"
+msgstr ""
+"Bechne ke bajaye Storehouse mein &daalein (baad mein market par bechne ke liye)"
+
 msgid "Publish &as:"
 msgstr "Publish &kis tarah:"
+
+msgid "Publish when the scan &finishes, without asking"
+msgstr "Scan &mukammal hone par baghair poochhe publish karein"
+
+msgid "Purchase"
+msgstr "Purchase"
 
 msgid "Put each highland on its own &line (gang announcement only)"
 msgstr "Har highland ko apni &line par rakhein (sirf gang announcement)"
@@ -4372,6 +4481,13 @@ msgstr "Jawab ki lines"
 msgid "Replying to {name}: {message}"
 msgstr "{name} ko jawab: {message}"
 
+msgid ""
+"Report saved: {path}\n"
+"{count} files. E-mail addresses in it are hidden. Send this one file to the developers."
+msgstr ""
+"Report save ho gayi: {path}\n"
+"{count} files. Is mein e-mail addresses chhupa diye gaye hain. Yahi ek file developers ko bhejein."
+
 msgid "Reset the &fighting settings to their defaults"
 msgstr "&Fighting settings ko default par wapas karein"
 
@@ -4491,6 +4607,9 @@ msgstr "S&kills:"
 msgid "S&peak incoming messages:"
 msgstr "Aane wale messages &bol kar sunayein:"
 
+msgid "S&tart the transfer"
+msgstr "Muntaqili &shuru karein"
+
 msgid "S&top"
 msgstr "R&ok"
 
@@ -4502,6 +4621,9 @@ msgstr "&Jama karein:"
 
 msgid "STOPPED: {why}"
 msgstr "RUK GAYA: {why}"
+
+msgid "Sa&ve"
+msgstr "Mahf&ooz karein"
 
 msgid "Saturation"
 msgstr "Saturation"
@@ -4529,6 +4651,9 @@ msgstr "Script ki tabdeeliyan mahfooz karein?"
 
 msgid "Save the keyboard profile before applying it."
 msgstr "Keyboard profile lagane se pehle save karein."
+
+msgid "Save the report"
+msgstr "Report save karein"
 
 msgid "Save the results"
 msgstr "Nataij mahfooz karein"
@@ -4607,6 +4732,9 @@ msgstr "Talaash"
 
 msgid "Search &for:"
 msgstr "Kis &tarah dhoondein:"
+
+msgid "Search my &whole list"
+msgstr "Meri &poori fehrist dhoondein"
 
 msgid "Secret room"
 msgstr "Secret room"
@@ -4687,6 +4815,9 @@ msgstr ""
 
 msgid "Send wait and 1 to 999 minutes, for example: wait 45"
 msgstr "wait aur 1 se 999 minute bhejein, maslan: wait 45"
+
+msgid "Set the arnebia transfer up first: Tools, Arnebia transfer."
+msgstr "Pehle arnebia ki muntaqili tayyar karein: Tools, Arnebia transfer."
 
 msgid "Set the attack &range myself"
 msgstr "Attack &range khud set karein"
@@ -4833,6 +4964,11 @@ msgstr "Snowflake prince"
 msgid "Snowflake princess"
 msgstr "Snowflake princess"
 
+msgid ""
+"So far: the payer spent {spent}, the main character received {received} ({share}%), {n} pieces in {laps} laps."
+msgstr ""
+"Ab tak: dene wale ne {spent} kharch kiye, asal character ko {received} mile ({share}%), {laps} chakkaron mein {n} cheezein."
+
 msgid "Sold:"
 msgstr "Beche gaye:"
 
@@ -4964,8 +5100,19 @@ msgstr "Bot shuru ya band karein (game window mein: us game ka bot)"
 msgid "Start the c&hain"
 msgstr "Chain shuru ka&rein"
 
+msgid "Start the totals &again"
+msgstr "Kul &phir se shuru karein"
+
+msgid ""
+"Start the totals again? What is in hand (pieces, crystals, shards) is kept and handed over as before."
+msgstr ""
+"Kul phir se shuru karein? Jo haath mein hai (cheezein, crystals, shards) rakha jata hai aur pehle ki tarah pohnchaya jata hai."
+
 msgid "Starting"
 msgstr "Shuru ho raha hai"
+
+msgid "Starting the arnebia transfer: {payer} to {main}."
+msgstr "Arnebia ki muntaqili shuru: {payer} se {main} tak."
 
 msgid "Starting the character chain."
 msgstr "Kirdaaron ki chain shuru ho rahi hai."
@@ -5084,6 +5231,9 @@ msgstr "Rok raha hoon"
 
 msgid "Stopping every bot"
 msgstr "Har bot rok raha hoon"
+
+msgid "Stopping the arnebia transfer."
+msgstr "Arnebia ki muntaqili rok rahe hain."
 
 msgid "Stopping the character chain."
 msgstr "Kirdaaron ki chain rok rahe hain."
@@ -5239,6 +5389,10 @@ msgid ""
 msgstr ""
 "Ye game kirdaaron ki chain mein hai: pehle chain rokein (Rok, Shift+F5)."
 
+msgid "That game is in the arnebia transfer: stop it first (Stop, Shift+F5)."
+msgstr ""
+"Woh game arnebia ki muntaqili mein hai: pehle use rokein (Stop, Shift+F5)."
+
 msgid ""
 "That is longer than the game's 200 characters: it goes in {n} parts, one every 2 seconds (3 on Global), as fast as the game allows."
 msgstr ""
@@ -5271,6 +5425,12 @@ msgstr "Woh waqt guzar chuka hai: baad ka waqt chunein."
 
 msgid "That was too short to send - hold on a little longer."
 msgstr "yeh bhejne ke liye bohat chhota tha - thora zyada der bolein."
+
+msgid "The &main character (receives it):"
+msgstr "&Asal character (wusool karta hai):"
+
+msgid "The &payer (its arnebia goes):"
+msgstr "&Dene wala (is ki arnebia jati hai):"
 
 msgid ""
 "The Log tab in the main window always shows a run's lines. This level is for the log files, which also take the app's own warnings and the crashes with their tracebacks."
@@ -5307,6 +5467,51 @@ msgstr ""
 msgid "The area is now 40 tiles around you."
 msgstr "Ilaqa ab aap ke ird gird 40 tiles ka hai."
 
+msgid "The arnebia transfer is already going."
+msgstr "Arnebia ki muntaqili pehle se chal rahi hai."
+
+msgid ""
+"The arnebia transfer is over ({why}): the payer spent {spent}, the main character received {received} ({share}%), {lost} lost on the way; {n} pieces in {laps} laps."
+msgstr ""
+"Arnebia ki muntaqili khatam ({why}): dene wale ne {spent} kharch kiye, asal character ko {received} mile ({share}%), raste mein {lost} gaye; {laps} chakkaron mein {n} cheezein."
+
+msgid "The arnebia transfer stopped."
+msgstr "Arnebia ki muntaqili ruk gayi."
+
+msgid "The arnebia transfer stopped. Start carries on where it was."
+msgstr "Arnebia ki muntaqili ruk gayi. Start wahin se jaari rakhta hai."
+
+msgid "The arnebia transfer stopped: another bot is running in its game."
+msgstr ""
+"Arnebia ki muntaqili ruk gayi: us ke game mein koi aur bot chal raha hai."
+
+msgid "The arnebia transfer stopped: its characters were changed."
+msgstr "Arnebia ki muntaqili ruk gayi: us ke characters badal diye gaye."
+
+msgid "The arnebia transfer stopped: its game isn't running any more."
+msgstr "Arnebia ki muntaqili ruk gayi: us ka game ab nahi chal raha."
+
+msgid "The arnebia transfer stopped: logging out didn't answer"
+msgstr "Arnebia ki muntaqili ruk gayi: log out ne jawab nahi diya"
+
+msgid "The arnebia transfer stopped: logging out didn't work ({why})"
+msgstr "Arnebia ki muntaqili ruk gayi: log out nahi hua ({why})"
+
+msgid ""
+"The arnebia transfer stopped: the game was lost. Open it again, then Start carries on where it was."
+msgstr ""
+"Arnebia ki muntaqili ruk gayi: game chala gaya. Use phir kholein, phir Start wahin se jaari rakhta hai."
+
+msgid "The arnebia transfer stopped: the half of {name} never started"
+msgstr "Arnebia ki muntaqili ruk gayi: {name} ka hissa kabhi shuru nahi hua"
+
+msgid "The arnebia transfer stopped: two halves in a row did nothing ({why})."
+msgstr ""
+"Arnebia ki muntaqili ruk gayi: lagataar do hisson ne kuch nahi kiya ({why})."
+
+msgid "The arnebia transfer stopped: {why}. Start carries on where it was."
+msgstr "Arnebia ki muntaqili ruk gayi: {why}. Start wahin se jaari rakhta hai."
+
 msgid "The bag is full at (% of its load):"
 msgstr "Basta (% uske load par) bhara hai:"
 
@@ -5318,6 +5523,13 @@ msgstr "Character ke level ke liye sab se achha map"
 
 msgid "The best one on my hotkeys"
 msgstr "Meri hotkeys par sab se behtar"
+
+msgid "The best weapon for the payer (scan it first: Character, Scan now)"
+msgstr ""
+"Dene wale ka behtareen hathiyar (pehle scan karein: Character, Scan now)"
+
+msgid "The best weapon for the payer ({name})"
+msgstr "Dene wale ka behtareen hathiyar ({name})"
 
 msgid "The bot decides"
 msgstr "Bot faisla karta hai"
@@ -5545,6 +5757,12 @@ msgstr "Sab se ooncha ghaar jis mein mera level jaane de"
 msgid "The interrupted runs won't carry on."
 msgstr "Ruke hue runs jaari nahi rahenge."
 
+msgid "The last 3 days"
+msgstr "Pichhle 3 din"
+
+msgid "The last 7 days"
+msgstr "Pichhle 7 din"
+
 msgid ""
 "The last scan found no gathering skill. Learn Fishing, Mining or Collect Herbs (one of them) from the gang's Guru Elder or Master Pepper, then scan again."
 msgstr ""
@@ -5556,6 +5774,12 @@ msgstr ""
 
 msgid "The listener is busy or disconnected. Try again."
 msgstr "Sunne wala masroof hai ya alag hai. Dobara koshish karein."
+
+msgid "The main character's Gem C&raftsman:"
+msgstr "Asal character ka Gem Craftsma&n:"
+
+msgid "The main character's ot&her gang, by name:"
+msgstr "Asal character ka doosra gang, naam s&e:"
 
 msgid "The market"
 msgstr "Market"
@@ -5577,6 +5801,18 @@ msgstr "Sab se qareebi map jahan koi monster paida nahi hota."
 msgid "The number of a highland whose turret this character keeps:"
 msgstr ""
 
+msgid "The p&iece to enhance:"
+msgstr "Behtar karne wali &cheez:"
+
+msgid "The payer and the main character must be two characters."
+msgstr "Dene wala aur asal character do alag characters hone chahiyein."
+
+msgid "The payer's &Forger and Gem Craftsman:"
+msgstr "Dene wale ka Forger aur Gem Cra&ftsman:"
+
+msgid "The payer's other &gang, by name:"
+msgstr "Dene wale ka doosra &gang, naam se:"
+
 msgid ""
 "The pet's rows count only with a pet ticked in Character, Settings, and the blue potions only for a character that uses MP. Between two caves the bot tops up again."
 msgstr ""
@@ -5593,6 +5829,9 @@ msgstr "Mansooba mahfooz ho gaya, lekin purani file hataayi nahi ja saki: {err}"
 
 msgid "The player's name, as the game writes it:"
 msgstr ""
+
+msgid "The report couldn't be saved to {path}: {error}"
+msgstr "Report {path} mein save nahin ho saki: {error}"
 
 msgid "The room"
 msgstr "Kamra"
@@ -5627,6 +5866,9 @@ msgstr "Script mahfooz ho gayi, lekin purani file hataayi nahi ja saki: {err}"
 
 msgid "The script's login character is not a known saved character: {name}"
 msgstr "Script ka login kirdar maloom mahfooz kirdar nahi: {name}"
+
+msgid "The settings couldn't be saved: {err}"
+msgstr "Tarteeb mahfooz nahi ho saki: {err}"
 
 msgid "The shards are worth about {total} arnebia at the last seen prices."
 msgstr "Aakhri dekhi qeemat par shards taqreeban {total} arnebia ke hain."
@@ -5666,6 +5908,9 @@ msgid ""
 msgstr ""
 "Phenkne wali list khaali hai. Pehle Kirdaar, Basta aur supplies mein chunein ke kya phenkna hai."
 
+msgid "The totals start again."
+msgstr "Kul phir se shuru."
+
 msgid "The town storehouse"
 msgstr "Sheher ka storehouse"
 
@@ -5677,6 +5922,11 @@ msgstr "Trigger silsilay ki tarteeb durust nahin hai."
 
 msgid "The trigger's enabled setting must be true or false."
 msgstr "Trigger ke chalu hone ki tarteeb true ya false honi chahiye."
+
+msgid ""
+"The two characters must be on the same account: the Soul Storehouse is shared by an account's characters only."
+msgstr ""
+"Dono characters ek hi account par hone chahiyein: Soul Storehouse sirf ek account ke characters mein saanjha hai."
 
 msgid "The update couldn't start: {why}"
 msgstr "Update shuru nahi ho saka: {why}"
@@ -5974,6 +6224,9 @@ msgstr ""
 msgid "Type one or more seller IDs."
 msgstr "Bechne wale ki ek ya zyada IDs likhein."
 
+msgid "Type the gang's name, or choose another place."
+msgstr "Gang ka naam likhein, ya koi aur jagah chunein."
+
 msgid "Type the gang's name."
 msgstr ""
 
@@ -6246,6 +6499,9 @@ msgstr "Random idhar udhar ghoomna"
 msgid "Warnings and errors"
 msgstr "Warnings aur errors"
 
+msgid "Weapon"
+msgstr "Weapon"
+
 msgid "Wednesday"
 msgstr "Budh"
 
@@ -6333,6 +6589,9 @@ msgstr "Kahan"
 msgid "Where it is"
 msgstr "Yeh kahan hai"
 
+msgid "Where the transfer i&s:"
+msgstr "Muntaqili kahan &tak hai:"
+
 msgid "Where to end"
 msgstr "Kahan khatam karna hai"
 
@@ -6342,11 +6601,14 @@ msgstr "Kahan kheti karni hai"
 msgid "Which crystal level an item takes:"
 msgstr "Cheez kis crystal level ki leti hai:"
 
+msgid "Which days should the report hold?"
+msgstr "Report mein kaun se din hon?"
+
 msgid "Which plan? Send: start <plan name>"
 msgstr "Kaunsa plan? Bhejein: start <plan name>"
 
-msgid "Which turret fires first at {entry}?"
-msgstr ""
+msgid "Which turret fires at {entry}? (only that one does)"
+msgstr "{entry} par kaun sa turret fire kare? (sirf wahi karega)"
 
 msgid "While a bot runs"
 msgstr "Jab bot chal raha ho"
@@ -6472,6 +6734,9 @@ msgstr ""
 msgid "Your turrets"
 msgstr ""
 
+msgid "Zip files"
+msgstr "Zip files"
+
 msgid "a chat line"
 msgstr "ek chat line"
 
@@ -6493,6 +6758,32 @@ msgstr "ek monster"
 msgid "a number the Gem Craftsman will tell"
 msgstr "ek number jo Gem Craftsman batayega"
 
+msgid "a piece at +0 can't be broken down - left in the bag"
+msgstr "+0 wali cheez tori nahi ja sakti - baste mein chhod di"
+
+msgid "a piece taken out of the Soul Storehouse didn't show in the bag"
+msgstr "Soul Storehouse se nikali cheez baste mein nazar nahi aayi"
+
+msgid "a piece the transfer bought isn't in the bag any more - left out"
+msgstr "muntaqili ki khareedi cheez ab baste mein nahi - chhod di"
+
+msgid ""
+"a piece the transfer put in the Soul Storehouse isn't there any more - left out"
+msgstr "muntaqili ki Soul Storehouse mein rakhi cheez ab wahan nahi - chhod di"
+
+msgid "a piece the transfer took out isn't in the bag any more - left out"
+msgstr "muntaqili ki nikali cheez ab baste mein nahi - chhod di"
+
+msgid ""
+"a piece went into the Soul Storehouse, and {k} new ones of that name are there: none is taken for the transfer's - take it out by hand"
+msgstr ""
+"ek cheez Soul Storehouse mein gayi, aur wahan us naam ki {k} nayi hain: koi muntaqili ki nahi maani gayi - use haath se nikalein"
+
+msgid ""
+"a rune is ticked on the Forger's page and wouldn't come off - nothing was forged"
+msgstr ""
+"Forger ke safhe par ek rune chuna hua hai aur hat nahi raha - kuch forge nahi hua"
+
 msgid "a skill with no name"
 msgstr "baghair naam ki skill"
 
@@ -6507,6 +6798,11 @@ msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
 msgstr ""
 "game mein ek text box khula hai (chat?) - jab tak aap Escape se band nahi karte game keys ignore karta hai"
+
+msgid ""
+"a {tool} was used after all ({n} left: a late answer, or a repair by hand) - the gear counts as repaired, no other toolbox spent"
+msgstr ""
+"{tool} aakhir istemal ho gaya ({n} baqi: der se jawab, ya haath se repair) - gear repair shumaar hua, koi aur toolbox kharch nahi hua"
 
 msgid "about to be killed by someone else"
 msgstr "koi aur isay maarne wala hai"
@@ -6560,6 +6856,9 @@ msgstr "aaj pehle hi ho chuka"
 
 msgid "already fed today"
 msgstr "aaj pehle hi feed kar chuke"
+
+msgid "already in a gang's area: {skill} here until its half hour ends"
+msgstr "pehle se gang ke area mein: aadha ghanta khatam hone tak yahin {skill}"
 
 msgid "already in a town - staying here"
 msgstr "pehle hi shehar mein hain - yahin ruk rahe hain"
@@ -6725,6 +7024,9 @@ msgstr "blocks bohat zyada nested hain ({max} se zyada)"
 msgid "blue"
 msgstr "neela"
 
+msgid "bought {item} for {n} arnebia"
+msgstr "{item} {n} arnebia mein khareeda"
+
 msgid "bought {n} for {cost} gold coins"
 msgstr "{n} khareede {cost} gold coins mein"
 
@@ -6749,6 +7051,9 @@ msgstr "{n} {shard} kharide: spare arnebia mazeed ke liye kaafi nahi"
 
 msgid "breaking gems"
 msgstr "gems torna"
+
+msgid "broke a piece down into {n} {crystal}"
+msgstr "ek cheez tor kar {n} {crystal} mile"
 
 msgid "broke {n} gems and crystals"
 msgstr "{n} gems aur crystals toote"
@@ -7006,6 +7311,9 @@ msgid ""
 msgstr ""
 "come: main aap tak chalta hoon. Behtareen: E dabayein, Shift+C se copy karein aur come aur jo copy kiya wo bhejein. come aur map ka naam bhi chal jaata hai."
 
+msgid "confirm"
+msgstr "confirm"
+
 msgid "construction report published"
 msgstr "construction report publish ho gayi"
 
@@ -7025,6 +7333,11 @@ msgid ""
 "construction scanner: only a gang announcement keeps line breaks, so this goes out as one line"
 msgstr ""
 "construction scanner: line break sirf gang announcement mein rehta hai, is liye yeh ek line mein jayegi"
+
+msgid ""
+"construction scanner: scanned; this character can't publish (it takes a gang elder's rights), so nothing was sent"
+msgstr ""
+"construction scanner: scan ho gaya; yeh character publish nahin kar sakta (gang elder ke haqooq chahiye), is liye kuch nahin bheja gaya"
 
 msgid ""
 "construction scanner: the game's agent is too old for line breaks, so this goes out as one line; restart Mist World so it loads the new one"
@@ -7169,6 +7482,9 @@ msgstr "PK mode wapas {mode} par nahi ho saka - meharbani kar ke khud lagayein"
 msgid "couldn't put things on empty keys: {err}"
 msgstr "khali keys par cheezein nahi rakh sake: {err}"
 
+msgid "couldn't put {item} in the storehouse: {why}"
+msgstr "{item} storehouse mein nahi daal sake: {why}"
+
 msgid "couldn't put {pet} away; keeping it out"
 msgstr "{pet} ko wapas nahi bhej sake; bahar hi rakh rahe hain"
 
@@ -7311,6 +7627,9 @@ msgid ""
 msgstr ""
 "demonized elites ya un ke bohat qareeb, character settings ke mutabiq chhor diye"
 
+msgid "deposit equipment"
+msgstr "deposit equipment"
+
 msgid "died and came back outside {map}"
 msgstr "mar kar {map} se bahar wapas aaya"
 
@@ -7389,6 +7708,9 @@ msgid ""
 "end_at takes start, safe, hearthstone, here, or a map (and 'at x,y'): {what}"
 msgstr ""
 "end_at start, safe, hearthstone, here, ya koi map leta hai (aur 'at x,y'): {what}"
+
+msgid "enhance equipment"
+msgstr "enhance equipment"
 
 msgid "enhancing equipment"
 msgstr "Samaan behtar karna"
@@ -7517,6 +7839,9 @@ msgstr "follow: {option}= 1 se {most} khane tak hai, {value} nahin"
 msgid "following {name}"
 msgstr "{name} ke saath chal raha hoon"
 
+msgid "for the experience of the end chest"
+msgstr "end chest ke experience ke liye"
+
 msgid "found it: {npc} at {x},{y} - but couldn't save it for next time"
 msgstr ""
 "mil gaya: {npc} {x},{y} par - lekin agli baar ke liye save nahi kar sake"
@@ -7626,9 +7951,6 @@ msgstr "{map} par wapas ja rahe hain{at}"
 msgid "going home with the hearthstone"
 msgstr "hearthstone se ghar ja rahe hain"
 
-msgid "going into a dungeon"
-msgstr "dungeon mein ja rahe hain"
-
 msgid "going into the dungeons without a pet (Tools, Dungeons)"
 msgstr "pet ke baghair dungeons mein ja raha hai (Tools, Dungeons)"
 
@@ -7736,6 +8058,9 @@ msgid ""
 "highland {n} is occupied by the {occupier} gang: its owner has changed - skipped"
 msgstr ""
 
+msgid "highland {n} is one our gang holds - never fired at"
+msgstr "highland {n} hamare gang ke paas hai - us par kabhi fire nahin"
+
 msgid "highland {n} isn't {gang}'s any more: its owner has changed - skipped"
 msgstr ""
 
@@ -7776,6 +8101,11 @@ msgstr "shehar mein"
 
 msgid "in {cave}: {n} minutes to kill all we can"
 msgstr "{cave} mein: jitne maar sakein, {n} minute"
+
+msgid ""
+"in {map}: no experience card used until its end chest - the dungeon's experience comes with the chest"
+msgstr ""
+"{map} mein: end chest tak koi experience card nahi - dungeon ka experience chest ke saath milta hai"
 
 msgid ""
 "in {map}: not leaving it - the wedding's gift would be lost. Take the gift from its NPC, then start again"
@@ -8053,6 +8383,9 @@ msgstr "{n} {gem} banaye; basta mein {have}"
 msgid "made {n} {potion} for {fee} arnebia"
 msgstr "{fee} arnebia mein {n} {potion} banaye"
 
+msgid "main character"
+msgstr "asal character"
+
 msgid "make {n} batches of {potion}"
 msgstr "{potion} ke {n} batch banana"
 
@@ -8072,6 +8405,11 @@ msgid ""
 "market list made: {items} items in {lots} lots, {pages} pages, {min:.1f} minutes"
 msgstr ""
 "market ki fehrist ban gayi: {lots} lots mein {items} cheezein, {pages} safhe, {min:.1f} minute"
+
+msgid ""
+"market search mylist takes only pages=<n>: each item keeps its own most a unit"
+msgstr ""
+"market search mylist sirf pages=<n> leta hai: har item ki apni zyada se zyada qeemat rehti hai"
 
 msgid "market seller needs seller IDs: market seller 1234,5678"
 msgstr "market seller ko bechne walon ki IDs chahiye: market seller 1234,5678"
@@ -8138,6 +8476,12 @@ msgstr "mute: game bolna band kar deta hai (sirf mera game)."
 msgid "muted request"
 msgstr "khamosh darkhwast"
 
+msgid "my list is empty: remember some items first"
+msgstr "meri fehrist khaali hai: pehle kuch items yaad karwayein"
+
+msgid "my whole list ({n} items)"
+msgstr "meri poori fehrist ({n} items)"
+
 msgid "near a boss"
 msgstr "boss ke qareeb"
 
@@ -8197,6 +8541,9 @@ msgstr "gang ki koi construction parhne ko nahi mili"
 
 msgid "no construction report yet: scan first"
 msgstr "abhi koi construction report nahi: pehle scan karo"
+
+msgid "no crystals could be made for the pieces"
+msgstr "cheezon ke liye crystals nahi ban sake"
 
 msgid "no daily chores to do: turn some on in Tools, Daily chores"
 msgstr ""
@@ -8300,6 +8647,11 @@ msgid ""
 "no pet ticked in Character, Settings - looking after {pet}, the one out now"
 msgstr ""
 "Kirdaar, Tarteeb mein koi pet tick nahi - {pet} ka khayal rakh raha hai, jo abhi bahar hai"
+
+msgid ""
+"no piece of equipment the payer can use is known - scan the payer (Character, Scan now) or choose a piece in Tools, Arnebia transfer"
+msgstr ""
+"dene wale ke kaam ka koi equipment maloom nahi - dene wale ko scan karein (Character, Scan now) ya Tools, Arnebia transfer mein ek cheez chunein"
 
 msgid "no potions"
 msgstr "koi potion nahi"
@@ -8527,6 +8879,9 @@ msgstr "{map} par farming nahin: {cond} pehle se sach hai"
 msgid "not fed: {why}"
 msgstr "nahi khilaya: {why}"
 
+msgid "not in sight"
+msgstr "nazar mein nahi"
+
 msgid "not in the bag: {list}"
 msgstr "baste mein nahi: {list}"
 
@@ -8614,6 +8969,9 @@ msgstr "{gem} banane ke liye kuch baqi nahi"
 
 msgid "nothing left to make {gem} from, and getting more {shard} is off"
 msgstr "{gem} banane ke liye kuch baqi nahi, aur mazeed {shard} lana band hai"
+
+msgid "nothing more to hand over"
+msgstr "pohnchane ko aur kuch nahi"
 
 msgid "nothing of the collection was sold"
 msgstr "collection mein se kuch nahi bika"
@@ -8751,8 +9109,14 @@ msgstr "hamara pet"
 msgid "out of Level {lv} {kind} Enhance Crystals - stopping"
 msgstr "Level {lv} {kind} Enhance Crystals khatam - rok rahe hain"
 
+msgid "out of {cave}"
+msgstr "{cave} se bahar"
+
 msgid "out of {kind} potions - stopping"
 msgstr "{kind} potions khatam - rok rahe hain"
+
+msgid "out of {map}"
+msgstr "{map} se bahar"
 
 msgid "outside the farming area"
 msgstr "farming area se bahar"
@@ -8789,6 +9153,12 @@ msgstr ""
 
 msgid "paused"
 msgstr "waqfa"
+
+msgid "payer"
+msgstr "dene wala"
+
+msgid "pays (buys, enhances, stores)"
+msgstr "ada karta hai (khareedta, behtar karta, rakhta hai)"
 
 msgid "pet amiability {n} - {item}"
 msgstr "pet ki amiability {n} - {item}"
@@ -8834,6 +9204,12 @@ msgstr "ghalib a dungeon - paidal nikalne ka koi raasta nahi"
 msgid "put {code} ({what}) on the empty phrase {key}"
 msgstr "{code} ({what}) ko khaali phrase {key} par daalein"
 
+msgid "put {n} gathered items in the storehouse"
+msgstr "jama kiye hue {n} items storehouse mein daal diye"
+
+msgid "put {n} pieces in the Soul Storehouse"
+msgstr "Soul Storehouse mein {n} cheezein rakhin"
+
 msgid "put {n} {item} into the storehouse"
 msgstr "storehouse mein {n} {item} daalein"
 
@@ -8845,6 +9221,9 @@ msgstr "farming ke talents lagaye ja rahe hain: {names}"
 
 msgid "putting the usual talents back on: {names}"
 msgstr "aam talents wapas lagaye ja rahe hain: {names}"
+
+msgid "putting what is gathered in the nearest storehouse"
+msgstr "jama kiya hua qareebi storehouse mein daal rahe hain"
 
 msgid "quick"
 msgstr "tez"
@@ -8877,6 +9256,9 @@ msgstr "poori market parh raha hai..."
 
 msgid "reading {cat}"
 msgstr "{cat} parh raha hai"
+
+msgid "reading {cat} for {names}"
+msgstr "{names} ke liye {cat} parh raha hai"
 
 msgid "reading {npc}'s menus"
 msgstr "{npc} ke menus parh rahe hain"
@@ -9013,6 +9395,9 @@ msgstr "secret room: {name} ke saath arnebia share kiya"
 msgid "secret room: {who}"
 msgstr "secret room: {who}"
 
+msgid "see the log"
+msgstr "log dekhein"
+
 msgid "selecting"
 msgstr "select kar rahe hain"
 
@@ -9036,6 +9421,9 @@ msgstr "{k} maut ke baad tay hoga"
 
 msgid "set it up first: Tools, {tool}"
 msgstr "pehle ise set karein: Tools, {tool}"
+
+msgid "set the arnebia transfer up first: Tools, Arnebia transfer"
+msgstr "pehle arnebia ki muntaqili tayyar karein: Tools, Arnebia transfer"
 
 msgid "set your target as the team's navigation target"
 msgstr "apne target ko team ka navigation target banayein"
@@ -9146,6 +9534,9 @@ msgstr "sound_wait ko kam az kam ek sound ID, ya all chahiye."
 
 msgid "stand still"
 msgstr "khare raho"
+
+msgid "start forging"
+msgstr "start forging"
 
 msgid ""
 "start: I start the plan I ran last. start and a plan's name starts that plan, for example: start wolves"
@@ -9289,6 +9680,12 @@ msgstr "{n} maps ka survey"
 msgid "surveying {map}: {n} stops"
 msgstr "{map} ka survey: {n} stops"
 
+msgid "take out"
+msgstr "take out"
+
+msgid "takes out, breaks down and sells"
+msgstr "nikalta, torta aur bechta hai"
+
 msgid "taking {pet} into the dungeons (Tools, Dungeons)"
 msgstr "{pet} ko dungeons mein le ja raha hai (Tools, Dungeons)"
 
@@ -9363,12 +9760,36 @@ msgstr "is se {n} {item} bachenge"
 msgid "the Animal Shed has nothing to feed now"
 msgstr "Animal Shed par abhi khilane ko kuch nahi"
 
+msgid "the Blacksmith didn't ask to confirm"
+msgstr "Blacksmith ne tasdeeq nahi poochi"
+
+msgid "the Blacksmith didn't ask to confirm a second time"
+msgstr "Blacksmith ne doosri baar tasdeeq nahi poochi"
+
+msgid "the Blacksmith didn't list the piece to break down"
+msgstr "Blacksmith ne todne wali cheez nahi dikhayi"
+
+msgid "the Blacksmith didn't list the piece to break down - asking once more"
+msgstr ""
+"Blacksmith ne todne wali cheez nahi dikhayi - ek baar aur pooch rahe hain"
+
+msgid "the Blacksmith says there is nothing to break down - the piece is kept"
+msgstr "Blacksmith kehta hai todne ko kuch nahi - cheez rakhi gayi"
+
+msgid "the Blacksmith's menu didn't open"
+msgstr "Blacksmith ka menu nahi khula"
+
 msgid "the Fire menu has no \"Aim at other highlands\""
 msgstr ""
 
 msgid ""
 "the Fire menu has no \"Aim at the {area}\": our gang may not have that area"
 msgstr ""
+
+msgid ""
+"the Forger asks for Level {lv} {kind} Enhance Crystals for {item}, not the ones the transfer makes - nothing was forged"
+msgstr ""
+"Forger {item} ke liye level {lv} ke {kind} Enhance Crystals maangta hai, muntaqili wale nahi - kuch forge nahi hua"
 
 msgid "the Forger didn't list {item} (is it equipped or in the bag?)"
 msgstr "Forger ne {item} list nahi kiya (kya yeh equipped hai ya basta mein?)"
@@ -9377,11 +9798,23 @@ msgid "the Forger didn't say which crystal {item} needs - skipping it"
 msgstr ""
 "Forger ne nahi bataya ke {item} ko kaun sa crystal chahiye - ise chhor rahe hain"
 
+msgid "the Forger doesn't list a piece the transfer bought ({item})"
+msgstr "Forger muntaqili ki khareedi cheez nahi dikhata ({item})"
+
 msgid "the Forger has no enhance equipment"
 msgstr "Forger ke paas enhance equipment nahi hai"
 
+msgid "the Forger's menu didn't open"
+msgstr "Forger ka menu nahi khula"
+
+msgid "the Forger's page for {item} didn't come up"
+msgstr "{item} ka Forger wala safha nahi aaya"
+
 msgid "the Gang Entrance didn't let us in"
 msgstr "Gang Entrance ne andar nahi jane diya"
+
+msgid "the Gang Entrance didn't let us in - asking once more"
+msgstr "Gang Entrance ne andar nahi jaane diya - ek baar aur pooch rahe hain"
 
 msgid ""
 "the Gang Entrance has no way into a gang's inner hall - is this character in a gang?"
@@ -9405,6 +9838,9 @@ msgstr "Gem Craftsman ne nahi poocha ke kitne {gem} banane hain"
 
 msgid "the Gem Craftsman didn't ask how many {item} to break"
 msgstr "Gem Craftsman ne nahi poocha ke kitne {item} torne hain"
+
+msgid "the Gem Craftsman didn't break the {crystal}"
+msgstr "Gem Craftsman ne {crystal} nahi tore"
 
 msgid "the Gem Craftsman didn't list {gem}"
 msgstr "Gem Craftsman ne {gem} list nahi kiya"
@@ -9502,6 +9938,9 @@ msgstr ""
 msgid "the Secret room Manager summoned no assistant"
 msgstr "Secret room Manager ne koi madadgar nahi bulaya"
 
+msgid "the Shard Broker took {k} of the {n} {shard}"
+msgstr "Shard Broker ne {n} {shard} mein se {k} liye"
+
 msgid "the Shard Market"
 msgstr "Shard Market"
 
@@ -9532,12 +9971,46 @@ msgstr ""
 msgid "the Shard Market's list didn't open again - bought {n} {shard}"
 msgstr "Shard Market ki list dobara nahi khuli - {n} {shard} kharide"
 
+msgid "the Soul Storehouse didn't list a piece to put in - kept in the bag"
+msgstr "Soul Storehouse ne rakhne wali cheez nahi dikhayi - baste mein rakhi"
+
+msgid "the Soul Storehouse didn't take a piece - kept in the bag"
+msgstr "Soul Storehouse ne cheez nahi li - baste mein rakhi"
+
+msgid "the Soul Storehouse is full"
+msgstr "Soul Storehouse bhara hua hai"
+
+msgid ""
+"the Soul Storehouse is full ({n} places, the account's own pieces too): {k} pieces wait in the payer's bag for the next lap - free some places there to move more at once"
+msgstr ""
+"Soul Storehouse bhara hua hai ({n} jagahein, account ki apni cheezein bhi): {k} cheezein agle chakkar ke liye dene wale ke baste mein intezar karti hain - ek saath zyada le jane ke liye wahan kuch jagah khaali karein"
+
+msgid "the Soul Storehouse is full: free some places in it, then start again"
+msgstr ""
+"Soul Storehouse bhara hua hai: us mein kuch jagah khaali karein, phir dobara shuru karein"
+
+msgid ""
+"the Soul Storehouse took a piece the bag still shows - settled at the next start"
+msgstr ""
+"Soul Storehouse ne woh cheez li jo basta abhi bhi dikhata hai - agli shuruat par tay hoga"
+
+msgid "the Soul Storehouse's list didn't open - nothing was taken"
+msgstr "Soul Storehouse ki fehrist nahi khuli - kuch nahi liya gaya"
+
+msgid "the Soul Storehouse's menu didn't open"
+msgstr "Soul Storehouse ka menu nahi khula"
+
 msgid "the agent can't read menus by layout (agent {n} or newer needed)"
 msgstr ""
 "agent menus ko un ki tarteeb se nahi parh sakta (agent {n} ya naya chahiye)"
 
 msgid "the app wasn't running then"
 msgstr "us waqt app nahi chal rahi thi"
+
+msgid ""
+"the arnebia transfer needs the newer agent: close Mist World and open it again"
+msgstr ""
+"arnebia ki muntaqili ko naya agent chahiye: Mist World band kar ke phir kholein"
 
 msgid "the bag"
 msgstr "basta"
@@ -9559,6 +10032,9 @@ msgstr "basta bhara hua hai - gang ke ilaqe se nikal rahe hain"
 
 msgid "the bag is full - off to sell, then back to {place}"
 msgstr "basta bhara hua hai - bechne ja rahe hain, phir wapas {place}"
+
+msgid "the bag is full - off to the storehouse, then back to {place}"
+msgstr "basta bhara hua hai - storehouse ja rahe hain, phir wapas {place}"
 
 msgid "the bag is full: load {load} of {max}"
 msgstr "basta bhara hua hai: load {max} mein se {load}"
@@ -9746,6 +10222,12 @@ msgstr "game ne nahi bataya ke team {name} ban gayi"
 msgid "the game didn't say this character left {team}"
 msgstr "game ne nahi bataya ke is character ne {team} chhor di"
 
+msgid "the game didn't say what equipment the bag holds - nothing was changed"
+msgstr "game ne nahi bataya baste mein kaun sa equipment hai - kuch nahi badla"
+
+msgid "the game didn't say what the bag holds - nothing was changed"
+msgstr "game ne nahi bataya baste mein kya hai - kuch nahi badla"
+
 msgid "the game didn't say {name} leads the team now"
 msgstr "game ne nahi bataya ke ab {name} team ka leader hai"
 
@@ -9819,6 +10301,9 @@ msgstr "game ne kaha: not enough talent points - kuch nahin badla"
 msgid "the game said: {lines}"
 msgstr "game ne kaha: {lines}"
 
+msgid "the game says the payer's level is too low for {item}"
+msgstr "game kehta hai {item} ke liye dene wale ka level kam hai"
+
 msgid ""
 "the game says this character has already been in an experience dungeon today"
 msgstr ""
@@ -9831,6 +10316,9 @@ msgid ""
 "the game says {boss} is dead: back to the farm without waiting any longer"
 msgstr ""
 "game keh raha hai {boss} mar gaya: mazeed intezar ke baghair farm par wapas"
+
+msgid "the game says {item} isn't for the payer's class"
+msgstr "game kehta hai {item} dene wale ki class ke liye nahi"
 
 msgid "the game seems frozen: nothing in it has moved - it is opened again"
 msgstr ""
@@ -9909,6 +10397,9 @@ msgstr "gang ke ilaqe ne andar nahi aane diya: {why}"
 msgid "the gang's area is under your {least}% saturation ({about})"
 msgstr "gang ka area aap ki {least}% saturation se kam hai ({about})"
 
+msgid "the gang's area we were in"
+msgstr "gang ka woh area jis mein hum the"
+
 msgid "the gang's area: {about}"
 msgstr "gang ka ilaqa: {about}"
 
@@ -9949,6 +10440,10 @@ msgstr "pichhle 30 din"
 msgid "the last 7 days"
 msgstr "pichhle 7 din"
 
+msgid ""
+"the last purchase went through before the stop: the piece is the transfer's"
+msgstr "aakhri khareed rukne se pehle ho gayi: cheez muntaqili ki hai"
+
 msgid "the last trip for {item} got none, and nothing has changed since"
 msgstr ""
 "pichhle chakkar mein {item} bilkul nahi mila, aur tab se kuch nahi badla"
@@ -9963,6 +10458,9 @@ msgstr ""
 
 msgid "the login took too long"
 msgstr "login mein bahut dair lagi"
+
+msgid "the main character has {n} arnebia from the transfer so far"
+msgstr "asal character ke paas ab tak muntaqili se {n} arnebia hain"
 
 msgid ""
 "the market can't be used with this agent: restart the game so agent {n} loads"
@@ -9998,6 +10496,9 @@ msgstr "market ki tarteeb badalne wala khana safhe par nahi"
 msgid "the marketplace didn't open its menu"
 msgstr "marketplace ne apna menu nahi khola"
 
+msgid "the marketplace didn't open its menu - asking once more"
+msgstr "marketplace ka menu nahi khula - ek baar aur pooch rahe hain"
+
 msgid "the medals can't be read - they stay as they are"
 msgstr "medals parhe nahin ja sakte - jaise hain waise rahenge"
 
@@ -10007,8 +10508,34 @@ msgstr "farming ke medals"
 msgid "the medals for farming weren't put on: {err}"
 msgstr "farming ke medals nahin pehnaye gaye: {err}"
 
+msgid ""
+"the menu doesn't show {what} - nothing was chosen (see logs\\dialogs.log)"
+msgstr ""
+"menu {what} nahi dikhata - kuch nahi chuna gaya (logs\\dialogs.log dekhein)"
+
 msgid "the menu has no entry like \"{want}\""
 msgstr "menu mein aisa koi entry nahi: \"{want}\""
+
+msgid "the merchant didn't ask to confirm the purchase"
+msgstr "dukandaar ne khareed ki tasdeeq nahi poochi"
+
+msgid "the merchant doesn't sell {item} here"
+msgstr "dukandaar yahan {item} nahi bechta"
+
+msgid "the merchant sells no more for now - start again later"
+msgstr "dukandaar abhi aur nahi bechta - baad mein phir shuru karein"
+
+msgid "the merchant sells no more for now - the payer goes on in {n} minutes"
+msgstr "dukandaar abhi aur nahi bechta - dene wala {n} minute mein aage barhega"
+
+msgid "the merchant's list didn't open"
+msgstr "dukandaar ki fehrist nahi khuli"
+
+msgid "the merchant's list didn't open - asking once more"
+msgstr "merchant ki list nahi khuli - ek baar aur pooch rahe hain"
+
+msgid "the merchant's menu didn't open"
+msgstr "dukandaar ka menu nahi khula"
 
 msgid ""
 "the next level already needs {xp} experience (goal {goal}) - nothing to lose"
@@ -10050,11 +10577,26 @@ msgstr "khula menu {what} hai"
 msgid "the open menu isn't the Shard Market's list"
 msgstr "khula menu Shard Market ki fehrist nahi hai"
 
+msgid "the payer can't pay for another piece"
+msgstr "dene wala aur cheez ki qeemat nahi de sakta"
+
+msgid "the payer can't pay for more"
+msgstr "dene wala aur qeemat nahi de sakta"
+
+msgid "the payer is level {n}, {item} needs level {m}"
+msgstr "dene wala level {n} hai, {item} ko level {m} chahiye"
+
+msgid "the payer's bag is too heavy to buy a piece"
+msgstr "dene wale ka basta cheez khareedne ke liye bahut bhaari hai"
+
 msgid "the pet"
 msgstr "pet"
 
 msgid "the pet's amiability is {n} but there's no {item} in the bag"
 msgstr "pet ki amiability {n} hai lekin baste mein {item} nahi"
+
+msgid "the piece is still in the bag after the Breakdown"
+msgstr "Breakdown ke baad bhi cheez baste mein hai"
 
 msgid ""
 "the plan's character has no saved account or server. Log in to it once first."
@@ -10063,6 +10605,9 @@ msgstr ""
 
 msgid "the potions asked for are already there"
 msgstr "maange gaye potions pehle se maujood hain"
+
+msgid "the purchase of {item} didn't show in the bag ({said})"
+msgstr "{item} ki khareed baste mein nazar nahi aayi ({said})"
 
 msgid "the quick phrase"
 msgstr "quick phrase"
@@ -10321,6 +10866,11 @@ msgid "this expression is too long (over {max} characters)"
 msgstr "yeh expression bohat lambi hai ({max} characters se zyada)"
 
 msgid ""
+"this game's agent can't read the experience card inside a dungeon, and none was read before coming in - not using one here (restart the game so the new agent loads)"
+msgstr ""
+"is game ka agent dungeon ke andar experience card nahi parh sakta, aur andar aane se pehle koi nahi parha gaya - yahan koi card istemal nahi hoga (game dobara chalayen taake naya agent load ho)"
+
+msgid ""
 "this game's agent can't warn before gear breaks - restart Mist World so the new agent loads; until then gear is repaired only once something breaks"
 msgstr ""
 "is game ka agent equipment tootne se pehle warn nahi kar sakta - Mist World dobara shuru karein taake naya agent load ho; tab tak equipment sirf tootne ke baad marammat hota hai"
@@ -10394,6 +10944,9 @@ msgstr "shehar"
 
 msgid "town and travel"
 msgstr "shehar aur safar"
+
+msgid "transfer what? give or take"
+msgstr "transfer kya? give ya take"
 
 msgid "travel to {map} didn't arrive"
 msgstr "{map} tak safar nahi pohancha"
@@ -10628,9 +11181,8 @@ msgid "write it as: chores [check] [only=bank,donation]"
 msgstr "aise likhein: chores [check] [only=bank,donation]"
 
 msgid ""
-"write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system), and for an announcement add lines=yes or lines=no to choose a line to each highland or one line"
+"write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system), and for an announcement add lines=yes or lines=no to choose a line to each highland or one line; add taken=yes or taken=no to a scan to choose whether the highlands taken from other gangs are read too"
 msgstr ""
-"aise likhein: construction_scan, construction_scan publish=broadcast ya construction_scan auto=broadcast (announcement, broadcast ya system), aur announcement ke liye lines=yes ya lines=no jodein taake har highland ki apni line ho ya sirf ek line"
 
 msgid "write it as: hold key seconds"
 msgstr "aise likhein: hold key seconds"
@@ -10639,9 +11191,9 @@ msgid "write it as: login  or  login <character>"
 msgstr "ise yun likhein: login  ya  login <character>"
 
 msgid ""
-"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 msgstr ""
-"aise likhein: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+"aise likhein: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market search mylist [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
 
 msgid ""
 "write it as: sell_collection  or  sell_collection fish (fish, ore or herb)"
@@ -10650,6 +11202,11 @@ msgstr ""
 
 msgid "write it as: set name = value"
 msgstr "aise likhein: set name = value"
+
+msgid ""
+"write it as: transfer give  or  transfer take (Tools, Arnebia transfer runs them)"
+msgstr ""
+"aise likhein: transfer give  ya  transfer take (Tools, Arnebia transfer inhein chalata hai)"
 
 msgid "write it as: triggers off"
 msgstr "aise likhein: triggers off"
@@ -10674,6 +11231,9 @@ msgid ""
 "written by Run, Autopilot: the best map for the level, with the Triggers lists around it"
 msgstr ""
 "Run, Autopilot ne likha: level ke liye sab se achha map, aage peeche Triggers ki liston ke saath"
+
+msgid "yes (in logs\\dialogs.log)"
+msgstr "haan (logs\\dialogs.log mein)"
 
 msgid "yesterday"
 msgstr "kal"
@@ -10883,6 +11443,9 @@ msgstr "{item} toot gaya hai"
 msgid "{item} is no longer on key {key} - the game put something else there"
 msgstr "{item} ab key {key} par nahi hai - game ne wahan kuch aur rakh diya"
 
+msgid "{item} isn't for the payer's class"
+msgstr "{item} dene wale ki class ke liye nahi"
+
 msgid "{item} isn't on the buyer's list"
 msgstr "kharidaar ki list mein {item} nahi hai"
 
@@ -10902,6 +11465,9 @@ msgstr "{item}, {n} rakh kar"
 
 msgid "{item}:"
 msgstr "{item}:"
+
+msgid "{item}: +{a} to +{b}"
+msgstr "{item}: +{a} se +{b}"
 
 msgid ""
 "{item}: +{a} to +{b} needs {n} Level {lv} {kind} Enhance Crystal (you have {have}), {cost} arnebia, {chance}% chance; protection takes {runes} runes (you have {hr})"
@@ -11127,6 +11693,11 @@ msgstr "{name} gayab ho gaya, aur hamara koi hit us par nahi laga"
 msgid "{name} is in the way - fighting it"
 msgstr "{name} raaste mein hai - is se lar rahe hain"
 
+msgid ""
+"{name} is logged in, not {who}: the transfer's {side} is that character's"
+msgstr ""
+"{name} log in hai, {who} nahi: muntaqili ka {side} wala hissa us character ka hai"
+
 msgid "{name} is logged out for a while and logs back in by itself"
 msgstr "{name} kuch der ke liye logout hai aur khud dobara login karega"
 
@@ -11218,6 +11789,9 @@ msgstr "{name}, pichla run ({what}, shuru {when})"
 msgid "{name}, last run: {results}"
 msgstr "{name}, pichla run: {results}"
 
+msgid "{name}, level {level}, {price} arnebia ({kind} crystals of level {lv})"
+msgstr "{name}, level {level}, {price} arnebia (level {lv} ke {kind} crystals)"
+
 msgid "{name}, this run ({what}, running)"
 msgstr "{name}, yeh run ({what}, chal raha hai)"
 
@@ -11234,6 +11808,11 @@ msgid "{name}: no runs yet"
 msgstr "{name}: abhi koi run nahi"
 
 msgid ""
+"{name}: the payer spends about {spent}, about {got} reaches the main character ({share}%)."
+msgstr ""
+"{name}: dene wala taqreeban {spent} kharch karta hai, taqreeban {got} asal character tak pohnchte hain ({share}%)."
+
+msgid ""
 "{name}: {dmg} damage ({hits} hits, {crits} critical, {breaks} defence breaks)"
 msgstr ""
 "{name}: {dmg} damage ({hits} hits, {crits} critical, {breaks} defence breaks)"
@@ -11243,6 +11822,9 @@ msgstr "{name}: {results}"
 
 msgid "{name}: {what}"
 msgstr "{name}: {what}"
+
+msgid "{note} - tried {n} times today, left until the next game day"
+msgstr "{note} - aaj {n} baar koshish hui, agle game din tak chhor diya"
 
 msgid "{now} of {top} ({pct}%)"
 msgstr "{top} mein se {now} ({pct}%)"
@@ -11270,6 +11852,9 @@ msgstr "{npc} exchange nahi deta"
 
 msgid "{npc} offers no hunting bounty"
 msgstr "{npc} hunting bounty nahi deta"
+
+msgid "{npc} was {far}; menu open: {menu}"
+msgstr "{npc} {far} tha; khula menu: {menu}"
 
 msgid "{npc}'s menu didn't open its list - trying the next nearest shop"
 msgstr ""
@@ -11376,6 +11961,12 @@ msgstr "Inmein se {n} abhi numaish par hain aur chhor diye jayenge."
 msgid "{n} own points"
 msgstr "{n} apne points"
 
+msgid "{n} pieces are in the Soul Storehouse for the main character"
+msgstr "asal character ke liye Soul Storehouse mein {n} cheezein hain"
+
+msgid "{n} pieces the transfer bought aren't in the bag any more - left out"
+msgstr "muntaqili ki khareedi {n} cheezein ab baste mein nahi - chhod din"
+
 msgid "{n} sellers looked up"
 msgstr "{n} bechne wale dekhe"
 
@@ -11400,6 +11991,9 @@ msgstr "{n} baar, {first} se {last} tak: {why}"
 msgid "{n} used up"
 msgstr "{n} istemal hue"
 
+msgid "{n} yards off"
+msgstr "{n} yard door"
+
 msgid "{n} {gem} went into the storehouse"
 msgstr ""
 
@@ -11422,6 +12016,9 @@ msgid ""
 "{other} is logged in now, not {name}: the run stops rather than farming as the wrong character"
 msgstr ""
 "ab {other} login hai, {name} nahin: ghalat character se farming ke bajaye run ruk raha hai"
+
+msgid "{path} already exists. Replace it?"
+msgstr "{path} pehle se maujood hai. Isay badal dein?"
 
 msgid "{pct}% full ({load} of {max})"
 msgstr "{pct}% bhara ({load} / {max})"
@@ -11570,6 +12167,9 @@ msgstr "{skill} khali skill key {key} par rakh diya (page {page})"
 msgid "{skill} stopped - starting it again"
 msgstr "{skill} ruk gayi - dobara shuru kar rahe hain"
 
+msgid "{skill} stopped by what the bot just did - starting it again"
+msgstr "bot ke abhi ke kaam se {skill} ruk gayi - dobara shuru kar rahe hain"
+
 msgid "{skill} to jump ahead"
 msgstr "aage chhalang ke liye {skill}"
 
@@ -11581,6 +12181,9 @@ msgid ""
 msgstr ""
 "{skill} khatam hone se pehle toot gayi (kisi ne hamein mara) - pehle lar rahe hain"
 
+msgid "{skill} was still going and the key stopped it - pressing it again"
+msgstr "{skill} chal rahi thi aur key ne use rok diya - dobara daba rahe hain"
+
 msgid ""
 "{skill} went out at {n} corpses in a row and the game never answered - trying again in 5 minutes"
 msgstr ""
@@ -11588,6 +12191,9 @@ msgstr ""
 
 msgid "{skill}, {rank}; character level {level}"
 msgstr "{skill}, {rank}; character ka level {level}"
+
+msgid "{skill}: critical hits doubled for {seconds} s"
+msgstr "{skill}: {seconds} s ke liye critical hits double"
 
 msgid "{skill}: {name}"
 msgstr "{skill}: {name}"
@@ -11714,6 +12320,11 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgid "&Characters, in order:"
 #~ msgstr "&Kirdaar, tarteeb se:"
 
+#~ msgid ""
+#~ "&Construction builds a day (the game allows 2; free, each pays contribution and arnebia):"
+#~ msgstr ""
+#~ "&Construction builds roz (game 2 deta hai; muft, har aik contribution aur arnebia deti hai):"
+
 #~ msgid "&Names or ids (separated by commas):"
 #~ msgstr "&Naam ya id (comma se alag):"
 
@@ -11751,6 +12362,11 @@ msgstr "{w} bar {h} tiles, {n} exits."
 
 #~ msgid "Keep away from bosses"
 #~ msgstr "Bosses se door rahein"
+
+#~ msgid ""
+#~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
+#~ msgstr ""
+#~ "Monsters se d&oor hon to card rok dein: shehar ke chakkar, maut ke baad wapsi, farming ka khatma (har rokne par card ka ek minute jata hai; dungeon mein kabhi nahi)"
 
 #~ msgid ""
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
@@ -11804,6 +12420,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgstr ""
 #~ "follow: main aap ke saath rehta hoon, aap ki larai mein madad karta hoon aur jahan aap jayen wahan jata hoon. Priest ya Sorceress aap ki aur team ki shifa karta hai. Jab tak aap buff na bhejein, koi buff nahin. Ek minute tak aap nazar na aayen to main ruk jata hoon."
 
+#~ msgid "going into a dungeon"
+#~ msgstr "dungeon mein ja rahe hain"
+
 #~ msgid "made {n} batches of potions"
 #~ msgstr "potions ke {n} batch banaye"
 
@@ -11836,6 +12455,16 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgstr ""
 #~ "aise likho: construction_scan, construction_scan publish=broadcast ya construction_scan auto=broadcast (announcement, broadcast ya system)"
 
+#~ msgid ""
+#~ "write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system), and for an announcement add lines=yes or lines=no to choose a line to each highland or one line"
+#~ msgstr ""
+#~ "aise likhein: construction_scan, construction_scan publish=broadcast ya construction_scan auto=broadcast (announcement, broadcast ya system), aur announcement ke liye lines=yes ya lines=no jodein taake har highland ki apni line ho ya sirf ek line"
+
+#~ msgid ""
+#~ "write it as: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+#~ msgstr ""
+#~ "aise likhein: market scan [sellers] | market search [item=\"<name>\"] [cheapest] [max=<price>] [category=<name>] [pages=<n>] | market seller <id>[,<id>] | market buy [check] [item=\"<name>\" count=<n> max=<price> [cap=<gold>]]"
+
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "{item} bag mein nahi hai."
 
@@ -11843,3 +12472,6 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ "{name}'s game was lost: opening it again and carrying on where the run was ({n} of {most} today)."
 #~ msgstr ""
 #~ "{name} ka game kho gaya: dobara khol kar run wahin se jaari hai (aaj {most} mein se {n})."
+
+#~ msgid "{skill}: {seconds} s of critical hits for Relentless Slash"
+#~ msgstr "{skill}: Relentless Slash ke liye {seconds} s critical hits"

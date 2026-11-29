@@ -78,6 +78,9 @@ FIRED, ALREADY, NOT_KEEPER_, NOTHING, UNKNOWN, TROUBLE, CAN = (
     "fired", "already", "not keeper", "nothing", "unknown", "trouble", "can")
 FINAL = (FIRED, ALREADY, NOT_KEEPER_)
 AGAIN = (UNKNOWN, TROUBLE)            # worth one more try in the same run
+MOST_TRIES = 3                        # runs a day a turret is tried that didn't fire (a mistyped number,
+                                      # nobody to shoot): then it is written down for the day, so a
+                                      # farming run doesn't go to the gang base every time
 
 
 @dataclass(frozen=True)
@@ -175,6 +178,12 @@ def saved_targets(entries: Iterable[Target]) -> list[dict[str, Any]]:
 def pair(entries: list[Target], i: int, turret: int | None) -> list[Target]:
     """entries with entries[i] paired with turret (None: no pair)."""
     return [replace(t, turret=turret) if j == i else t for j, t in enumerate(entries)]
+
+
+def unpaired(entries: list[Target], turrets: list[int]) -> list[Target]:
+    """entries with the pairs of a turret no longer listed taken off (shown, then saved, as free)."""
+    keep = set(turrets)
+    return [replace(t, turret=None) if t.turret is not None and t.turret not in keep else t for t in entries]
 
 
 def order_for(s: Settings, number: int) -> list[tuple[Target, bool]]:
@@ -401,6 +410,9 @@ def _skip(b: Bot, s: Settings, t: Target, got: dict[int, Reading] | None,
         if t not in told:
             told.add(t)
             b.log(line)
+    if t.highland in s.turrets or t.highland in chores.held_highlands(b):
+        say(_("highland {n} is one our gang holds - never fired at", n=t.highland))
+        return None
     if got is None:
         say(_("no gang named {gang} in the turret's list - {entry} skipped", gang=t.gang, entry=entry_label(t)))
         return None
@@ -538,6 +550,20 @@ def fired_today(name: str | None) -> dict[str, str]:
     return {str(k): str(v) for k, v in got.items()} if jsonio.is_object(got) else {}
 
 
+def tries_today(name: str | None) -> dict[str, int]:
+    """{turret number: runs it was tried and didn't fire} this game day."""
+    got: object = chores.done_today(name).get("_fire_tries")
+    if not jsonio.is_object(got):
+        return {}
+    out: dict[str, int] = {}
+    for k, v in got.items():
+        try:
+            out[str(k)] = int(v)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
 @dataclass
 class Day:
     """What this chores run did at each turret, shared by construction's highland visits and the
@@ -547,8 +573,18 @@ class Day:
 
     def record(self, b: Bot, number: int, outcome: str, note: str, check_only: bool) -> None:
         self.results[number], self.notes[number] = outcome, note
-        if outcome in FINAL and not check_only:
-            name = chores.who(b)
+        if check_only:
+            return
+        name = chores.who(b)
+        if outcome in FINAL:
+            chores.put(name, "_fired", {**fired_today(name), str(number): note})
+            return
+        tries = tries_today(name)
+        tries[str(number)] = tries.get(str(number), 0) + 1
+        chores.put(name, "_fire_tries", tries)
+        if tries[str(number)] >= MOST_TRIES:
+            note = _("{note} - tried {n} times today, left until the next game day", note=note, n=tries[str(number)])
+            self.notes[number] = note
             chores.put(name, "_fired", {**fired_today(name), str(number): note})
 
     def fire(self, b: Bot, s: Settings, number: int, check_only: bool) -> str:

@@ -904,6 +904,17 @@ Critical-hit combos require **agent version 28 or newer**, which provides the bo
 
 To disable these combinations, untick **Use the combos of the activated talents** under **Character → Settings → Fighting**.
 
+### The Assassin
+
+The Assassin has an order of its own, worked out from its skill and talent texts:
+
+- **Getting there:** the Assassin walks up to the monster itself (with **Attack style** on Automatic): its first hit is then Kidney Strike, not the base attack pressed all the way in. A walk to a monster more than 12 yards off starts with **Shadow Steps** when it is ready. From 8 to 20 yards, **Leap Gouge** teleports it beside the monster - only when nothing is hitting it, since a hit breaks the 2.5-second channel, and only with combos to spend in the window it opens.
+- **The critical window:** Kidney Strike and Leap Gouge give 100% critical hit for 10 seconds (they share their cooldown). Relentless Slash gives its 8 combos back on a critical hit and hits 30% harder each time, so the bot presses it again and again through the window. Kidney Strike is used only with at least 8 combos to spend in it, and not on a lone monster about to die (the window is on you, so another monster nearby takes the rest of it).
+- **Piercing Shriek** (+50% critical hit for 2 minutes) is kept up: while it is down, the combos are saved for it instead of being spent at 8. A full bar is always spent, and if the bar doesn't reach 20 within 20 seconds the bot spends for 20 seconds before saving again.
+- **Then:** Fan of Knives (no combos) on two monsters or more; Relentless Slash while Piercing Shriek is up or its bonus is building, else Rapid Sting; Puncture and Slit Throat on a long fight; Blade Fury Dance (20 combos for one sweep) only on four monsters or more.
+
+Skills set to **whenever ready** still go first, and skills set to **never** are left out. Without the accumulation-points key (T), nothing is saved for Piercing Shriek.
+
 ### Empty keys
 
 When a run starts, Uncle Farmer checks whether the skills and items it needs are assigned to keys.
@@ -1172,7 +1183,11 @@ This is not a daily chore, so you can run it whenever you have something to coll
 
 ### Construction scanner
 
-**Tools, Construction scanner** shows how far your gang's constructions are: the Magic Cannon and Supply Camp being built, and the Crystal Turret and Wall barricade of every highland. **Scan the constructions** visits each one without repairing or building anything. Open the window again afterwards to read the result, the least complete first.
+**Tools, Construction scanner** shows how far your gang's constructions are: the Magic Cannon and Supply Camp being built, and the Crystal Turret and Wall barricade of each of your gang's own highlands. **Scan the constructions** visits each one without repairing or building anything. Open the window again afterwards to read the result, the least complete first. The window shows everything. What you publish shows only what is under 100%.
+
+**Include highlands taken from other gangs**: tick this to also scan the highlands your gang took from other gangs. It is off by default. Daily chores still repairs only your gang's own highlands.
+
+**Publish when the scan finishes, without asking**: tick this to publish the report as soon as the scan is done. It uses the **Publish as** choice. It sends nothing if everything is at 100%, or if nothing changed since the last report.
 
 **Copy** puts the short report on the clipboard. A gang elder can also **Publish** it as a gang announcement, a broadcast (which plays a sound) or a system message. The bot always asks first. A new announcement replaces only the older reports published by the same character, never another elder's.
 
@@ -1180,7 +1195,7 @@ Tick **Put each highland on its own line** to publish a gang announcement as a l
 
 To do this automatically, open **Run, Schedules**, go to the **Tools** tab and add one of the three "scanning the constructions" tasks for your elder. At the set time the bot scans and publishes without asking. It publishes nothing when everything is at 100%, or when the report is the same as the last one this character sent that way.
 
-In a script, use `construction_scan`, `construction_scan publish=broadcast` to send the last report, or `construction_scan auto=broadcast` to scan and send it if there is something new. The kinds are `announcement`, `broadcast` and `system`.
+In a script, use `construction_scan`, `construction_scan publish=broadcast` to send the last report, or `construction_scan auto=broadcast` to scan and send it if there is something new. The kinds are `announcement`, `broadcast` and `system`. Add `taken=yes` to also scan highlands taken from other gangs, or `taken=no` to skip them. Without it, the checkbox in the window decides. Schedules follow the checkbox too.
 
 ### Daily chores
 
@@ -1224,11 +1239,13 @@ Construction does not cost anything. Each completed job gives gang contribution 
 
 Tick the places the bot may use. It goes through them in this order and stops once the day's builds are made:
 
-1. **Gang highlands, under 100%:** It goes through every highland listed under **Occupied Highlands**, so there is no number to type, and repairs a Crystal Turret or Wall barricade that is damaged. It returns through the Teleportation circle. Each of the two takes one repair a day, in whichever highland.
+1. **Gang highlands, under 100%:** It goes through every highland of your gang listed under **Occupied Highlands**, so there is no number to type, and repairs a Crystal Turret or Wall barricade that is damaged. It returns through the Teleportation circle. Each of the two takes one repair a day, in whichever highland.
 2. **Magic Cannon:** if your gang is building one.
 3. **Supply Camp:** if your gang is building one.
 4. **East and West posts:** Each Magic Cannon or Supply Camp under construction closes one of them. With none under way, both are open.
 5. **Gang highlands, at 100%:** The game accepts and rewards these repairs too, so they use whatever builds are left.
+
+The highlands are your gang's own. Tick **Also repair highlands taken from other gangs** to repair those too. It is off by default, and it needs the highlands ticked as well.
 
 On the day a character joins a gang, the game allows neither donating nor building, so the bot leaves both for the next day.
 
@@ -1369,6 +1386,10 @@ The game automatically sends your character outside after 30 minutes. Uncle Farm
 
 Because the game does not allow you to leave and resume the same gathering session, the bot sells your collected items before entering each gang area.
 
+If a run starts while your character is already inside a gang's gathering area (you started the bot
+there, or the game was opened again after a disconnection), Uncle Farmer gathers there until the
+session ends instead of walking away, then goes on with the rest of the run.
+
 **Open-world gathering places**
 
 After checking the gang areas, Uncle Farmer can gather at one of your saved places or at a known gathering location in the game.
@@ -1398,6 +1419,11 @@ Uncle Farmer starts gathering in the same way you would manually:
 
 Once started, the game gathers automatically every two seconds. This continues until gathering is stopped or another skill or item is used.
 
+Any action or fight key stops gathering, and so does Right Ctrl on the skill while it is going: the
+game then asks nothing. So Uncle Farmer never presses anything on a skill that is still gathering,
+presses once more when its press stopped it, and starts gathering again right after a potion, a
+pet's command or a fight of its own, instead of waiting for the gathering to go quiet.
+
 In a gang gathering area, the bot lets the game handle gathering for the full 30-minute session.
 
 In an open-world area, monsters can appear and attack your character. Uncle Farmer protects you throughout the session. It uses potions and healing skills, fights monsters that attack, returns to the saved gathering position, and starts gathering again.
@@ -1411,6 +1437,11 @@ If there is less than 1,000 space available, it considers the bag too full to be
 A remaining space of 900 to 1,000 is considered safe. You can configure the selling behavior on the **Selling** tab.
 
 If the bag is too full, the bot tells you and sells items first if selling is enabled. It only leaves once enough space is available.
+
+**Put it in the Storehouse instead of selling it** (Selling tab) takes what is gathered to the
+nearest storehouse wherever the bot would sell it: before a gang's area, when the bag is full
+outside, and at the end. What the storehouse won't take stays in the bag; nothing is sold instead.
+**Always Sell Gathering Before Going Outside** still sells.
 
 This check is especially important for gang gathering areas. The bot cannot leave during the 30-minute session to sell items and then resume gathering.
 
@@ -1501,6 +1532,12 @@ by price, so the rows you are on never move away; **Status** says how far it has
 total is spoken when the search ends. **Stop** ends a search early and keeps what was found. Every item you search
 for goes into **My list**; **Remember this item** adds one without searching.
 
+**Search my whole list** looks for every item of My list in one go. Each category the items
+are in is read once, cheapest first (all goods when an item isn't on the market list), and each
+item keeps its own **Most a unit**, the one it was remembered with: a category stops being read
+once all its items are past their price. The finds come together in Results, and buying them
+keeps each item's own most a unit.
+
 **Buying.** In Results, tick each lot you want with Space, and set **How many of the selected
 lot** (equipment is always one). Press **Buy the ticked lots**: one question names the lots, the
 items and the gold coins in all, and nothing is bought before you say Yes. Each lot is found again
@@ -1532,6 +1569,65 @@ The bot walks to the nearest marketplace and reads the collections in price orde
 It stops at once when the game says the day's collection items are all bought, or that there aren't enough gold coins; a lot that can't be had (gone, or new on display) is passed over, and ten in a row end the run. **Check only** buys nothing and says what it would buy.
 
 It is also in the Before and After farming lists, and a script runs it with `buy_collection` (`buy_collection check` to only look).
+
+### Arnebia transfer
+
+**Tools, Arnebia transfer** (Ctrl+Shift+T) moves arnebia from a character made for paying (the
+**payer**) to your **main character** of the same account. The game has no way to give arnebia from
+one character to another, so it goes through equipment, at a loss you accept:
+
+1. The payer buys a piece of equipment from the Weapon Merchant (or the Armor Merchant), enhances
+   it at the Forger with Enhance Crystals it makes from shards (bought at the Shard Broker when the
+   bag has none), and puts it in the **Soul Storehouse** of Giant Rock City. Enhancing binds a piece
+   to the soul, and the Soul Storehouse is the one place an account's characters share such pieces.
+2. The main character takes those pieces out, breaks them down at the Blacksmith (one crystal for
+   each enhancement level), breaks the crystals into shards at the Gem Craftsman and sells the
+   shards at the Shard Broker.
+
+That is one lap; the bot does lap after lap, one character after the other in the game selected
+when it starts (Switch account between them, each logged in with its saved account), until the
+payer can't pay for another piece. Then it says what the payer spent, what the main character
+received and how much was lost on the way.
+
+In the window:
+
+- **The payer** and **the main character**: two characters of the same account whose account the
+  bot knows (log in to each one once by hand).
+- **The piece to enhance**: the best weapon for the payer by default, the one of the highest level
+  its class can use (from its last scan: Character, Scan now). A level 30 piece takes Level 2
+  crystals: it moves about three times more a lap than a level 15 one, and loses a little less.
+- **Enhance each piece to**: +1 to +5, +5 by default. Each level gives one crystal back; from +3 a
+  failed try takes a level away (and says nothing), so the bot reads the piece's level after each
+  try. No rune is ever used: a rune the Forger's page shows ticked is taken off first.
+- **Pieces bought in a lap, at most**, and **Arnebia the payer always keeps**. A piece is bought only
+  when the arnebia also pays for enhancing it (and the ones already bought), on average.
+- **Where the payer's Forger and Gem Craftsman are**, and **the main character's Gem Craftsman**:
+  the nearest city's, the character's own gang's (cheaper), or another gang's by name.
+- **Each piece, on average** says what one piece costs the payer and what reaches the main character.
+- **Where the transfer is** shows what is in hand and the totals so far. **Start the totals again**
+  sets the totals back to zero (what is in hand stays and is handed over).
+
+Nothing of the main character's is touched: only the pieces the transfer bought (by their own number
+in the bag), the storage numbers that appeared after its own deposits (the Soul Storehouse also lists
+every piece your account keeps there; when two new ones of that name appear at once, none is taken for
+the transfer's and the bot says so), and the crystals and shards those pieces gave (by count). On the
+payer's side, the crystals and shards already in its bag are used first, before any are bought; the
+totals count arnebia only.
+
+Until the Forger has taken a piece from the payer once, only one is bought: a piece it refuses (the
+class) would be worth 500 at the merchant. Pieces still at +0 when the arnebia runs out stay with the
+payer and are finished at the next Start. A payer whose class the bot doesn't know yet (Character,
+Scan now) buys nothing until you scan it or choose the piece.
+
+The lap's place is saved after every step, and each action is noted just before its last choice: a
+stop in between (Stop, a lost game) is settled from what the bag and the storage show at the next
+start, so no piece bought is ever forgotten. **Stop** stops the transfer, between two halves too, and
+**Start** carries on where it was. When the merchant says it sells no more for now, the payer goes on
+half an hour later (at most four times in a row).
+
+The Soul Storehouse has 30 places, your account's own pieces included. When it is full, the bot says so
+and the pieces that didn't fit wait in the payer's bag for the next lap; from then on a lap buys no
+more pieces than there are free places. Free some places there to move more at once.
 
 ## Shard prices
 
@@ -1702,7 +1798,9 @@ The 15 minutes start the moment your character is inside, so Uncle Farmer gets e
 - It gets off the travel beast, or onto the fusion beast your character fights in.
 - It calls your pet, which comes in with you. If the pet can come out within three minutes, Uncle Farmer waits for it at the door. If it needs longer, Uncle Farmer goes in and calls it inside as soon as it can.
 - It puts your long buffs up and tops up HP and MP.
-- It puts potions back on empty keys and lets a paused experience card run again. A new experience card is started inside, so none is spent if the game turns your character away.
+- It puts potions back on empty keys. It leaves a paused experience card alone: the game runs it again by itself as your character goes in, so it isn't spent on the walk to the door. A new experience card is started at the first moment inside, so none is spent if the game turns your character away.
+
+When the game puts your character out at the end, a running experience card is paused at once (with **Pause the card while away from the monsters** ticked), not at the next trip or the end of the run.
 
 Then it selects **Enter the dungeon**.
 
@@ -2745,6 +2843,19 @@ Open **Help → Contact the developer** to see the developer's email address.
 The window provides buttons to write an email or copy the address so you can contact the developer using your preferred email application.
 
 If you're reporting a bug, opening an issue on GitHub is usually the best way to share the details and help track the problem.
+
+### Prepare a report
+
+**Help → Prepare a report for the developers** puts everything the developers need into one zip
+file: choose today, the last 3 days or the last 7 days, then where to save it (the Desktop by
+default). It holds those days' logs and field logs, the start, close and update logs, the menus
+seen, the agent's own logs of the games of those days (from `agent\run`), your character profiles,
+plans, scripts and settings. Every e-mail address in it is replaced with `<email>`, and the agent's
+port files are never in it. Send that one file instead of the two folders.
+
+The field log (`logs\field-<day>.jsonl`) also has a line for every skill cast: when, how many hits
+and critical hits, the damage, and the rage or combos before it, so a log tells how a class really
+fights.
 
 ### Join the Telegram group
 

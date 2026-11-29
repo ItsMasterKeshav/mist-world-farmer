@@ -975,6 +975,12 @@ hangings, shawls, armors, belts, shoes, pant legs, handwears, rings, other equip
 collections, usable items. Without it the category comes from the market list (all goods when
 the item isn't on it). `pages=` reads at most that many pages.
 
+    market search mylist
+    market search mylist pages=5
+
+Looks for every item of the window's **My list** at once: each category they are in is read
+once, cheapest first, and each item keeps its own most a unit. `pages=` counts in each category.
+
     market seller 1234
     market seller 1234,5678 category=materials
 
@@ -990,6 +996,16 @@ buy, without buying. A lot still in its first hour on display is never bought.
 
 `market search` and `market buy` with nothing after them run the window's own search and the
 lots ticked there.
+
+### The arnebia transfer
+
+    transfer give
+    transfer take
+
+One half of a lap of **Tools, Arnebia transfer**, as set in its window: `give` is the payer's
+(buy, enhance, put in the Soul Storehouse), `take` the main character's (take out, break down,
+break the crystals, sell the shards). Each refuses to run as another character. The window runs
+both, lap after lap; a script is for doing one half by hand.
 
 ### Entering a dungeon
 
@@ -1298,8 +1314,12 @@ Use this section when you need a quick reminder of a command or its syntax.
     enhance [check]
     chores [check] [only=...]
     bounties [check]
-    construction_scan [publish=<kind>|auto=<kind>] [lines=yes|no]    kind: announcement, broadcast or system;
+    construction_scan [publish=<kind>|auto=<kind>|then=<kind>] [lines=yes|no] [taken=yes|no]
+                                    kind: announcement, broadcast or system;
+                                    auto: scan, then publish (a character without a gang elder's rights stops at once);
+                                    then: the same, but such a character still scans and only publishing is left out;
                                     lines: an announcement with a line to each highland (default: Tools, Construction scanner)
+                                    taken: also scan highlands taken from other gangs (default: Tools, Construction scanner)
     gather [check]
     lose_xp [check]
     sell_collection [fish|ore|herb|all]

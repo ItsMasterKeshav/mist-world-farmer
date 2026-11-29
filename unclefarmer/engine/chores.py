@@ -99,6 +99,7 @@ DEFAULTS: dict[str, Any] = {
     "contribution_chests": False,     # exchange contribution for chests (5000 each; not gang contribution)
     "chest_count": 2,                 # ... this many a day (the game allows 2)
     "build_highlands": True,          # where builds may go: the gang's highlands,
+    "build_taken_highlands": False,   # ... those it took from other gangs too (with build_highlands)
     "build_cannon": True,             # ... the Magic Cannon under construction,
     "build_supply": True,             # ... the Supply Camp under construction,
     "build_posts": True,              # ... the East and West posts
@@ -163,8 +164,9 @@ HIGHLAND_HOME_STAND = (29, 4)
 # from its south side only (hand runs stood at 31,57-59); from the north the game won't select it.
 HIGHLAND_SITES = (("Crystal Turret", (30, 26)), ("Wall barricade", (31, 58)))
 OWN_HIGHLAND = r"own Gang.s Highland\s+(\d+)"
-# Occupied Highlands also lists the highlands our gang occupies, under their own gang: "Sunfield Gang's Highland 95"
-ANY_HIGHLAND = r"Gang.s Highland\s+(\d+)"
+# Occupied Highlands lists a highland taken from another gang under that gang's name: "<gang> Gang's
+# Highland 208" beside "the own Gang's Highland 80" (read live 2026-11-26; Gang Highlands lists only our own).
+HELD_HIGHLAND = r"Gang.s Highland\s+(\d+)"
 NEXT_PAGE = r"^\s*next\s*page"
 MOST_PAGES = 20
 # A walk round a gang base (gathering looks for its area entrances this way): the game shows what is
@@ -457,14 +459,31 @@ def inner_hall(b: Bot) -> None:
     if _by_the_guard(b):
         return
     b.close_dialogs()
-    town.visit(b, "gang_entrance")
-    mid = b.map_id()
-    if b.choose(r"inner\s+hall") is None:
-        raise Stopped(no_hall)
-    confirm(b)
-    if not b.wait_map_change(mid, 15) or not crafting.in_gang(b):
+    why = no_hall
+    for attempt in range(1, crafting.ENTRANCE_TRIES + 1):
+        # an NPC's menu that didn't come once came at the next ask in the arnebia transfer: the
+        # Gang Entrance is asked again, ENTRANCE_TRIES times in all, before the hall is given up
+        town.visit(b, "gang_entrance")
+        mid = b.map_id()
+        menu_up = bool(b.dialog().get("open"))
+        if b.choose(r"inner\s+hall") is None:
+            why = no_hall
+            if menu_up:
+                break                            # the menu was there without the way in: final
+        else:
+            confirm(b)
+            if crafting.left_map(b, mid) and crafting.in_gang(b):
+                return
+            why = _("couldn't get into the gang's inner hall")
         b.close_dialogs()
-        raise Stopped(_("couldn't get into the gang's inner hall"))
+        if b.map_id() != mid:                    # in (or elsewhere) after all: never walk out again
+            if crafting.in_gang(b):
+                return
+            break
+        if attempt < crafting.ENTRANCE_TRIES:
+            b.log(_("the Gang Entrance didn't let us in - asking once more"))
+            b.sleep(crafting.ENTRANCE_RETRY_GAP)
+    raise Stopped(why)
 
 
 def _in_the_hall(mid: int, cell: tuple[int, int]) -> bool:
@@ -851,32 +870,46 @@ def highland_entry(number: int) -> str:
     return r"\bHighland\s+%d(?!\d)" % number
 
 
-def next_highland(b: Bot, seen: Collection[int]) -> int | None:
+def next_highland(b: Bot, seen: Collection[int], taken: bool = False,
+                  whole: set[int] | None = None) -> int | None:
     """From the inner hall into the first of the gang's highlands not seen yet, turning the pages of
-    Occupied Highlands. Its number, or None when there is no other."""
-    return _into_highland(b, lambda numbers: next((n for n in numbers if n not in seen), None))
+    Occupied Highlands. Its number, or None when there is no other. taken: those the gang took from
+    other gangs count too, not only its own. whole: filled with every highland listed when the one
+    chosen is on the list's last page (every page has then been read), else left empty, so a caller
+    that has been to them all needn't come back only to find nothing left."""
+    return _into_highland(b, lambda numbers: next((n for n in numbers if n not in seen), None),
+                          HELD_HIGHLAND if taken else OWN_HIGHLAND, whole)
 
 
 def enter_highland(b: Bot, number: int) -> bool:
     """From the inner hall into highland number: one of the gang's own, or one it occupies (a turret's
     keeper can be in either). False when Occupied Highlands doesn't list it."""
-    return _into_highland(b, lambda numbers: number if number in numbers else None, ANY_HIGHLAND) is not None
+    return _into_highland(b, lambda numbers: number if number in numbers else None, HELD_HIGHLAND) is not None
 
 
-def _into_highland(b: Bot, pick: Callable[[list[int]], int | None], listed: str = OWN_HIGHLAND) -> int | None:
-    """Into the highland pick() takes from a page of the highlands like listed (the gang's own ones by
-    default), turning the pages."""
+def _into_highland(b: Bot, pick: Callable[[list[int]], int | None], pattern: str = OWN_HIGHLAND,
+                   whole: set[int] | None = None) -> int | None:
+    """Into the highland pick() takes from a page of the highlands like pattern (the gang's own ones
+    by default), turning the pages. whole: as next_highland's."""
     inner_hall(b)
     _talk(b, *HIGHLAND_GATE)
     mid = b.map_id()
     if b.choose(r"^\s*Occupied Highlands") is None:
         b.close_dialogs()
         raise Stopped(_("the Highland Entrance offers no Occupied Highlands"))
+    listed: list[int] = []
+    if whole is not None:
+        whole.clear()
     for _page in range(MOST_PAGES):
         b.wait_dialog(3.0)
-        numbers = [int(n) for t in _texts(b, listed) for n in re.findall(listed, t, re.I)]
+        numbers = [int(n) for t in _texts(b, pattern) for n in re.findall(pattern, t, re.I)]
+        listed += numbers
+        if pattern == HELD_HIGHLAND:
+            held_highlands(b).update(numbers)
         number = pick(numbers)
         if number is not None:
+            if whole is not None and not _has(b, NEXT_PAGE):
+                whole.update(listed)
             b.choose(highland_entry(number))
             confirm(b)
             if not b.wait_map_change(mid, 15):
@@ -889,6 +922,16 @@ def _into_highland(b: Bot, pick: Callable[[list[int]], int | None], listed: str 
         b.choose(NEXT_PAGE)
     b.close_dialogs()
     return None
+
+
+def held_highlands(b: Bot) -> set[int]:
+    """The highlands our gang holds (its own and those it occupies) that Occupied Highlands listed in
+    this run: turret firing never aims at one of them."""
+    held: set[int] | None = b.__dict__.get("held_highlands")
+    if held is None:
+        held = set()
+        b.__dict__["held_highlands"] = held
+    return held
 
 
 def leave_highland(b: Bot) -> None:
@@ -925,14 +968,19 @@ def _build_posts(b: Bot, t: _Builds, check_only: bool) -> None:
 
 
 def _build_highlands(b: Bot, t: _Builds, check_only: bool, even_complete: bool = False,
-                     fire: Callable[[int], None] | None = None) -> None:
+                     taken: bool = False, fire: Callable[[int], None] | None = None) -> None:
     """The gang's highlands, one after the other, until the day's builds are made. What stands at
     100% is left alone unless even_complete. Each kind of defence takes one repair a day, in
-    whichever highland ("You've repaired the crystal turret today"). fire(number): turret firing's
-    turn in each highland visited, after the repairs."""
+    whichever highland ("You've repaired the crystal turret today"). taken: the highlands the gang
+    took from other gangs too. Once every highland on the list has been visited, no last trip to the
+    Highland Entrance to find nothing left (only when the whole list was seen: see next_highland).
+    fire(number): turret firing's turn in each highland visited, after the repairs."""
     seen: set[int] = set()
+    whole: set[int] = set()
     while not t.finished and any(name not in t.took for name, _stand in HIGHLAND_SITES):
-        number = next_highland(b, seen)
+        if whole and whole <= seen:
+            return
+        number = next_highland(b, seen, taken, whole)
         if number is None:
             return
         seen.add(number)
@@ -949,15 +997,16 @@ def _build_steps(b: Bot, t: _Builds, cfg: dict[str, Any], check_only: bool,
     """In order: highland defences under 100%, what the gang is building, the posts, and last the
     highland defences at 100%, which the game repairs and pays for too."""
     highlands = bool(cfg.get("build_highlands", True))
+    taken = highlands and bool(cfg.get("build_taken_highlands", False))
     steps: list[Callable[[], None]] = []
     if highlands:
-        steps.append(lambda: _build_highlands(b, t, check_only, fire=fire))
+        steps.append(lambda: _build_highlands(b, t, check_only, taken=taken, fire=fire))
     if cfg.get("build_cannon", True) or cfg.get("build_supply", True):
         steps.append(lambda: _build_camps(b, t, cfg, check_only))
     if cfg.get("build_posts", True):
         steps.append(lambda: _build_posts(b, t, check_only))
     if highlands:
-        steps.append(lambda: _build_highlands(b, t, check_only, even_complete=True, fire=fire))
+        steps.append(lambda: _build_highlands(b, t, check_only, even_complete=True, taken=taken, fire=fire))
     return steps
 
 

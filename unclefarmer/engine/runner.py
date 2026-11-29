@@ -103,6 +103,8 @@ class Run(threading.Thread):
         self.talents_back_done = False   # the usual talents were put back (or tried): once a run
         self.medals_back_done = False    # ... and the usual medals
         self.in_chain = False            # a row of Run, Character chain (no after-stop action of its own)
+        self.in_transfer = False         # a half of Tools, Arnebia transfer (no after-stop action of its own)
+        self.transfer_job: object = None  # ... and which transfer's (gui/mainparts/transfer.py)
         self.drop_spare: float | None = None   # ... its drop time left past the kept time, at its end
         # how the run ended, for a character chain: "" (as the flags say), "done" (its drop time or level
         # rule kept it from farming: nothing more today), "day_over" (the daily stop), "called_away"
@@ -535,7 +537,9 @@ class Run(threading.Thread):
         results are kept apart from farming."""
         if getattr(self, "kind", "") not in ("errand", "tool"):
             return None
-        words = self.text.split()
+        # the first line that is a command, past an `end_at here` (a tool that stays where it ends)
+        lines = [ln.strip() for ln in self.text.splitlines() if ln.strip() and not ln.strip().startswith("end_at")]
+        words = lines[0].split() if lines else []
         return words[0] if words and words[0] in stats.TOOLS else None
 
     # ---------------------------------------------------------------- running and stopping
@@ -1006,7 +1010,8 @@ class Run(threading.Thread):
             if self.muted and self.speech_mode != "always" and self.speech_choice != "off":
                 link.send("speech on")
             # a row of a character chain: the chain's end decides (the next character comes in this game)
-            self.after_stop = "nothing" if getattr(self, "in_chain", False) else app.get("after_stop", "nothing")
+            self.after_stop = ("nothing" if getattr(self, "in_chain", False) or getattr(self, "in_transfer", False)
+                               else app.get("after_stop", "nothing"))
             if self.ended_by_itself and self.farmed() and self.after_stop in ("close_game", "shutdown"):
                 # the game closes as its own close button does; a shutdown waits for every bot
                 self.log(_("farming is over - closing the game"), speak=True)

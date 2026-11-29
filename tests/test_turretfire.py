@@ -659,3 +659,44 @@ def test_a_turret_in_a_highland_our_gang_occupies_fires_too(world: type[Game]) -
     t = Turrets(world, ours=[80], keeps=[95], held=[95])          # listed as "Sunfield Gang's Highland 95"
     out = chores.run(as_bot(t.g), fire_cfg(fire_turrets=[95]))
     assert t.fired == {95: "7 crystal turret"}, out
+
+
+# ---------------------------------------------------------------------------------------- after the review
+def test_a_target_that_is_one_of_our_turrets_highlands_is_never_fired_at(world: type[Game]) -> None:
+    t = Turrets(world, ours=[80, 7], keeps=[80])
+    c = fire_cfg(fire_turrets=[80, 7], fire_targets=[{"gang": "Northwind", "highland": 7, "occupied": True}])
+    chores.run(as_bot(t.g), c)
+    assert 7 not in {int(v.split()[0]) for v in t.fired.values()}
+    assert any("one our gang holds - never fired at" in ln for ln in t.g.lines)
+
+
+def test_a_target_our_gang_now_holds_is_never_fired_at_even_when_set_to_fire_when_occupied(world: type[Game]) -> None:
+    t = Turrets(world, ours=[80], keeps=[80], held=[7])          # we took highland 7 since the entry was made
+    out = chores.run(as_bot(t.g), fire_cfg(fire_targets=[{"gang": "Northwind", "highland": 7, "occupied": True}]))
+    assert t.fired == {}, out
+    assert any("highland 7 is one our gang holds" in ln for ln in t.g.lines)
+
+
+def test_a_turret_that_keeps_failing_is_left_for_the_day_after_three_runs(world: type[Game]) -> None:
+    t = Turrets(world, ours=[80], keeps=[80])
+    c = fire_cfg(fire_turrets=[55])                               # a mistyped number: never in our list
+    for _ in range(tf.MOST_TRIES - 1):
+        chores.run(as_bot(t.g), c)
+        assert tf.fired_today("Hero") == {}                       # tried again on the next run
+    out = chores.run(as_bot(t.g), c)
+    assert "left until the next game day" in out[0][1] and "55" in tf.fired_today("Hero")
+    assert chores.run(as_bot(t.g), c)[0][1] == "every turret has fired today"     # no more trips today
+
+
+def test_check_only_never_counts_a_try(world: type[Game]) -> None:
+    t = Turrets(world, ours=[80], keeps=[80])
+    for _ in range(tf.MOST_TRIES + 1):
+        chores.run(as_bot(t.g), fire_cfg(fire_turrets=[55]), check_only=True)
+    assert tf.tries_today("Hero") == {} and tf.fired_today("Hero") == {}
+
+
+def test_a_turret_taken_off_frees_its_pairs() -> None:
+    entries = [tf.Target("Northwind", 7, turret=80), tf.Target("Riverfolk", 12, turret=67), tf.Target("Sunfield", 3)]
+    got = tf.unpaired(entries, [67])
+    assert [x.turret for x in got] == [None, 67, None]
+    assert [x.turret for x in tf.unpaired(entries, [80, 67])] == [80, 67, None]

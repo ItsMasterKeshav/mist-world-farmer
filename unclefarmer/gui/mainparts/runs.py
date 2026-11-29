@@ -94,8 +94,23 @@ def chain_hook(frame: object, name: str, *args: Any) -> Any:
 
 
 def chain_owns(frame: object, pid: int | None, profile: str | None = None) -> bool:
-    """The game is a going character chain's: no other run may start in it."""
-    return bool(chain_hook(frame, "chain_owns", pid, profile))
+    """The game is a going character chain's (or arnebia transfer's): no other run may start in it."""
+    return bool(chain_hook(frame, "chain_owns", pid, profile)) or bool(chain_hook(frame, "transfer_owns", pid, profile))
+
+
+def owner_note(frame: object, pid: int | None, remote: bool = False) -> str:
+    """What says why the game can't take a run: a character chain's, or the arnebia transfer's.
+    remote: the short answer to a private message."""
+    if chain_hook(frame, "transfer_owns", pid, None):
+        return (_("Busy - in the arnebia transfer. Send stop first.") if remote else
+                _("That game is in the arnebia transfer: stop it first (Stop, Shift+F5)."))
+    return _("Busy - in a character chain. Send stop first.") if remote else _("That game is in a character chain: stop the chain first (Stop, Shift+F5).")
+
+
+def stoppable(frame: object, pid: int | None) -> bool:
+    """Stop has something to stop on that game: a run, or a chain or transfer between its runs."""
+    return pid is not None and (pid in getattr(frame, "runs", {}) or bool(chain_hook(frame, "chain_active", pid))
+                                or bool(chain_hook(frame, "transfer_active", pid)))
 
 
 def game_busy(frame: Any, pid: int, profile: str | None) -> str | None:
@@ -103,7 +118,7 @@ def game_busy(frame: Any, pid: int, profile: str | None) -> str | None:
     if pid in frame.runs:
         return _("Already running.")
     if chain_owns(frame, pid, profile):
-        return _("That game is in a character chain: stop the chain first (Stop, Shift+F5).")
+        return owner_note(frame, pid)
     return None
 
 
@@ -188,7 +203,7 @@ class RunsMixin(FrameParts):
         pid = self.selected_pid()
         on = pid in self.runs
         self.start_btn.Enable(pid is not None and not on and bool(self.items))
-        self.stop_btn.Enable(on)
+        self.stop_btn.Enable(stoppable(self, pid))      # a chain or transfer between its runs too
         self.sync_pause()
         self.what.Enable(not on and bool(self.items))
         if pid is not None and on:
@@ -319,8 +334,8 @@ class RunsMixin(FrameParts):
         """Why no run can start in that game now (one runs there, or it is a character chain's), or None."""
         if pid in self.runs:
             return _("Already running.")
-        if self.chain_owns(pid, profile):
-            return _("That game is in a character chain: stop the chain first (Stop, Shift+F5).")
+        if chain_owns(self, pid, profile):
+            return owner_note(self, pid)
         return None
 
     def start(self, pid: int | None = None, item: Item | None = None, remote: bool = False,
@@ -404,7 +419,7 @@ class RunsMixin(FrameParts):
             self.say(_("Stop the bot first."))
             return False
         if chain_owns(self, pid):
-            self.say(_("That game is in a character chain: stop the chain first (Stop, Shift+F5)."))
+            self.say(owner_note(self, pid))
             return False
         snap = self.snapshot(pid)
         if not character_of(snap):
@@ -434,7 +449,7 @@ class RunsMixin(FrameParts):
         if pid in self.runs:
             return _("Busy - send stop first.")
         if chain_owns(self, pid):
-            return _("Busy - in a character chain. Send stop first.")
+            return owner_note(self, pid, remote=True)
         run = Run(text, title, pid, self.on_log, self.on_done, walk=True, clock=self.clock)
         run.locate = self.locate
         run.last_seen = self.last_seen
@@ -493,12 +508,15 @@ class RunsMixin(FrameParts):
             run.stop()
         elif which is not None and chain_hook(self, "chain_active", which):
             chain_hook(self, "cancel_chain")   # between two characters: no run to stop, the chain itself
+        elif which is not None and chain_hook(self, "transfer_active", which):
+            chain_hook(self, "cancel_transfer")    # the arnebia transfer, between its two halves
 
     def stop_all(self) -> None:
         """Every bot, and every run waiting to carry on: a game the player closed by hand was
         opened again every minute and a half for five minutes, with no way to keep it closed."""
         cancelled = self.cancel_carry_on()
         cancelled = bool(chain_hook(self, "cancel_chain")) or cancelled
+        cancelled = bool(chain_hook(self, "cancel_transfer")) or cancelled
         if not self.runs:
             if not cancelled:
                 self.say(_("No bot is running."))
