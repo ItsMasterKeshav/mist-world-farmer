@@ -19,6 +19,10 @@ players' games, the cause found with the game read every tenth of a second)
   outer hall for the Gem Maker and Potion Maker, the inner hall for bounties, constructions and
   gathering in the gang base): both stopped at once before. A character let in a moment after the
   wait gave up is never walked out again.
+- Airships and cable cars are asked three times too (two before), and a ride or a Gang Entrance
+  that didn't move us is told in 5 s once no menu is up, instead of 15: measured in the game, the
+  move comes 0.10-0.15 s after the menu closes (four cable cars, two airships, a Gang Entrance).
+  While a menu is still up (a confirm, a fee), the wait stays 15 s at most.
 - The window's own lines (a tool, the transfer, the chain) go to today's log file too, with the
   time: a stopped transfer said why only in the window.
 

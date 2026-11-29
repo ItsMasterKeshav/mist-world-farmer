@@ -355,3 +355,40 @@ def test_let_in_just_after_the_wait_never_walks_out_again(monkeypatch: pytest.Mo
         return False                                         # gave up just before...
     monkeypatch.setattr(b, "wait_map_change", gave_up)
     assert crafting.enter_gang(as_bot(b)) is True and len(visits) == 1   # ...the map changed: in
+
+
+# ---------------------------------------------------------------- how long a way in is waited for
+def waits_of(b: FB, monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """The waits for a map change the bot asks of the game, in seconds."""
+    asked: list[float] = []
+    real = b.wait_map_change
+
+    def wait(mid: int, secs: float) -> bool:
+        asked.append(secs)
+        return real(mid, int(secs))
+    monkeypatch.setattr(b, "wait_map_change", wait)
+    return asked
+
+
+def test_a_way_in_that_didn_t_move_us_is_told_once_no_menu_is_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The Gang Entrance moved us 0.10 s after its menu closed (measured live): a miss no longer
+    waits the whole 15 s."""
+    b = FB(FakeGame([]))                                   # no menu up, the map never changes
+    asked = waits_of(b, monkeypatch)
+    assert crafting.left_map(as_bot(b), 1041) is False
+    assert asked == [crafting.MOVE_NO_MENU]
+
+
+def test_a_way_in_with_its_menu_still_up_is_waited_for_longer(monkeypatch: pytest.MonkeyPatch) -> None:
+    g = FakeGame([])
+    g.open([[entry("Are you sure?", 1)]], "confirm")       # a confirm the game keeps up
+    b = FB(g)
+    asked = waits_of(b, monkeypatch)
+    assert crafting.left_map(as_bot(b), 1041) is False
+    assert sum(asked) == crafting.MOVE_MOST
+
+
+def test_a_way_in_that_moved_us_is_taken() -> None:
+    g = FakeGame([])
+    g.map = 4004
+    assert crafting.left_map(as_bot(FB(g)), 1041) is True

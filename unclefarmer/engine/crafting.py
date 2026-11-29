@@ -232,6 +232,20 @@ def pick_at_entrance(b: Bot, gang: str) -> bool:
 
 ENTRANCE_TRIES = 3       # the Gang Entrance asked before a way in is given up (as talk())
 ENTRANCE_RETRY_GAP = 2.0  # seconds between two asks
+MOVE_MOST = 15.0          # seconds a way in may take while a menu (a confirm, a fee) is still up
+MOVE_NO_MENU = 5.0        # ... and with no menu up: the Gang Entrance moved us 0.10 s after its menu
+                          # closed (measured live, 2026-11-29), as cable cars and airships do
+
+
+def left_map(b: Bot, mid: int) -> bool:
+    """After an NPC's way in was chosen: True once the game has moved us off map mid. A miss is
+    told after MOVE_NO_MENU seconds when no menu is up any more, instead of 15 s every time; with a
+    menu still up (a confirm, a fee) it is waited for up to MOVE_MOST seconds in all."""
+    if b.wait_map_change(mid, MOVE_NO_MENU):
+        return True
+    if not b.dialog().get("open"):
+        return False
+    return b.wait_map_change(mid, MOVE_MOST - MOVE_NO_MENU)
 
 
 def _through_the_entrance(b: Bot, gang: str | None) -> tuple[int, dict[str, Any]] | None:
@@ -248,7 +262,7 @@ def _through_the_entrance(b: Bot, gang: str | None) -> tuple[int, dict[str, Any]
                 if d["open"] == 0 or b.map_id() != mid or b.find_entry(d["top"], town.CONFIRM) is None:
                     break
                 b.choose(town.CONFIRM)
-            if b.wait_map_change(mid, 15):
+            if left_map(b, mid):
                 return mid, me
         b.close_dialogs()
         if b.map_id() != mid:                    # let in just after the wait: never walk out again

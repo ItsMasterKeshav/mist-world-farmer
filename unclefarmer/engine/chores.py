@@ -445,7 +445,7 @@ def inner_hall(b: Bot) -> None:
             why = no_hall
         else:
             confirm(b)
-            if b.wait_map_change(mid, 15) and crafting.in_gang(b):
+            if crafting.left_map(b, mid) and crafting.in_gang(b):
                 return
             why = _("couldn't get into the gang's inner hall")
         b.close_dialogs()
