@@ -2652,6 +2652,11 @@ msgstr "HP:"
 msgid "Hand it to (names or ids; the &first one in the team gets it):"
 msgstr "Kis ko dein (names ya ids; team mein &pehla wala le lega):"
 
+msgid ""
+"Harvest every fresh corpse in sight, not &just our kills (ours first, up to 8 others after each kill)"
+msgstr ""
+"Nazar mein har taaza laash ki harvest karein, &sirf apne kills ki nahin (pehle apne, har kill ke baad 8 doosron tak)"
+
 msgid "Heal a teammate when their HP is below (%):"
 msgstr "Teammate ka HP is se neeche ho to shifa dein (%):"
 
@@ -11892,6 +11897,11 @@ msgstr "{skill} tayari ke liye ready nahi hai."
 
 msgid "{skill} not cast at {name}: {why}"
 msgstr "{skill} {name} par nahi chali: {why}"
+
+msgid ""
+"{skill} on every fresh corpse in sight, ours first and up to {most} others after each kill, while Vitality lasts ({n} now)"
+msgstr ""
+"{skill} nazar mein har taaza laash par, pehle apne aur har kill ke baad {most} doosron tak, jab tak Vitality hai ({n} abhi)"
 
 msgid "{skill} on our kills while Vitality lasts ({n} now)"
 msgstr "{skill} hamare shikar par, jab tak Vitality hai (abhi {n})"

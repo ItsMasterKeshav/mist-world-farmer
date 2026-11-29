@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Corpse harvesting: every fresh corpse in sight, not only our kills**
+
+- Character settings, Fighting, Corpses has a new box, "Harvest every fresh corpse in sight, not
+  just our kills": any fresh corpse can be harvested, whoever killed it, as long as nobody did it
+  first. A character that kills from afar used to leave most of its Vitality unspent (a mage: 12
+  harvests in some 1,150 kills). Our own corpses still come first, standing or on foot; up to 8
+  of the others after each of our kills, so a field full of corpses never keeps the bot from
+  fighting; one we first saw dead more than a minute ago, loot on the ground, NPCs, players and
+  summons are left. Off by default.
+
 **Assassin: the order of its skills, from an Assassin's own logs** (the day before and after the
 last change, on the same map)
 

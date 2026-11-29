@@ -2581,6 +2581,10 @@ msgstr ""
 msgid "Hand it to (names or ids; the &first one in the team gets it):"
 msgstr ""
 
+msgid ""
+"Harvest every fresh corpse in sight, not &just our kills (ours first, up to 8 others after each kill)"
+msgstr ""
+
 msgid "Heal a teammate when their HP is below (%):"
 msgstr ""
 
@@ -11279,6 +11283,10 @@ msgid "{skill} isn't ready to prepare."
 msgstr ""
 
 msgid "{skill} not cast at {name}: {why}"
+msgstr ""
+
+msgid ""
+"{skill} on every fresh corpse in sight, ours first and up to {most} others after each kill, while Vitality lasts ({n} now)"
 msgstr ""
 
 msgid "{skill} on our kills while Vitality lasts ({n} now)"

@@ -2624,6 +2624,10 @@ msgstr "HP:"
 msgid "Hand it to (names or ids; the &first one in the team gets it):"
 msgstr ""
 
+msgid ""
+"Harvest every fresh corpse in sight, not &just our kills (ours first, up to 8 others after each kill)"
+msgstr ""
+
 msgid "Heal a teammate when their HP is below (%):"
 msgstr "Takım arkadaşının HP'si şunun altına düşünce onu iyileştir (%):"
 
@@ -11639,6 +11643,11 @@ msgstr "{skill} hazırlanmaya hazır değil."
 
 msgid "{skill} not cast at {name}: {why}"
 msgstr "{skill}, {name} hedefine kullanılmadı: {why}"
+
+msgid ""
+"{skill} on every fresh corpse in sight, ours first and up to {most} others after each kill, while Vitality lasts ({n} now)"
+msgstr ""
+"{skill} görüşteki tüm taze cesetlerde, önce bizimkiler ve her öldürmeden sonra en fazla {most} başkası, Vitality bitene dek ({n} şimdi)"
 
 msgid "{skill} on our kills while Vitality lasts ({n} now)"
 msgstr "Canlılık yettikçe öldürdüklerimize {skill} (şu an {n})"

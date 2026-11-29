@@ -89,6 +89,7 @@ class Game:
         self.on_walk: Callable[[], None] | None = None   # what happens while we walk
         self.walk_reaches = True                      # False: the walk stops short (stuck)
         self.phases: list[str] = []
+        self.kills = 0                                # our kills so far (the Bot's count)
 
     def ms(self) -> int:
         return int(self.clock.now * 1000)
@@ -464,3 +465,98 @@ def test_a_walk_that_never_gets_there_casts_nothing() -> None:
     assert harvest(g) is True and g.sent == []
     assert "left the corpse of Wolf: not reached on foot" in g.text()
     assert harvest(g) is False                        # not tried again
+
+
+# ---------------------------------------------------------------- every fresh corpse in sight (corpse_all)
+def theirs(g: Game, mid: int, x: float = 103.0, y: float = 100.0, **kw: Any) -> None:
+    """A corpse of another player's kill: 0 HP, not counted as ours."""
+    g.entities.append(dict({"id": mid, "name": "Bear", "x": x, "y": y, "hp": 0, "maxhp": 900, "kind": "monster"}, **kw))
+
+
+def every_corpse(**profile: Any) -> Game:
+    g = Game()
+    g.p.update(corpse_all=True, **profile)
+    return g
+
+
+def test_another_player_s_corpse_is_left_unless_asked() -> None:
+    g = Game()
+    theirs(g, -40)
+    assert harvest(g) is False and g.sent == []
+
+
+def test_with_corpse_all_another_player_s_fresh_corpse_is_harvested() -> None:
+    g = every_corpse()
+    theirs(g, -40)
+    assert harvest(g) is True and g.sent == ["cast 21 -40"]
+    assert corpses.state(as_bot(g)).harvested == 1
+    assert "every fresh corpse in sight" in g.text()
+    assert harvest(g) is False                                   # once: it shows -1 HP now
+
+
+def test_ours_first_from_where_we_stand_and_on_foot() -> None:
+    g = every_corpse()
+    theirs(g, -40, x=101.0)                                      # nearer
+    g.kill(-7, x=104.0)
+    assert harvest(g) is True and g.casts_sent() == ["cast 21 -7"]
+    g = every_corpse()
+    theirs(g, -40, x=108.0)                                      # nearer, but a walk away too
+    g.kill(-7, x=115.0)
+    assert harvest(g) is True and g.casts_sent() == ["cast 21 -7"]
+
+
+def test_up_to_eight_others_after_each_kill_of_ours() -> None:
+    g = every_corpse()
+    for i in range(corpses.OTHERS_MOST + 3):
+        theirs(g, -100 - i, x=101.0 + i * 0.1)
+    for _ in range(corpses.OTHERS_MOST + 3):
+        harvest(g)
+    assert len(g.casts_sent()) == corpses.OTHERS_MOST            # the field doesn't keep us from fighting
+    g.kills = 1                                                  # a kill of ours: more of them
+    assert harvest(g) is True and len(g.casts_sent()) == corpses.OTHERS_MOST + 1
+
+
+def test_loot_npcs_players_summons_and_harvested_corpses_are_never_taken() -> None:
+    g = every_corpse()
+    theirs(g, -50, maxhp=0)                                      # loot on the ground: no HP to have had
+    theirs(g, -51, kind="player")
+    theirs(g, -52, kind="other")
+    theirs(g, -53, kind="npc")
+    theirs(g, -54, hp=-1)                                        # harvested already
+    theirs(g, -55, maxhp=20_000_000)                             # a town NPC's HP
+    assert harvest(g) is False and g.sent == []
+
+
+def test_a_corpse_seen_dead_too_long_ago_is_left() -> None:
+    g = every_corpse()
+    theirs(g, -40, x=130.0)                                      # out of the walk: only seen
+    assert harvest(g) is False
+    g.clock.now += corpses.FRESH + 1
+    g.entities[0]["x"] = 101.0                                   # (or we came close since)
+    assert harvest(g) is False and g.sent == []
+
+
+def test_an_id_we_killed_long_ago_can_be_someone_else_s_corpse_now() -> None:
+    g = every_corpse()
+    g.counted[-40] = g.clock.now - 10 * corpses.FRESH            # our kill of that id, long gone
+    theirs(g, -40)
+    assert harvest(g) is True and g.sent == ["cast 21 -40"]
+    assert corpses.state(as_bot(g)).others == 1                  # counted as another's
+
+
+def test_an_id_that_comes_back_alive_starts_fresh_when_it_dies_again() -> None:
+    g = every_corpse()
+    theirs(g, -40, x=130.0)
+    harvest(g)
+    st = corpses.state(as_bot(g))
+    assert -40 in st.seen_dead
+    g.entities[0]["hp"] = 900                                    # a new monster with that id
+    harvest(g)
+    assert -40 not in st.seen_dead
+
+
+def test_another_s_corpse_waits_for_the_fight() -> None:
+    g = every_corpse()
+    theirs(g, -40)
+    g.hostile = {-9}
+    assert harvest(g) is False and g.sent == []
