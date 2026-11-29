@@ -56,6 +56,7 @@ FIRE = r"^\s*Fire\s*$"
 AIM_OWN = r"^\s*Aim at .+ gang area\s*$"
 AIM_OTHER = r"^\s*Aim at other highlands\s*$"
 AIMS_SHOWN = r"^\s*Aim at (other highlands|.+ gang area)\s*$"
+AREAS_SHOWN = r"^\s*Aim at the "            # the list of our gang's areas (main mansion, lake...)
 GANG_HIGHLANDS = r"^\s*Gang Highlands\s*$|the completeness of crystal turret"
 PEOPLE_ONLINE = r"currently\s+\d+\s+people online"
 PLEASE_SELECT = r"^\s*Please select\s*$"
@@ -387,20 +388,57 @@ def open_fire(b: Bot) -> str | None:
     return _shown_or_said(b, AIMS_SHOWN, said_from, ANSWER_WAIT)
 
 
-def _gang_highlands(b: Bot, gang: str) -> dict[int, Reading] | None:
-    """With the aim menu open: the gang's highlands from "Aim at other highlands", left open on its
-    list. None when no gang of that name is in the list."""
+GANGS_PAGE = r"^\s*\d+\s*;[^;]+;\s*leader:"     # a page of the turret's list of gangs
+
+
+def _gang_highlands(b: Bot, gang: str, want: int | None = None) -> tuple[dict[int, Reading] | None, bool]:
+    """With the aim menu open: the gang's highlands from "Aim at other highlands", left open on the
+    page of its list that has highland want (or its last page). (None, True) when no gang of that
+    name is in the list; the bool says whether the whole list was read, so a reading that stopped at
+    want's page is never taken later for the whole of the gang's highlands. A list that doesn't
+    show in time is Stopped (trouble, tried again), never read as an empty one."""
     if not _pick(b, AIM_OTHER):
         raise Stopped(_("the Fire menu has no \"Aim at other highlands\""))
     row = r"^\s*\d+\s*;\s*(?-i:%s)\s*;" % re.escape(gang)      # the gang's name, capitals and all
     for _page in range(chores.MOST_PAGES):
-        _wait_shown(b, r"^\s*\d+\s*;[^;]+;\s*leader:", PAGE_WAIT)     # a page of gangs
+        if not _wait_shown(b, GANGS_PAGE, PAGE_WAIT):
+            raise Stopped(_("the turret's list of gangs didn't show"))
         if _pick(b, row):
-            _wait_shown(b, GANG_HIGHLANDS, PAGE_WAIT)
-            return parse_highlands(town.menu_text(b))
+            if not _wait_shown(b, GANG_HIGHLANDS, PAGE_WAIT):
+                raise Stopped(_("{gang}'s list of highlands didn't show", gang=gang))
+            return _read_pages(b, gang, want)
+        before = town.menu_text(b)
         if not _pick(b, chores.NEXT_PAGE):
             break
-    return None
+        _turned(b, before)
+    return None, True
+
+
+def _read_pages(b: Bot, gang: str, want: int | None) -> tuple[dict[int, Reading], bool]:
+    """A gang's highland list, page after page until want is on the page shown or there is no next
+    page: (what was read, whether that was the whole list)."""
+    got: dict[int, Reading] = {}
+    for _page in range(chores.MOST_PAGES):
+        got.update(parse_highlands(town.menu_text(b)))
+        more = _has(b, chores.NEXT_PAGE)
+        if (want is not None and want in parse_highlands(town.menu_text(b))) or not more:
+            return got, not more
+        before = town.menu_text(b)
+        _pick(b, chores.NEXT_PAGE)
+        if not _turned(b, before):
+            raise Stopped(_("the next page of {gang}'s highlands didn't show", gang=gang))
+    return got, False
+
+
+def _turned(b: Bot, before: str) -> bool:
+    """The open menu changed from before (the next page is shown), within PAGE_WAIT."""
+    clock = clock_for(b)
+    end = clock.time() + PAGE_WAIT
+    while town.menu_text(b) == before:
+        if clock.time() >= end:
+            return False
+        b.sleep(0.25)
+    return True
 
 
 def _skip(b: Bot, s: Settings, t: Target, got: dict[int, Reading] | None,
@@ -442,8 +480,10 @@ def _shoot_highland(b: Bot, s: Settings, number: int, check_only: bool) -> tuple
         refused = open_fire(b)
         if refused is not None:
             return refused, _note(refused, number)
-        read[key] = _gang_highlands(b, t.gang)
-        part = _skip(b, s, t, read[key], limited, told)
+        got, whole = _gang_highlands(b, t.gang, t.highland)
+        if whole:
+            read[key] = got                # the whole list: it tells for the gang's other targets too
+        part = _skip(b, s, t, got, limited, told)
         if part is None:
             b.close_dialogs()
             continue
@@ -499,11 +539,15 @@ def _shoot_area(b: Bot, s: Settings, number: int, check_only: bool) -> tuple[str
     if refused is not None:
         return refused, _note(refused, number)
     entry = AREA_ENTRIES.get(s.area, re.escape(s.area))
-    if not _pick(b, AIM_OWN) or not _pick(b, r"^\s*Aim at the %s\s*$" % entry):
+    area_row = r"^\s*Aim at the %s\s*$" % entry
+    # the areas' list can be slow to come after "Aim at ... gang area": waited for, never taken for absent
+    if not _pick(b, AIM_OWN) or not _wait_shown(b, AREAS_SHOWN, PAGE_WAIT) or not _pick(b, area_row):
         b.close_dialogs()
         raise Stopped(_("the Fire menu has no \"Aim at the {area}\": our gang may not have that area",
                         area=s.area))
-    _wait_shown(b, PEOPLE_ONLINE, PAGE_WAIT)
+    if not _wait_shown(b, PEOPLE_ONLINE, PAGE_WAIT):
+        b.close_dialogs()
+        raise Stopped(_("the list of players at the {area} didn't show", area=s.area))
     who = pick_player(parse_players(_texts(b)), s.spare)
     if who is None:
         b.close_dialogs()
@@ -548,6 +592,12 @@ def fired_today(name: str | None) -> dict[str, str]:
     """{turret number: what happened} of the turrets written down this game day."""
     got: object = chores.done_today(name).get("_fired")
     return {str(k): str(v) for k, v in got.items()} if jsonio.is_object(got) else {}
+
+
+def unfired(name: str | None, cfg: dict[str, Any]) -> list[int]:
+    """The listed turrets not written down today (a turret added later that day is one)."""
+    done = fired_today(name)
+    return [n for n in settings_of(cfg).turrets if str(n) not in done]
 
 
 def tries_today(name: str | None) -> dict[str, int]:
@@ -606,6 +656,8 @@ class Day:
         s = settings_of(cfg)
 
         def fire(number: int) -> None:
+            if needs_held(s) and not chores.held_complete(b):
+                return             # the firing chore reads our whole list first, then fires
             if number in s.turrets and number not in self.results and str(number) not in fired_today(chores.who(b)):
                 b.log(self.fire(b, s, number, check_only))
         return fire
@@ -629,8 +681,16 @@ def firing(b: Bot, cfg: dict[str, Any], check_only: bool, day: Day | None = None
     return "; ".join(notes), finished
 
 
+def needs_held(s: Settings) -> bool:
+    """A target may be fired at even when occupied: only the whole list of the highlands our gang
+    holds tells one our gang took since (then "Occupied by" names our own gang) from another's."""
+    return s.aim == "other" and any(t.occupied for t in s.targets + s.fallback)
+
+
 def _visit(b: Bot, s: Settings, number: int, check_only: bool, day: Day) -> None:
     try:
+        if needs_held(s) and not chores.held_complete(b):
+            chores.read_held(b)
         if not chores.enter_highland(b, number):
             day.record(b, number, TROUBLE, _("turret {n}: highland {n} isn't in our gang's list", n=number),
                        check_only)

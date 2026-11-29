@@ -35,6 +35,10 @@
   base every time for it.
 - Taking a turret off frees its targets' pairs at once in the window (they showed the old pair
   until saved, then went free unsaid); the pairing window says only the chosen turret fires.
+- A slow menu is waited for, never read as an empty one: the list of our gang's areas, the
+  players in one, the turret's list of gangs and a gang's highlands (a late list used to be
+  taken for "its owner has changed" or "nobody can be shot"); a gang's highlands are read page
+  by page. Firing stays due before farming while a listed turret hasn't fired today.
 
 **Construction scanner: highlands taken from other gangs, and publishing after a scan**
 

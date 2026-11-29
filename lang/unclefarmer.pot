@@ -9933,6 +9933,9 @@ msgid ""
 "the list Uncle Farmer came with (from {made}) - press Refresh for today's"
 msgstr ""
 
+msgid "the list of players at the {area} didn't show"
+msgstr ""
+
 msgid "the login took too long"
 msgstr ""
 
@@ -10037,6 +10040,9 @@ msgstr ""
 
 msgid ""
 "the next lot costs {price} gold coins a unit, more than the most you set ({most})"
+msgstr ""
+
+msgid "the next page of {gang}'s highlands didn't show"
 msgstr ""
 
 msgid "the open menu is {what}"
@@ -10193,6 +10199,9 @@ msgid ""
 msgstr ""
 
 msgid "the top level - nothing to lose"
+msgstr ""
+
+msgid "the turret's list of gangs didn't show"
 msgstr ""
 
 msgid ""
@@ -10821,6 +10830,9 @@ msgid "{gang} highland {n}"
 msgstr ""
 
 msgid "{gang} is in the list already."
+msgstr ""
+
+msgid "{gang}'s list of highlands didn't show"
 msgstr ""
 
 msgid "{gang}, highland {n}"

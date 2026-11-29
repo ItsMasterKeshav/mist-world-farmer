@@ -10236,6 +10236,9 @@ msgid ""
 "the list Uncle Farmer came with (from {made}) - press Refresh for today's"
 msgstr ""
 
+msgid "the list of players at the {area} didn't show"
+msgstr "{area} oyuncu listesi görünmedi"
+
 msgid "the login took too long"
 msgstr ""
 
@@ -10347,6 +10350,9 @@ msgid ""
 "the next lot costs {price} gold coins a unit, more than the most you set ({most})"
 msgstr ""
 "sonraki parti birim başına {price} altın sikke, belirlediğin en çoktan ({most}) fazla"
+
+msgid "the next page of {gang}'s highlands didn't show"
+msgstr "{gang} highland'larının sonraki sayfası görünmedi"
 
 msgid "the open menu is {what}"
 msgstr "açık menü: {what}"
@@ -10510,6 +10516,9 @@ msgstr ""
 
 msgid "the top level - nothing to lose"
 msgstr "en üst seviye - kaybedilecek bir şey yok"
+
+msgid "the turret's list of gangs didn't show"
+msgstr "kulenin gang listesi görünmedi"
 
 msgid ""
 "the turret's menu didn't show what was expected and the game said nothing"
@@ -11158,6 +11167,9 @@ msgstr ""
 
 msgid "{gang} is in the list already."
 msgstr "{gang} zaten listede."
+
+msgid "{gang}'s list of highlands didn't show"
+msgstr "{gang} highland listesi görünmedi"
 
 msgid "{gang}, highland {n}"
 msgstr ""

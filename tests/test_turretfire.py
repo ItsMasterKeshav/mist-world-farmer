@@ -700,3 +700,44 @@ def test_a_turret_taken_off_frees_its_pairs() -> None:
     got = tf.unpaired(entries, [67])
     assert [x.turret for x in got] == [None, 67, None]
     assert [x.turret for x in tf.unpaired(entries, [80, 67])] == [80, 67, None]
+
+
+def test_a_target_on_the_second_page_of_its_gang_s_highlands_is_hit(world: type[Game]) -> None:
+    t = Turrets(world, ours=[80], keeps=[80], gangs={"Northwind": {57: (90.0, 90.0), 7: (99.0, 100.0)}})
+    first = listed_rows(t, "gang:Northwind")
+    t.g.pages["gang:Northwind"] = [e for e in first if "highland 7," not in e[0]] + [("Next page: 2", "gang:Northwind:2")]
+    t.g.pages["gang:Northwind:2"] = [first[0]] + [e for e in first if "highland 7," in e[0]]
+    out = chores.run(as_bot(t.g), fire_cfg())
+    assert t.fired == {80: "7 crystal turret"}, out
+
+
+def test_a_highland_our_gang_holds_on_a_later_page_of_our_list_is_never_fired_at(world: type[Game]) -> None:
+    t = Turrets(world, ours=[80], keeps=[80], held=[7])
+    rows = listed_rows(t, "occupied")
+    t.g.pages["occupied"] = [r for r in rows if "Highland 7" not in r[0]] + [("Next page: 2", "occupied2")]
+    t.g.pages["occupied2"] = [r for r in rows if "Highland 7" in r[0]]
+    out = chores.run(as_bot(t.g), fire_cfg(fire_targets=[{"gang": "Northwind", "highland": 7, "occupied": True}]))
+    assert t.fired == {}, out
+    assert any("highland 7 is one our gang holds" in ln for ln in t.g.lines)
+
+
+def test_an_area_s_player_list_that_never_shows_is_trouble_not_nobody(world: type[Game]) -> None:
+    t = Turrets(world, ours=[67], keeps=[67])
+    t.g.pages["area"] = [("Please wait", None)]
+    out = chores.run(as_bot(t.g), cfg(fire=True, fire_turrets=[67], fire_aim="own"))
+    assert "didn't show" in out[0][1] and t.fired == {}
+    assert tf.tries_today("Hero") == {"67": 1}
+
+
+def test_firing_stays_due_while_a_listed_turret_hasn_t_fired_today(world: type[Game]) -> None:
+    t = Turrets(world, ours=[80, 67], keeps=[80, 67])
+    chores.run(as_bot(t.g), fire_cfg())
+    assert "firing" not in chores.due("Hero", fire_cfg())
+    assert "firing" in chores.due("Hero", fire_cfg(fire_turrets=[80, 67]))     # 67 added later that day
+
+
+def listed_rows(t: Turrets, key: str) -> list[Entry]:
+    """A page of the pretend game that is a plain list of entries (not one made when it opens)."""
+    got = t.g.pages[key]
+    assert not callable(got)
+    return got

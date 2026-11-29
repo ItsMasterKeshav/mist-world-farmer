@@ -10456,6 +10456,9 @@ msgid ""
 msgstr ""
 "Uncle Farmer ke saath aayi fehrist ({made} ki) - aaj ki ke liye taaza karein dabayein"
 
+msgid "the list of players at the {area} didn't show"
+msgstr "{area} mein players ki list nahin aayi"
+
 msgid "the login took too long"
 msgstr "login mein bahut dair lagi"
 
@@ -10570,6 +10573,9 @@ msgid ""
 "the next lot costs {price} gold coins a unit, more than the most you set ({most})"
 msgstr ""
 "agla lot {price} gold coins ek unit ka hai, aap ki had ({most}) se zyada"
+
+msgid "the next page of {gang}'s highlands didn't show"
+msgstr "{gang} ke highlands ka agla page nahin aaya"
 
 msgid "the open menu is {what}"
 msgstr "khula menu {what} hai"
@@ -10733,6 +10739,9 @@ msgstr ""
 
 msgid "the top level - nothing to lose"
 msgstr "sab se ooncha level - kam karne ko kuch nahi"
+
+msgid "the turret's list of gangs didn't show"
+msgstr "turret ki gangs ki list nahin aayi"
 
 msgid ""
 "the turret's menu didn't show what was expected and the game said nothing"
@@ -11395,6 +11404,9 @@ msgstr ""
 
 msgid "{gang} is in the list already."
 msgstr "{gang} pehle se list mein hai."
+
+msgid "{gang}'s list of highlands didn't show"
+msgstr "{gang} ke highlands ki list nahin aayi"
 
 msgid "{gang}, highland {n}"
 msgstr ""

@@ -303,7 +303,8 @@ def put(name: str | None, key: str, value: object, day: str | None = None) -> No
 def due(name: str | None, cfg: dict[str, Any]) -> list[str]:
     """The chores cfg turns on that aren't done this game day."""
     done = done_today(name)
-    return [c for c in CHORES if wanted(cfg, c) and c not in done and not c.startswith("_")]
+    return [c for c in CHORES if wanted(cfg, c) and not c.startswith("_")
+            and (c not in done or (c == "firing" and turretfire.unfired(name, cfg)))]
 
 
 # ---------------------------------------------------------------------------------------- running them
@@ -922,6 +923,31 @@ def _into_highland(b: Bot, pick: Callable[[list[int]], int | None], pattern: str
         b.choose(NEXT_PAGE)
     b.close_dialogs()
     return None
+
+
+def read_held(b: Bot) -> set[int]:
+    """Every highland our gang holds (its own and those it occupies), from all the pages of
+    Occupied Highlands at the Highland Entrance, then back out of the menu."""
+    inner_hall(b)
+    _talk(b, *HIGHLAND_GATE)
+    if b.choose(r"^\s*Occupied Highlands") is None:
+        b.close_dialogs()
+        raise Stopped(_("the Highland Entrance offers no Occupied Highlands"))
+    held = held_highlands(b)
+    for _page in range(MOST_PAGES):
+        b.wait_dialog(3.0)
+        held.update(int(n) for t in _texts(b, HELD_HIGHLAND) for n in re.findall(HELD_HIGHLAND, t, re.I))
+        if not _has(b, NEXT_PAGE):
+            b.__dict__["held_complete"] = True
+            break
+        b.choose(NEXT_PAGE)
+    b.close_dialogs()
+    return held
+
+
+def held_complete(b: Bot) -> bool:
+    """read_held() went through every page in this run."""
+    return bool(b.__dict__.get("held_complete"))
 
 
 def held_highlands(b: Bot) -> set[int]:

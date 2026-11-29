@@ -10322,6 +10322,9 @@ msgid ""
 "the list Uncle Farmer came with (from {made}) - press Refresh for today's"
 msgstr ""
 
+msgid "the list of players at the {area} didn't show"
+msgstr "la lista de jugadores en {area} no apareció"
+
 msgid "the login took too long"
 msgstr ""
 
@@ -10433,6 +10436,9 @@ msgid ""
 "the next lot costs {price} gold coins a unit, more than the most you set ({most})"
 msgstr ""
 "el siguiente lote cuesta {price} monedas de oro por unidad, más que tu máximo ({most})"
+
+msgid "the next page of {gang}'s highlands didn't show"
+msgstr "la página siguiente de los highlands de {gang} no apareció"
 
 msgid "the open menu is {what}"
 msgstr "el menú abierto es {what}"
@@ -10598,6 +10604,9 @@ msgstr ""
 
 msgid "the top level - nothing to lose"
 msgstr "el nivel máximo: nada que perder"
+
+msgid "the turret's list of gangs didn't show"
+msgstr "la lista de gangs de la torreta no apareció"
 
 msgid ""
 "the turret's menu didn't show what was expected and the game said nothing"
@@ -11247,6 +11256,9 @@ msgstr ""
 
 msgid "{gang} is in the list already."
 msgstr "{gang} ya está en la lista."
+
+msgid "{gang}'s list of highlands didn't show"
+msgstr "la lista de highlands de {gang} no apareció"
 
 msgid "{gang}, highland {n}"
 msgstr ""
