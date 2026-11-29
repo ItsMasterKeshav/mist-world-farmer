@@ -167,10 +167,6 @@ msgstr ""
 msgid "&Commands for trusted players"
 msgstr ""
 
-msgid ""
-"&Construction builds a day (the game allows 2; free, each pays contribution and arnebia):"
-msgstr ""
-
 msgid "&Copy the address"
 msgstr ""
 
@@ -1139,6 +1135,9 @@ msgstr ""
 msgid "Also count se&llers (slow the first time)"
 msgstr ""
 
+msgid "Also repair highlands taken from other &gangs"
+msgstr ""
+
 msgid "Also: {names}"
 msgstr ""
 
@@ -1720,6 +1719,10 @@ msgid "Connected"
 msgstr ""
 
 msgid "Connecting..."
+msgstr ""
+
+msgid ""
+"Construction &builds a day (the game allows 2; free, each pays contribution and arnebia):"
 msgstr ""
 
 msgid "Construction &scanner"
@@ -2804,6 +2807,9 @@ msgid ""
 msgstr ""
 
 msgid "In the bag: {n} {gem}."
+msgstr ""
+
+msgid "Include highlands taken from other &gangs"
 msgstr ""
 
 msgid "Include maps &without monsters"
@@ -4022,6 +4028,9 @@ msgid ""
 msgstr ""
 
 msgid "Publish &as:"
+msgstr ""
+
+msgid "Publish when the scan &finishes, without asking"
 msgstr ""
 
 msgid "Purchase"
@@ -6825,6 +6834,10 @@ msgstr ""
 
 msgid ""
 "construction scanner: only a gang announcement keeps line breaks, so this goes out as one line"
+msgstr ""
+
+msgid ""
+"construction scanner: scanned; this character can't publish (it takes a gang elder's rights), so nothing was sent"
 msgstr ""
 
 msgid ""
@@ -10383,7 +10396,7 @@ msgid "write it as: chores [check] [only=bank,donation]"
 msgstr ""
 
 msgid ""
-"write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system), and for an announcement add lines=yes or lines=no to choose a line to each highland or one line"
+"write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system), and for an announcement add lines=yes or lines=no to choose a line to each highland or one line; add taken=yes or taken=no to a scan to choose whether the highlands taken from other gangs are read too"
 msgstr ""
 
 msgid "write it as: hold key seconds"
