@@ -6837,6 +6837,10 @@ msgid ""
 msgstr ""
 
 msgid ""
+"construction scanner: scanned; this character can't publish (it takes a gang elder's rights), so nothing was sent"
+msgstr ""
+
+msgid ""
 "construction scanner: the game's agent is too old for line breaks, so this goes out as one line; restart Mist World so it loads the new one"
 msgstr ""
 

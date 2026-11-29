@@ -1313,8 +1313,10 @@ Use this section when you need a quick reminder of a command or its syntax.
     enhance [check]
     chores [check] [only=...]
     bounties [check]
-    construction_scan [publish=<kind>|auto=<kind>] [lines=yes|no] [taken=yes|no]
+    construction_scan [publish=<kind>|auto=<kind>|then=<kind>] [lines=yes|no] [taken=yes|no]
                                     kind: announcement, broadcast or system;
+                                    auto: scan, then publish (a character without a gang elder's rights stops at once);
+                                    then: the same, but such a character still scans and only publishing is left out;
                                     lines: an announcement with a line to each highland (default: Tools, Construction scanner)
                                     taken: also scan highlands taken from other gangs (default: Tools, Construction scanner)
     gather [check]

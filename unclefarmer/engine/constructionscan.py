@@ -291,9 +291,21 @@ def _outgoing(b: Bot, report: dict[str, Any], kind: str, lines: bool | None) -> 
     return [message(report)]
 
 
-def scan_and_publish(b: Bot, kind: str, lines: bool | None = None, taken: bool | None = None) -> None:
-    """A schedule's run: scan, then publish, unless there is nothing new to tell the gang."""
-    _open_action_menu(b, kind)          # no tour of the highlands for a character who can't send it
+def scan_and_publish(b: Bot, kind: str, lines: bool | None = None, taken: bool | None = None,
+                     need_rights: bool = True) -> None:
+    """A schedule's run: scan, then publish, unless there is nothing new to tell the gang. A schedule
+    (need_rights) stops at once for a character who can't send it: no tour of the highlands for
+    nothing. The scanner's own "publish when the scan finishes" (need_rights False, a setting of the
+    whole PC) still scans with such a character, and only the publishing is left out."""
+    try:
+        _open_action_menu(b, kind)
+    except Stopped:
+        if need_rights:
+            raise
+        scan(b, taken)
+        b.log(_("construction scanner: scanned; this character can't publish (it takes a gang elder's rights), "
+                "so nothing was sent"), speak=True)
+        return
     b.close_dialogs()
     report = scan(b, taken)
     text = "\n".join(_outgoing(b, report, kind, lines))

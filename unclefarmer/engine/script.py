@@ -739,16 +739,17 @@ def _prep_chores(node: Node, rest: str, n: int):
 
 def _construction_scan_words(words: list[str]) -> dict[str, str] | None:
     """construction_scan's words as {word: value}, or None when they don't make sense: at most one of
-    publish= / auto= (a kind), lines= (publishing only) and taken= (scanning only), each once."""
+    publish= / auto= / then= (a kind), lines= (publishing only) and taken= (scanning only), each once.
+    then= is auto= that still scans when the character can't publish (the scanner window's box)."""
     got: dict[str, str] = {}
     for word in words:
         key, sep, value = word.lower().partition("=")
         if not sep or key in got:
             return None
         got[key] = value
-    hows = [h for h in ("publish", "auto") if h in got]
+    hows = [h for h in ("publish", "auto", "then") if h in got]
     kinds = tuple(constructionscan.ENTRIES)
-    if set(got) - {"publish", "auto", "lines", "taken"} or len(hows) > 1 or any(got[h] not in kinds for h in hows):
+    if set(got) - {"publish", "auto", "then", "lines", "taken"} or len(hows) > 1 or any(got[h] not in kinds for h in hows):
         return None
     if any(got[w] not in ("yes", "no") for w in ("lines", "taken") if w in got):
         return None
@@ -765,7 +766,7 @@ def _prep_construction_scan(node: Node, rest: str, n: int):
                                "and for an announcement add lines=yes or lines=no to choose a line to each "
                                "highland or one line; add taken=yes or taken=no to a scan to choose whether "
                                "the highlands taken from other gangs are read too"))
-    for how in ("publish", "auto"):
+    for how in ("publish", "auto", "then"):
         if how in got:
             node.opts[how] = got[how]
     for word in ("lines", "taken"):

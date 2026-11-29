@@ -67,6 +67,8 @@ def _construction_scan(b: Bot, _check: bool, o: Mapping[str, Any]) -> object:
     from . import constructionscan
     if o.get("auto"):
         return constructionscan.scan_and_publish(b, o["auto"], o.get("lines"), o.get("taken"))
+    if o.get("then"):
+        return constructionscan.scan_and_publish(b, o["then"], o.get("lines"), o.get("taken"), need_rights=False)
     if o.get("publish"):
         return constructionscan.publish(b, o["publish"], o.get("lines"))
     return constructionscan.scan(b, o.get("taken"))

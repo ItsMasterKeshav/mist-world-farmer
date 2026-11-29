@@ -1155,7 +1155,7 @@ msgid "Also count se&llers (slow the first time)"
 msgstr ""
 
 msgid "Also repair highlands taken from other &gangs"
-msgstr ""
+msgstr "Reparar también los highlands tomados a otras &gangs"
 
 msgid "Also: {names}"
 msgstr "También: {names}"
@@ -1755,6 +1755,7 @@ msgstr "Conectando..."
 msgid ""
 "Construction &builds a day (the game allows 2; free, each pays contribution and arnebia):"
 msgstr ""
+"C&onstrucciones al día (el juego permite 2; gratis, cada una da contribución y arnebia):"
 
 msgid "Construction &scanner"
 msgstr ""
@@ -2875,7 +2876,7 @@ msgid "In the bag: {n} {gem}."
 msgstr "En la bolsa: {n} {gem}."
 
 msgid "Include highlands taken from other &gangs"
-msgstr ""
+msgstr "Incluir los highlands tomados a otras &gangs"
 
 msgid "Include maps &without monsters"
 msgstr "Incluir mapas sin monstruos (&w)"
@@ -4138,7 +4139,7 @@ msgid "Publish &as:"
 msgstr ""
 
 msgid "Publish when the scan &finishes, without asking"
-msgstr ""
+msgstr "Publicar al &terminar el escaneo, sin preguntar"
 
 msgid "Purchase"
 msgstr ""
@@ -7096,6 +7097,11 @@ msgstr ""
 msgid ""
 "construction scanner: only a gang announcement keeps line breaks, so this goes out as one line"
 msgstr ""
+
+msgid ""
+"construction scanner: scanned; this character can't publish (it takes a gang elder's rights), so nothing was sent"
+msgstr ""
+"escáner de construcciones: escaneado; este personaje no puede publicar (hacen falta los derechos de un anciano de la gang), no se envió nada"
 
 msgid ""
 "construction scanner: the game's agent is too old for line breaks, so this goes out as one line; restart Mist World so it loads the new one"

@@ -263,6 +263,27 @@ def test_a_schedule_without_the_rights_does_not_even_scan(typed: list[str], monk
         hr.scan_and_publish(as_bot(g), "system")
 
 
+def test_the_window_s_publish_after_still_scans_for_a_character_without_the_rights(
+        typed: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    """"Publish when the scan finishes" is a setting of the whole PC: ticked once on an elder, it
+    must not stop every other member of the gang from scanning."""
+    g, logged = auto_game(monkeypatch, 50.0, [["Action menu"], ["Disorder gang", "quit"]])
+    scanned: list[bool] = []
+    monkeypatch.setattr(hr, "scan", stand_in(hr.scan, lambda b, taken=None: scanned.append(True) or {}))
+    hr.scan_and_publish(as_bot(g), "system", need_rights=False)
+    assert scanned == [True] and typed == [] and "nothing was sent" in logged[-1]
+
+
+def test_then_runs_the_scan_and_publishes_like_auto_for_an_elder(typed: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    from unclefarmer.engine import activities
+    g, _logged = auto_game(monkeypatch, 62.0, ELDER)
+    text = hr.TITLE + ": Level 5 Supply Camp 62.0%"
+    g.chat = [{"name": "Hero", "text": text}]
+    node = script.parse("construction_scan then=system\n")[0][0]
+    activities._construction_scan(as_bot(g), False, node.opts)  # pyright: ignore[reportPrivateUsage]
+    assert typed == [text]
+
+
 def test_the_script_command_takes_a_publication_kind() -> None:
     assert len(script.parse("construction_scan\nconstruction_scan publish=broadcast\nconstruction_scan auto=system\n")[0]) == 3
     with pytest.raises(script.ScriptError):
@@ -444,7 +465,8 @@ def test_the_script_command_takes_taken_yes_or_no_for_a_scan() -> None:
     assert nodes[2].opts["auto"] == "announcement" and nodes[2].opts["lines"] is True
     for bad in ("construction_scan taken=maybe", "construction_scan publish=system taken=yes",
                 "construction_scan taken=yes taken=no", "construction_scan auto=system publish=system",
-                "construction_scan taken", "construction_scan every=yes"):
+                "construction_scan taken", "construction_scan every=yes", "construction_scan then=system auto=system",
+                "construction_scan then=everywhere"):
         with pytest.raises(script.ScriptError):
             script.parse(bad + "\n")
 

@@ -1164,7 +1164,7 @@ msgid "Also count se&llers (slow the first time)"
 msgstr "Bechne walon ko bhi &ginein (pehli dafa dheema)"
 
 msgid "Also repair highlands taken from other &gangs"
-msgstr ""
+msgstr "&Doosre gangs se liye gaye highlands ki bhi marammat karein"
 
 msgid "Also: {names}"
 msgstr "Yeh bhi: {names}"
@@ -1772,6 +1772,7 @@ msgstr "Jura ja raha hai..."
 msgid ""
 "Construction &builds a day (the game allows 2; free, each pays contribution and arnebia):"
 msgstr ""
+"Roz ki &tameerat (game 2 deta hai; muft, har ek contribution aur arnebia deti hai):"
 
 msgid "Construction &scanner"
 msgstr "Construction &scanner"
@@ -2895,7 +2896,7 @@ msgid "In the bag: {n} {gem}."
 msgstr "Baste mein: {n} {gem}."
 
 msgid "Include highlands taken from other &gangs"
-msgstr ""
+msgstr "Doosre &gangs se liye gaye highlands bhi shamil karein"
 
 msgid "Include maps &without monsters"
 msgstr "&Baghair monsters wale maps shamil karein"
@@ -4173,7 +4174,7 @@ msgid "Publish &as:"
 msgstr "Publish &kis tarah:"
 
 msgid "Publish when the scan &finishes, without asking"
-msgstr ""
+msgstr "Scan &mukammal hone par baghair poochhe publish karein"
 
 msgid "Purchase"
 msgstr "Purchase"
@@ -7180,6 +7181,11 @@ msgid ""
 "construction scanner: only a gang announcement keeps line breaks, so this goes out as one line"
 msgstr ""
 "construction scanner: line break sirf gang announcement mein rehta hai, is liye yeh ek line mein jayegi"
+
+msgid ""
+"construction scanner: scanned; this character can't publish (it takes a gang elder's rights), so nothing was sent"
+msgstr ""
+"construction scanner: scan ho gaya; yeh character publish nahin kar sakta (gang elder ke haqooq chahiye), is liye kuch nahin bheja gaya"
 
 msgid ""
 "construction scanner: the game's agent is too old for line breaks, so this goes out as one line; restart Mist World so it loads the new one"

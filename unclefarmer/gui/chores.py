@@ -190,7 +190,8 @@ class BountiesDialog(Dialog):
 
 class ConstructionScanDialog(Dialog):
     """Tools, Construction scanner: the last reading of the gang's constructions, to read, copy or publish.
-    Publishing takes a gang elder's rights, and always asks first. can_act: a character is logged in on
+    Publishing takes a gang elder's rights, and asks first unless "Publish when the scan finishes" is
+    ticked. can_act: a character is logged in on
     the selected game and no bot runs there; without it the last report can still be read and copied."""
 
     def __init__(self, parent: wx.Window, can_act: bool = True) -> None:
@@ -245,8 +246,9 @@ class ConstructionScanDialog(Dialog):
 
     def scan_command(self) -> str:
         """The script line a scan runs: it publishes as chosen when it ends, if ticked (as a schedule does:
-        not when everything is at 100% or nothing changed)."""
-        return "construction_scan auto=%s" % self.kind if self.publish_after.GetValue() else "construction_scan"
+        not when everything is at 100% or nothing changed). The box is a setting of the whole PC, so a
+        character without a gang elder's rights still scans (then=), and only the publishing is left out."""
+        return "construction_scan then=%s" % self.kind if self.publish_after.GetValue() else "construction_scan"
 
     def on_per_line(self, _event: wx.CommandEvent) -> None:
         save_file(self, settings.update_app, {"construction_lines": self.per_line.GetValue()})

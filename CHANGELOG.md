@@ -11,6 +11,8 @@
 - New checkbox: "Publish when the scan finishes, without asking".
   It sends nothing if everything is at 100%, or if nothing changed since the last report.
   Tested in the game.
+  The box is a setting of the whole PC: a character without a gang elder's rights still scans
+  with it ticked, and only the publishing is left out (a schedule still stops at once).
 - After the last highland, the scanner no longer goes back to the highland list just to find
   nothing left. It still checks if the list has more than one page. Tested in the game.
 

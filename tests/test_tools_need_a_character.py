@@ -244,7 +244,7 @@ def test_the_scanner_window_is_told_whether_it_may_scan(monkeypatch: pytest.Monk
     assert told == [can_act] and f.errands == []
 
 
-@pytest.mark.parametrize("after,want", [(False, "construction_scan\n"), (True, "construction_scan auto=broadcast\n")])
+@pytest.mark.parametrize("after,want", [(False, "construction_scan\n"), (True, "construction_scan then=broadcast\n")])
 def test_a_scan_publishes_when_it_finishes_only_when_ticked(app: Any, monkeypatch: pytest.MonkeyPatch,
                                                             after: bool, want: str) -> None:
     monkeypatch.setattr(chores_gui.constructionscan, "load", lambda: None)

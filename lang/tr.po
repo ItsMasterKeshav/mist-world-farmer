@@ -1152,7 +1152,7 @@ msgid "Also count se&llers (slow the first time)"
 msgstr ""
 
 msgid "Also repair highlands taken from other &gangs"
-msgstr ""
+msgstr "Diğer &gang'lerden alınan highland'ları da onar"
 
 msgid "Also: {names}"
 msgstr "Ayrıca: {names}"
@@ -1749,6 +1749,7 @@ msgstr "Bağlanıyor..."
 msgid ""
 "Construction &builds a day (the game allows 2; free, each pays contribution and arnebia):"
 msgstr ""
+"Günlük inşaa&t sayısı (oyun 2'ye izin verir; ücretsiz, her biri katkı ve arnebia kazandırır):"
 
 msgid "Construction &scanner"
 msgstr ""
@@ -2861,7 +2862,7 @@ msgid "In the bag: {n} {gem}."
 msgstr "Çantada: {n} {gem}."
 
 msgid "Include highlands taken from other &gangs"
-msgstr ""
+msgstr "Diğer &gang'lerden alınan highland'ları da dahil et"
 
 msgid "Include maps &without monsters"
 msgstr "Canavarsız haritaları da dahil et (&W)"
@@ -4117,7 +4118,7 @@ msgid "Publish &as:"
 msgstr ""
 
 msgid "Publish when the scan &finishes, without asking"
-msgstr ""
+msgstr "Tarama &bitince sormadan yayınla"
 
 msgid "Purchase"
 msgstr ""
@@ -7044,6 +7045,11 @@ msgstr ""
 msgid ""
 "construction scanner: only a gang announcement keeps line breaks, so this goes out as one line"
 msgstr ""
+
+msgid ""
+"construction scanner: scanned; this character can't publish (it takes a gang elder's rights), so nothing was sent"
+msgstr ""
+"inşaat tarayıcısı: tarandı; bu karakter yayınlayamaz (gang elder yetkisi gerekir), hiçbir şey gönderilmedi"
 
 msgid ""
 "construction scanner: the game's agent is too old for line breaks, so this goes out as one line; restart Mist World so it loads the new one"
