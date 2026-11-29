@@ -435,14 +435,31 @@ def inner_hall(b: Bot) -> None:
     if _by_the_guard(b):
         return
     b.close_dialogs()
-    town.visit(b, "gang_entrance")
-    mid = b.map_id()
-    if b.choose(r"inner\s+hall") is None:
-        raise Stopped(no_hall)
-    confirm(b)
-    if not b.wait_map_change(mid, 15) or not crafting.in_gang(b):
+    why = no_hall
+    for attempt in range(1, crafting.ENTRANCE_TRIES + 1):
+        # an NPC's menu that didn't come once came at the next ask in the arnebia transfer: the
+        # Gang Entrance is asked again, ENTRANCE_TRIES times in all, before the hall is given up
+        town.visit(b, "gang_entrance")
+        mid = b.map_id()
+        menu_up = bool(b.dialog().get("open"))
+        if b.choose(r"inner\s+hall") is None:
+            why = no_hall
+            if menu_up:
+                break                            # the menu was there without the way in: final
+        else:
+            confirm(b)
+            if crafting.left_map(b, mid) and crafting.in_gang(b):
+                return
+            why = _("couldn't get into the gang's inner hall")
         b.close_dialogs()
-        raise Stopped(_("couldn't get into the gang's inner hall"))
+        if b.map_id() != mid:                    # in (or elsewhere) after all: never walk out again
+            if crafting.in_gang(b):
+                return
+            break
+        if attempt < crafting.ENTRANCE_TRIES:
+            b.log(_("the Gang Entrance didn't let us in - asking once more"))
+            b.sleep(crafting.ENTRANCE_RETRY_GAP)
+    raise Stopped(why)
 
 
 def _in_the_hall(mid: int, cell: tuple[int, int]) -> bool:

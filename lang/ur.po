@@ -8656,6 +8656,9 @@ msgstr "{map} par farming nahin: {cond} pehle se sach hai"
 msgid "not fed: {why}"
 msgstr "nahi khilaya: {why}"
 
+msgid "not in sight"
+msgstr "nazar mein nahi"
+
 msgid "not in the bag: {list}"
 msgstr "baste mein nahi: {list}"
 
@@ -9543,6 +9546,10 @@ msgstr "Blacksmith ne doosri baar tasdeeq nahi poochi"
 msgid "the Blacksmith didn't list the piece to break down"
 msgstr "Blacksmith ne todne wali cheez nahi dikhayi"
 
+msgid "the Blacksmith didn't list the piece to break down - asking once more"
+msgstr ""
+"Blacksmith ne todne wali cheez nahi dikhayi - ek baar aur pooch rahe hain"
+
 msgid "the Blacksmith says there is nothing to break down - the piece is kept"
 msgstr "Blacksmith kehta hai todne ko kuch nahi - cheez rakhi gayi"
 
@@ -9575,6 +9582,9 @@ msgstr "{item} ka Forger wala safha nahi aaya"
 
 msgid "the Gang Entrance didn't let us in"
 msgstr "Gang Entrance ne andar nahi jane diya"
+
+msgid "the Gang Entrance didn't let us in - asking once more"
+msgstr "Gang Entrance ne andar nahi jaane diya - ek baar aur pooch rahe hain"
 
 msgid ""
 "the Gang Entrance has no way into a gang's inner hall - is this character in a gang?"
@@ -10250,6 +10260,9 @@ msgstr "market ki tarteeb badalne wala khana safhe par nahi"
 msgid "the marketplace didn't open its menu"
 msgstr "marketplace ne apna menu nahi khola"
 
+msgid "the marketplace didn't open its menu - asking once more"
+msgstr "marketplace ka menu nahi khula - ek baar aur pooch rahe hain"
+
 msgid "the medals can't be read - they stay as they are"
 msgstr "medals parhe nahin ja sakte - jaise hain waise rahenge"
 
@@ -10281,6 +10294,9 @@ msgstr "dukandaar abhi aur nahi bechta - dene wala {n} minute mein aage barhega"
 
 msgid "the merchant's list didn't open"
 msgstr "dukandaar ki fehrist nahi khuli"
+
+msgid "the merchant's list didn't open - asking once more"
+msgstr "merchant ki list nahi khuli - ek baar aur pooch rahe hain"
 
 msgid "the merchant's menu didn't open"
 msgstr "dukandaar ka menu nahi khula"
@@ -10940,6 +10956,9 @@ msgid ""
 msgstr ""
 "Run, Autopilot ne likha: level ke liye sab se achha map, aage peeche Triggers ki liston ke saath"
 
+msgid "yes (in logs\\dialogs.log)"
+msgstr "haan (logs\\dialogs.log mein)"
+
 msgid "yesterday"
 msgstr "kal"
 
@@ -11534,6 +11553,9 @@ msgstr "{npc} exchange nahi deta"
 msgid "{npc} offers no hunting bounty"
 msgstr "{npc} hunting bounty nahi deta"
 
+msgid "{npc} was {far}; menu open: {menu}"
+msgstr "{npc} {far} tha; khula menu: {menu}"
+
 msgid "{npc}'s menu didn't open its list - trying the next nearest shop"
 msgstr ""
 "{npc} ke menu ne apni list nahi kholi - agli qareeb tareen shop try kar raha hoon"
@@ -11668,6 +11690,9 @@ msgstr "{n} baar, {first} se {last} tak: {why}"
 
 msgid "{n} used up"
 msgstr "{n} istemal hue"
+
+msgid "{n} yards off"
+msgstr "{n} yard door"
 
 msgid "{n} {gem} went into the storehouse"
 msgstr ""
