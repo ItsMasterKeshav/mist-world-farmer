@@ -1499,6 +1499,65 @@ It stops at once when the game says the day's collection items are all bought, o
 
 It is also in the Before and After farming lists, and a script runs it with `buy_collection` (`buy_collection check` to only look).
 
+### Arnebia transfer
+
+**Tools, Arnebia transfer** (Ctrl+Shift+T) moves arnebia from a character made for paying (the
+**payer**) to your **main character** of the same account. The game has no way to give arnebia from
+one character to another, so it goes through equipment, at a loss you accept:
+
+1. The payer buys a piece of equipment from the Weapon Merchant (or the Armor Merchant), enhances
+   it at the Forger with Enhance Crystals it makes from shards (bought at the Shard Broker when the
+   bag has none), and puts it in the **Soul Storehouse** of Giant Rock City. Enhancing binds a piece
+   to the soul, and the Soul Storehouse is the one place an account's characters share such pieces.
+2. The main character takes those pieces out, breaks them down at the Blacksmith (one crystal for
+   each enhancement level), breaks the crystals into shards at the Gem Craftsman and sells the
+   shards at the Shard Broker.
+
+That is one lap; the bot does lap after lap, one character after the other in the game selected
+when it starts (Switch account between them, each logged in with its saved account), until the
+payer can't pay for another piece. Then it says what the payer spent, what the main character
+received and how much was lost on the way.
+
+In the window:
+
+- **The payer** and **the main character**: two characters of the same account whose account the
+  bot knows (log in to each one once by hand).
+- **The piece to enhance**: the best weapon for the payer by default, the one of the highest level
+  its class can use (from its last scan: Character, Scan now). A level 30 piece takes Level 2
+  crystals: it moves about three times more a lap than a level 15 one, and loses a little less.
+- **Enhance each piece to**: +1 to +5, +5 by default. Each level gives one crystal back; from +3 a
+  failed try takes a level away (and says nothing), so the bot reads the piece's level after each
+  try. No rune is ever used: a rune the Forger's page shows ticked is taken off first.
+- **Pieces bought in a lap, at most**, and **Arnebia the payer always keeps**. A piece is bought only
+  when the arnebia also pays for enhancing it (and the ones already bought), on average.
+- **Where the payer's Forger and Gem Craftsman are**, and **the main character's Gem Craftsman**:
+  the nearest city's, the character's own gang's (cheaper), or another gang's by name.
+- **Each piece, on average** says what one piece costs the payer and what reaches the main character.
+- **Where the transfer is** shows what is in hand and the totals so far. **Start the totals again**
+  sets the totals back to zero (what is in hand stays and is handed over).
+
+Nothing of the main character's is touched: only the pieces the transfer bought (by their own number
+in the bag), the storage numbers that appeared after its own deposits (the Soul Storehouse also lists
+every piece your account keeps there; when two new ones of that name appear at once, none is taken for
+the transfer's and the bot says so), and the crystals and shards those pieces gave (by count). On the
+payer's side, the crystals and shards already in its bag are used first, before any are bought; the
+totals count arnebia only.
+
+Until the Forger has taken a piece from the payer once, only one is bought: a piece it refuses (the
+class) would be worth 500 at the merchant. Pieces still at +0 when the arnebia runs out stay with the
+payer and are finished at the next Start. A payer whose class the bot doesn't know yet (Character,
+Scan now) buys nothing until you scan it or choose the piece.
+
+The lap's place is saved after every step, and each action is noted just before its last choice: a
+stop in between (Stop, a lost game) is settled from what the bag and the storage show at the next
+start, so no piece bought is ever forgotten. **Stop** stops the transfer, between two halves too, and
+**Start** carries on where it was. When the merchant says it sells no more for now, the payer goes on
+half an hour later (at most four times in a row).
+
+The Soul Storehouse has 30 places, your account's own pieces included. When it is full, the bot says so
+and the pieces that didn't fit wait in the payer's bag for the next lap; from then on a lap buys no
+more pieces than there are free places. Free some places there to move more at once.
+
 ## Shard prices
 
 Uncle Farmer keeps track of shard prices so it can estimate how much your collected shards are worth.

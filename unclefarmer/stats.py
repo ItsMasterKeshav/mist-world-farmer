@@ -52,7 +52,8 @@ TOOLS: dict[str, str] = {"buy_collection": N_("Buying collection items"), "gem_m
                          "sell_shards": N_("Selling shards"), "clean_bag": N_("Cleaning the bag"),
                          "update_shard_prices": N_("Updating shard prices"), "store_items": N_("Storing items"),
                          "restock": N_("Restocking supplies"), "market": N_("Market searcher and buyer"),
-                         "bounties": N_("Hunting bounties"), "construction_scan": N_("Construction scanner")}
+                         "bounties": N_("Hunting bounties"), "construction_scan": N_("Construction scanner"),
+                         "transfer": N_("Arnebia transfer")}
 # The jobs that turn a farming run's loot into arnebia: what they bring counts in its earnings.
 SELLING = ("sell_shards", "clean_bag")
 MOVES = ("thrown", "sold", "stored", "bought", "withdrawn")

@@ -194,6 +194,22 @@ following a player), the card is paused at once with the pause tick.
   - *Elevate* (always succeeds) lifts level 30+ Great to Godbless gear one level stage, with Pale
     Jade or Violet Haze Crystals and arnebia; it costs one enhancement level and keeps sockets and
     gems.
+- **What the Forger did in the game** (2026-11-28, Giant Rock City): a level 15 piece takes 800
+  arnebia and one Level 1 crystal a try, a level 30 one 3200 and one Level 2 crystal; 100, 100, 90,
+  75 and 60% for +1 to +5. A failed try says nothing (the level, from +3 down by one, is what tells).
+  The first level binds the piece to the soul ("it will be bound to your soul after being enhanced").
+- **Switch account** (the setting menu): the character leaves the game about 0.5 s after the
+  choice, and the next one can log in at once - about 2 s from the choice to the next character in
+  the game, measured four times in a row. The game's connection stays open meanwhile: nothing needs
+  waiting for.
+- **Soul Storehouse** (Giant Rock City): soul-bound equipment and some fusion beasts, shared by every
+  character of the account. Deposit and take out one piece at a time (the menu closes after each).
+  30 places on one page; full, it says "Soul storage is full" (seen 2026-11-29).
+- **Blacksmith, Breakdown Equipment:** an enhanced piece gives one crystal per enhancement level,
+  of its crystal level ("enhance Level 5; decomposed can get 5 Level 1 Weapon Enhance Crystal"),
+  after two confirmations; a piece at +0 can't be broken down.
+- **Weapon and Armor Merchants:** level 15 weapons 10 000 arnebia, level 30 ones 20 000, armour
+  2 200 to 7 000; a purchase says nothing and the list stays open; Recycle buys a piece back for 500.
 - **Artificer:** add sockets to equipment and insert or take out gems (a Socket Protection Rune
   keeps a socket's colour).
 - **Recycling:** weapon, armour and jewellery merchants and the Recycle Station take old equipment.

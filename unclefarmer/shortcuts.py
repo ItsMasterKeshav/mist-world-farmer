@@ -89,6 +89,7 @@ ACTIONS: tuple[Action, ...] = (
     Action("tools_xploss", T, N_("&XP loser"), "Ctrl+Shift+X"),
     Action("tools_market", T, N_("&Market searcher and buyer"), "Ctrl+Shift+K"),
     Action("tools_buycoll", T, N_("Buy co&llection items"), "Ctrl+Shift+L"),
+    Action("tools_transfer", T, N_("&Arnebia transfer"), "Ctrl+Shift+T"),
     Action("tools_bounties", T, N_("Hunting bount&ies")),
     Action("tools_construction", T, N_("Construction &scanner")),
     Action("tools_collection", T, N_("Sell the &collection now")),

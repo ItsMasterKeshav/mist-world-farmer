@@ -296,3 +296,19 @@ def test_the_watch_moves_on_from_a_run_that_never_showed_up(later: list[Any]) ->
     f.chain_tick()
     go(later)
     assert st.failed.get(A) == 1
+
+
+def test_the_next_character_comes_half_a_second_after_the_last_one(later: list[Any],
+                                                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    """Measured in the game: no wait for the game's connection to close after Switch account."""
+    waits: list[int] = []
+    monkeypatch.setattr(part.wx, "CallLater", lambda ms, fn, *a: (waits.append(ms), later.append(fn)))
+    f = going(later)
+    ended(f, later, ended_by_itself=True)
+    assert f.logged_out == [(7, A)]
+    f.games = [(7, None, None)]
+    f.chain_logged_out(f.chain_state, None)
+    go(later)
+    assert f.started[-1][2] == B
+    assert waits == [part.NEXT_MS, part.NEXT_MS] and part.NEXT_MS <= 500
+    assert not hasattr(part, "gone_world") and not hasattr(part, "NOWORLD_WAIT")

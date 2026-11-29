@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+**Tools, Arnebia transfer** (Ctrl+Shift+T; its menus were read in the game, and two laps were run in it)
+
+- Moves arnebia from a payer to the main character of the same account, through equipment, at a
+  loss: the payer buys pieces (the best weapon its class can use by default), enhances them at the
+  Forger (+5 by default, no rune ever), puts them in the Soul Storehouse; the main character takes
+  them out, breaks them down at the Blacksmith, breaks the crystals and sells the shards. Lap after
+  lap, one character after the other in one game, until the payer can't pay for another piece; it
+  says what was spent, received and lost.
+- Only the transfer's own pieces, storage numbers, crystals and shards are ever touched. A piece is
+  bought only when the arnebia also pays for enhancing it. The lap's place is saved after every
+  step: Start carries on after a stop or a lost game. Scripts: `transfer give`, `transfer take`.
+- **A quicker change of character, here and in Run, Character chain**: the next character logs in
+  half a second after the last one has left the game (about 2 s from Switch account to the next
+  one, measured in the game) instead of about 15 s: the bot no longer waits for the game's
+  connection to close, which it never does, nor 3 s before each step.
+
 **Gathering: no lost seconds, and the Storehouse** (untested in game)
 
 - Any action or fight key stops a profession skill, and so does the use key on the skill while it
