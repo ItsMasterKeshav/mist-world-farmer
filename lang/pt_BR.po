@@ -9565,6 +9565,9 @@ msgstr "a página do Forger para {item} não apareceu"
 msgid "the Gang Entrance didn't let us in"
 msgstr "a Gang Entrance não deixou entrar"
 
+msgid "the Gang Entrance didn't let us in - asking once more"
+msgstr "a Gang Entrance não nos deixou entrar - pedindo mais uma vez"
+
 msgid ""
 "the Gang Entrance has no way into a gang's inner hall - is this character in a gang?"
 msgstr ""
@@ -10231,6 +10234,9 @@ msgstr ""
 
 msgid "the marketplace didn't open its menu"
 msgstr ""
+
+msgid "the marketplace didn't open its menu - asking once more"
+msgstr "o menu do mercado não abriu - pedindo mais uma vez"
 
 msgid "the medals can't be read - they stay as they are"
 msgstr "as medalhas não podem ser lidas - ficam como estão"

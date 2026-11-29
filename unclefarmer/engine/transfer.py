@@ -74,8 +74,8 @@ PER_LAP_MOST = 50
 WAIT = 3.0                                 # seconds for the next menu after a choice
 SETTLE = 4.0                               # seconds for the bag to show what a step brought (crystals: ~2 s)
 POLL = 0.1
-LIST_TRIES = 2                             # the Blacksmith's breakdown list asked for before giving up
-LIST_RETRY_GAP = 2.0                       # seconds between the two (the game's "you act too fast" is ~1 s)
+LIST_TRIES = 3                             # an NPC list asked for before giving up (as talk() and dungeon entry)
+LIST_RETRY_GAP = 2.0                       # seconds between two asks (the game's "you act too fast" is ~1 s)
 SAFETY = 1.15                              # the expected tries, plus this much, are kept back for each piece
 LIMIT_WAIT = 30 * 60.0                     # the merchant's "Repeated purchases too many": come back after this
 LIMIT_WAITS_MOST = 4                       # ... at most this many times in a row before the transfer ends
@@ -597,8 +597,8 @@ def _how_far(b: Bot, npc: str) -> str:
 
 def _merchant_list(b: Bot, g: Gear) -> dict[str, Any]:
     """The merchant's Purchase list, open. Seen in the game: Purchase chosen and no list within 3 s,
-    on a lap where every lap before had it at once; so it is asked for once more (the visit walks
-    back to the merchant first) before the transfer stops."""
+    on a lap where every lap before had it at once; so it is asked for again, LIST_TRIES times in all
+    (the visit walks back to the merchant first), before the transfer stops."""
     for attempt in range(1, LIST_TRIES + 1):
         npc = town.visit(b, g.merchant)
         home = wait_for(b, lambda t: has_cmd(t, is_(1)) and has_cmd(t, is_(2)))
@@ -1062,7 +1062,7 @@ def _breakdown_list(b: Bot, uid: int, at_zero: bool) -> dict[str, Any] | None:
     """The Blacksmith's Breakdown Equipment list once it shows this piece, or None (closed, with the
     menu seen in logs/dialogs.log). Seen in a player's game: 16 pieces broken one after the other,
     then the 17th wasn't on the list in time, and broken at once on the next Start - so a list
-    without the piece is asked for once more before the transfer stops. A piece at +0 (never on
+    without the piece is asked for again, LIST_TRIES times in all, before the transfer stops. A piece at +0 (never on
     the list) and "nothing to break down" from the Blacksmith are final at once."""
     for attempt in range(1, LIST_TRIES + 1):
         npc = town.visit(b, "blacksmith")

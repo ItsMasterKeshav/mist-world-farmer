@@ -230,6 +230,47 @@ def pick_at_entrance(b: Bot, gang: str) -> bool:
     return False
 
 
+ENTRANCE_TRIES = 3       # the Gang Entrance asked before a way in is given up (as talk())
+ENTRANCE_RETRY_GAP = 2.0  # seconds between two asks
+
+
+def _through_the_entrance(b: Bot, gang: str | None) -> tuple[int, dict[str, Any]] | None:
+    """Through the nearest Gang Entrance into a gang base (the outer hall's choice, its confirms),
+    asked ENTRANCE_TRIES times: an NPC's menu that didn't come once came at the next ask in the
+    arnebia transfer. (the map left, where we stood there), or None when no try got in."""
+    for attempt in range(1, ENTRANCE_TRIES + 1):
+        town.visit(b, "gang_entrance")          # (leaves a gang base first when we are in one)
+        mid = b.map_id()
+        me = b.me()
+        if _entrance_choice(b, gang):
+            for _i in range(2):                  # "are you sure?" / an entry fee
+                d = b.dialog()
+                if d["open"] == 0 or b.map_id() != mid or b.find_entry(d["top"], town.CONFIRM) is None:
+                    break
+                b.choose(town.CONFIRM)
+            if b.wait_map_change(mid, 15):
+                return mid, me
+        b.close_dialogs()
+        if b.map_id() != mid:                    # let in just after the wait: never walk out again
+            return mid, me
+        if attempt < ENTRANCE_TRIES:
+            b.log(_("the Gang Entrance didn't let us in - asking once more"))
+            b.sleep(ENTRANCE_RETRY_GAP)
+    return None
+
+
+def _entrance_choice(b: Bot, gang: str | None) -> bool:
+    """At the open Gang Entrance menu: the outer hall of our gang, or of the gang named."""
+    if gang:
+        if not pick_at_entrance(b, gang):
+            return False
+        d = b.wait_dialog(2.0)
+        if d and d.get("top") and b.find_entry(d["top"], r"(?i)outer\s+hall") is not None:
+            b.choose(r"(?i)outer\s+hall")
+        return True
+    return b.choose(r"(?i)outer\s+hall") is not None
+
+
 def enter_gang(b: Bot, gang: str | None=None, role: str="gem_craftsman") -> bool:
     """Into a gang base's OUTER hall, where the craftsmen are: your own gang's through the nearest
     Gang Entrance, or the gang named `gang` through its "all gangs" list. Already in a gang base
@@ -240,25 +281,10 @@ def enter_gang(b: Bot, gang: str | None=None, role: str="gem_craftsman") -> bool
         return False
     b.close_dialogs()
     b.gang_base = None
-    town.visit(b, "gang_entrance")          # (leaves a gang base first when we are in one)
-    mid = b.map_id()
-    me = b.me()
-    if gang:
-        if not pick_at_entrance(b, gang):
-            return False
-        d = b.wait_dialog(2.0)
-        if d and d.get("top") and b.find_entry(d["top"], r"(?i)outer\s+hall") is not None:
-            b.choose(r"(?i)outer\s+hall")
-    elif b.choose(r"(?i)outer\s+hall") is None:
+    came = _through_the_entrance(b, gang)
+    if came is None:
         return False
-    for _i in range(2):                      # "are you sure?" / an entry fee
-        d = b.dialog()
-        if d["open"] == 0 or b.map_id() != mid or b.find_entry(d["top"], town.CONFIRM) is None:
-            break
-        b.choose(town.CONFIRM)
-    if not b.wait_map_change(mid, 15):
-        b.close_dialogs()
-        return False
+    mid, me = came
     if not in_gang(b):
         return False
     # the base's exit leads back here: judge the nearest storehouse or market from this city

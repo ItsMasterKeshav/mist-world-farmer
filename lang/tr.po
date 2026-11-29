@@ -9385,6 +9385,9 @@ msgstr ""
 msgid "the Gang Entrance didn't let us in"
 msgstr ""
 
+msgid "the Gang Entrance didn't let us in - asking once more"
+msgstr ""
+
 msgid ""
 "the Gang Entrance has no way into a gang's inner hall - is this character in a gang?"
 msgstr ""
@@ -10034,6 +10037,9 @@ msgid "the market's order switch isn't on the page"
 msgstr ""
 
 msgid "the marketplace didn't open its menu"
+msgstr ""
+
+msgid "the marketplace didn't open its menu - asking once more"
 msgstr ""
 
 msgid "the medals can't be read - they stay as they are"

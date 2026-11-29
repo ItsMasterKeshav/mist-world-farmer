@@ -9583,6 +9583,9 @@ msgstr "{item} ka Forger wala safha nahi aaya"
 msgid "the Gang Entrance didn't let us in"
 msgstr "Gang Entrance ne andar nahi jane diya"
 
+msgid "the Gang Entrance didn't let us in - asking once more"
+msgstr "Gang Entrance ne andar nahi jaane diya - ek baar aur pooch rahe hain"
+
 msgid ""
 "the Gang Entrance has no way into a gang's inner hall - is this character in a gang?"
 msgstr ""
@@ -10256,6 +10259,9 @@ msgstr "market ki tarteeb badalne wala khana safhe par nahi"
 
 msgid "the marketplace didn't open its menu"
 msgstr "marketplace ne apna menu nahi khola"
+
+msgid "the marketplace didn't open its menu - asking once more"
+msgstr "marketplace ka menu nahi khula - ek baar aur pooch rahe hain"
 
 msgid "the medals can't be read - they stay as they are"
 msgstr "medals parhe nahin ja sakte - jaise hain waise rahenge"
