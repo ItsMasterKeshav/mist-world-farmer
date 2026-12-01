@@ -10,8 +10,8 @@
   menus are walked by their commands, not their words; each fee is read before anything is spent,
   and arnebia below your reserve is never touched.
 - Missing materials come out of the town storehouse and from the market (cheapest first, a most
-  price for each material and a gold limit for the run), a bagful at a time; what was taken out and
-  not used goes back into the storehouse at the end.
+  price for each material and a gold limit for the run), a bagful at a time; when the list is done,
+  what came into the bag and wasn't used goes back into the storehouse (when it supplied them).
 - Each new piece is judged on its own: the grades you tick are thrown away, a piece with a bonus is
   kept (and one whose bonus the game didn't tell), the pieces kept can go into the storehouse; a
   line can end when a grade you hunt for comes (a normal recipe makes any grade, crude to

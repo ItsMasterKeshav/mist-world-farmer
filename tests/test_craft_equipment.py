@@ -62,10 +62,12 @@ class Game:
         self.made = 0
         self.confirmed: list[int] = []
         self.refuse: str = ""                 # what the game says on the next confirm instead of making
+        self.refuse_always = ""               # ... on every confirm
         self.silent = False                   # confirm takes the fee and materials but no piece comes
         self.no_menu: int = 0                 # this many menus after a choice don't come
         self.store: list[int] = []
         self.store_full = False
+        self.store_visits = 0
         self.info_answers = True
         self.discarded: list[int] = []
 
@@ -125,8 +127,8 @@ class Game:
     def confirm(self, rid: int, fee: int) -> None:
         self.confirmed.append(rid)
         r = next(x for rows in self.recipes.values() for x, i in rows if i == rid)
-        if self.refuse:
-            self.say(self.refuse)
+        if self.refuse or self.refuse_always:
+            self.say(self.refuse or self.refuse_always)
             self.refuse = ""
             return
         if any(self.bag.get(m, 0) < k for m, k in r.needs.items()):
@@ -272,6 +274,7 @@ def world(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> Callable[..., tuple
             b.talks += 1
             if role == "storehouse":
                 g.at_store = True
+                g.store_visits += 1
                 g.storehouse()
             else:
                 g.at_store = False
@@ -347,12 +350,13 @@ def test_a_row_is_matched_by_id_then_by_its_materials() -> None:
 def test_what_the_menu_showed_is_learned(world: Any) -> None:
     b, g = world()
     g.bag.update({CAMEL: 10, "Alpaca's Pelt": 10})
-    offer, why = cg.open_offer(b, "city", UNSEEN)
-    assert offer is not None and offer.live.id == 84140 and offer.fee == 1800 and why == ""
-    learned = cg.find(cg.catalogue(), {"level": 30, "class": "Orc", "piece": "Brute's might", "quality": "normal"})
-    assert learned is None                                       # its real name now
+    offer, why, at = cg.open_offer(b, "city", UNSEEN)
+    assert offer is not None and offer.live.id == 84140 and offer.fee == 1800 and why == "" and at == "city"
     got = cg.find(cg.catalogue(), {"id": 84140})
     assert got is not None and got.piece == "Berserker's power" and got.seen
+    # a line the window saved with the notes' name, and no id, still finds it
+    old = cg.find(cg.catalogue(), {"level": 30, "class": "Orc", "piece": "Brute's might", "quality": "normal"})
+    assert old is not None and old == got and old.aka == "Brute's might"
     assert g.confirmed == []                                     # reading the fee spends nothing
 
 
@@ -591,8 +595,18 @@ def test_with_known_weights_the_bags_room_sets_the_amount(world: Any, monkeypatc
         none: dict[str, int] = {}
         return none, spent
     monkeypatch.setattr(potionmaker, "fetch_materials", fetch)
-    cg.fetch_for(b, COURAGE.needs, 50, {"storage": True}, st)
+    light = cg.Recipe(30, "Warrior", "fighter's Courage", "normal", COURAGE.needs, 84040, 15, True)
+    cg.fetch_for(b, light, COURAGE.needs, 50, {"storage": True}, st)
     assert asked == [{CAMEL: 100, CLAW: 100}]                  # 200 free, 20 a piece: 10 pieces
+    heavy = cg.Recipe(30, "Warrior", "fighter's Courage", "normal", COURAGE.needs, 84040, 40, True)
+    asked.clear()
+    cg.fetch_for(b, heavy, COURAGE.needs, 50, {"storage": True}, st)
+    assert asked == [{CAMEL: 50, CLAW: 50}]                    # a piece weighs 40: the bag peaks at 40 a piece
+    st.fee[84040] = 1800
+    b.g.bag["Arnebia"] = 3 * 1800 + 500
+    asked.clear()
+    cg.fetch_for(b, light, COURAGE.needs, 50, {"storage": True}, st)
+    assert asked == [{CAMEL: 30, CLAW: 30}]                    # the fees of 3 are all the arnebia pays
 
 
 def test_too_heavy_with_storing_puts_the_pieces_away_and_goes_on(world: Any) -> None:
@@ -617,7 +631,7 @@ def test_the_script_command(text: str) -> None:
     assert main[0].kind == "craft_equipment" and main[0].opts["check"] is (text != "craft_equipment")
 
 
-@pytest.mark.parametrize("count,want", [(3, 3), (0, 0), (None, 0), ("x", 1), (-2, 0)])
+@pytest.mark.parametrize("count,want", [(3, 3), (0, 0), (None, 0), ("x", 1), (-2, 1)])
 def test_a_lines_count(count: Any, want: int) -> None:
     assert cg.count_of({"count": count}) == want
 
@@ -632,3 +646,108 @@ def test_a_known_recipe_is_not_written_again(world: Any) -> None:
     with open(cg.LEARNED, "rb") as f:
         assert f.read() == before
     assert os.stat(cg.LEARNED).st_mtime_ns == first
+
+
+def test_a_price_reaches_the_purchase_whatever_the_spelling(world: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    b, _g = world()
+    seen: list[dict[str, Any]] = []
+
+    def fetch(bot: Any, missing: dict[str, int], settings_: dict[str, Any], spent: int = 0,
+              st: Any = None) -> tuple[dict[str, int], int]:
+        seen.append(dict(settings_["prices"]))
+        return dict(missing), spent
+    monkeypatch.setattr(potionmaker, "fetch_materials", fetch)
+    cg.fetch_for(b, COURAGE, COURAGE.needs, 1, {"buy": True, "prices": {"bactrian camel 's metatarsal": 30}},
+                 cg.Run("city", 0, {}))
+    assert seen == [{CAMEL: 30}]
+
+
+def test_the_game_refusing_materials_the_bag_has_never_loops(world: Any) -> None:
+    b, g = world(camel=50, claw=50)
+    g.refuse_always = "not enough materials"
+    cg.run(b, cfg(lines=[dict(cfg()["lines"][0], count=0)]))
+    assert len(g.confirmed) == 1 and any("though the bag has them" in line for line in b.lines)
+
+
+def test_an_unread_starting_bag_gives_nothing_back(world: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    b, g = world(camel=13, claw=13)
+    def unread(bot: Any) -> dict[str, int] | None:
+        return None
+    monkeypatch.setattr(town, "start_counts", unread)
+    cg.run(b, cfg(storage=True))
+    assert len(g.confirmed) == 1 and g.deposits == []
+
+
+def test_materials_the_game_asked_for_instead_go_back_too(world: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    b, g = world(camel=10, claw=10)
+    g.recipes[(3, 0)] = [(cg.Recipe(30, "Warrior", "fighter's Courage", "normal", {CAMEL: 10, SCALES: 5}, 84040),
+                          84040)]
+
+    def fetch(bot: Any, missing: dict[str, int], settings_: dict[str, Any], spent: int = 0,
+              st: Any = None) -> tuple[dict[str, int], int]:
+        for m, n in missing.items():
+            g.bag[m] = g.bag.get(m, 0) + n + 2
+        none: dict[str, int] = {}
+        return none, spent
+    monkeypatch.setattr(potionmaker, "fetch_materials", fetch)
+    cg.run(b, cfg(storage=True))
+    assert len(g.confirmed) == 1 and (SCALES, 2) in g.deposits
+
+
+def test_a_gang_that_cannot_be_reached_is_tried_once(world: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    b, g = world(camel=20, claw=20)
+    tries: list[int] = []
+
+    def enter_gang(bot: Any, gang: str | None = None, role: str = "") -> bool:
+        tries.append(1)
+        return False
+    monkeypatch.setattr(crafting, "enter_gang", enter_gang)
+    cg.run(b, cfg(where="gang", lines=[dict(cfg()["lines"][0], count=2)]))
+    assert len(g.confirmed) == 2 and len(tries) == 1
+
+
+def test_a_slow_storehouse_is_asked_again(world: Any) -> None:
+    b, g = world(camel=10, claw=10)
+    made = cg.craft_one(b, "city", COURAGE, 0)
+    assert made.uid is not None
+    g.no_menu = 1                                   # the first storehouse menu doesn't come
+    went, full = cg.store_pieces(b, [made.uid])
+    assert went == [made.uid] and not full and g.store_visits == 2
+
+
+def test_after_an_unsure_piece_nothing_is_tidied(world: Any) -> None:
+    b, g = world(camel=30, claw=30)
+    g.grades = [1]
+    lines = [dict(cfg()["lines"][0], count=2)]
+    g.silent = False
+
+    first = {"done": False}
+    real = g.confirm
+
+    def confirm(rid: int, fee: int) -> None:
+        g.silent = first["done"]
+        first["done"] = True
+        real(rid, fee)
+    g.confirm = confirm                              # type: ignore[method-assign]
+    with pytest.raises(cg.Unsure):
+        cg.run(b, cfg(lines=lines, store=True, storage=True))
+    assert g.store_visits == 0 and g.deposits == []
+    assert any("1 pieces made" in line for line in b.lines)
+
+
+def test_a_failure_while_tidying_does_not_hide_the_run(world: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    b, g = world()
+
+    def fetch(bot: Any, missing: dict[str, int], settings_: dict[str, Any], spent: int = 0,
+              st: Any = None) -> tuple[dict[str, int], int]:
+        for m, n in missing.items():
+            g.bag[m] = g.bag.get(m, 0) + n + 3        # some left over: given back at the end
+        none: dict[str, int] = {}
+        return none, spent
+    monkeypatch.setattr(potionmaker, "fetch_materials", fetch)
+
+    def broken(bot: Any, item: str, n: int | None = None) -> int:
+        raise Stopped("the storehouse can't be reached")
+    monkeypatch.setattr(town, "deposit", broken)
+    cg.run(b, cfg(storage=True))
+    assert len(g.confirmed) == 1 and any("tidying up" in line for line in b.lines)

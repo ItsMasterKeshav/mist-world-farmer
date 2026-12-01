@@ -5303,9 +5303,9 @@ msgid "Stop so I can take over"
 msgstr "Ruk jayein taake main sambhal loon"
 
 msgid ""
-"Stop the &whole run when a piece with a bonus comes (else it is kept, said, and the list goes on)"
+"Stop the &whole run when a piece with a bonus comes (else it is said and the list goes on)"
 msgstr ""
-"&Tamaam run rokein jab bonus wala piece aaye (warna woh rakha jata hai, bataya jata hai, aur list chalti rehti hai)"
+"&Tamaam run rokein jab bonus wala piece aaye (warna bataya jata hai aur list chalti rehti hai)"
 
 msgid "Stop the bot first."
 msgstr "Pehle bot ko rokein."
@@ -11138,6 +11138,9 @@ msgstr "{cell} wale teleport se guzar gaye"
 
 msgid "throwing away {n} {item} (the bag manager says so)"
 msgstr "{n} {item} phenk rahe hain (bag manager kehta hai)"
+
+msgid "tidying up after crafting failed: {why}"
+msgstr "craft ke baad samaan samaitna nakaam: {why}"
 
 msgid "to {name}"
 msgstr "{name} ko"

@@ -16,7 +16,7 @@ import wx
 from ..engine import craftgear as cg, gearthrow
 from ..i18n import _
 from .common import Form, buttons, group, labeled, page, tabs
-from .crafting import START, ToolDialog
+from .crafting import CHECK, START, ToolDialog
 
 
 def grade_labels() -> list[str]:
@@ -31,8 +31,26 @@ def class_of(p: dict[str, Any]) -> str:
     return cls if cls in cg.CLASSES else cg.CLASSES[0]
 
 
+def level_of(p: dict[str, Any]) -> int:
+    """The highest crafting level the character can use (the list's first one when unknown)."""
+    scanned: dict[str, Any] = p.get("scan") or {}
+    try:
+        lv = int(scanned.get("level") or 0)
+    except (TypeError, ValueError):
+        lv = 0
+    usable = [x for x in cg.LEVELS if x <= lv]
+    return usable[-1] if usable else cg.LEVELS[0]
+
+
+def _price(v: object) -> int:
+    try:
+        return max(0, int(str(v)))
+    except ValueError:
+        return 0
+
+
 def line_label(line: dict[str, Any]) -> str:
-    n = int(line.get("count") or 0)
+    n = cg.count_of(line)
     return _("Level {level} {cls}, {piece}, {quality}: {count}", level=line.get("level"), cls=line.get("class"),
              piece=line.get("piece"), quality=_(cg.QUALITY_LABELS.get(str(line.get("quality")), "?")),
              count=n if n else _("as many as it can"))
@@ -46,24 +64,23 @@ class CraftGearDialog(ToolDialog):
         c = self.cfg = cg.config({"craft_equipment": self.cfg})
         self.book = cg.catalogue()
         self.lines: list[dict[str, Any]] = cg.lines_of(c)
-        self.prices: dict[str, int] = {str(m): int(v) for m, v in dict(c["prices"]).items() if int(v or 0) > 0}
+        self.prices: dict[str, int] = {str(m): _price(v) for m, v in dict(c["prices"]).items() if _price(v) > 0}
         nb = tabs(self)
 
         panel, box = page(nb, _("List"))
         self.list = labeled(panel, box, _("&To craft, top to bottom:"),
                             lambda w: wx.ListBox(w, size=wx.Size(-1, 140)), 1)
-        buttons(panel, box, (_("Change the &number"), self.on_count), (_("Remo&ve"), self.on_remove),
-                (_("Move &up"), lambda e: self.on_move(-1)), (_("Move do&wn"), lambda e: self.on_move(1)),
-                (_("Empty the l&ist"), self.on_clear))
         f = group(panel, box, _("A piece to add"))
-        self.level = f.choice(_("&Level:"), [str(lv) for lv in cg.LEVELS], 0)
+        self.level = f.choice(_("&Level:"), [str(lv) for lv in cg.LEVELS], cg.LEVELS.index(level_of(self.p)))
         self.cls = f.choice(_("Cl&ass:"), list(cg.CLASSES), cg.CLASSES.index(class_of(self.p)))
         self.piece = f.choice(_("&Piece:"), [], 0)
         self.quality = f.choice(_("&Quality of the recipe:"), [], 0)
         self.count = f.number(_("&How many (0: as many as it can):"), 1, 0, 100000)
         self.needs = labeled(panel, box, _("Materials for &one, and what your bag had at the last scan:"),
                              lambda w: wx.TextCtrl(w, style=wx.TE_MULTILINE | wx.TE_READONLY, size=wx.Size(-1, 70)))
-        buttons(panel, box, (_("A&dd to the list"), self.on_add))
+        buttons(panel, box, (_("A&dd to the list"), self.on_add), (_("Change the &number"), self.on_count),
+                (_("Remo&ve"), self.on_remove), (_("Move &up"), lambda e: self.on_move(-1)),
+                (_("Move do&wn"), lambda e: self.on_move(1)), (_("Empty the l&ist"), self.on_clear))
 
         panel, box = page(nb, _("Materials"))
         f = group(panel, box, _("Equipment Maker and spending"))
@@ -90,8 +107,8 @@ class CraftGearDialog(ToolDialog):
                                                  "makes any grade):"),
                                    lambda w: wx.CheckListBox(w, choices=grade_labels(), size=wx.Size(-1, 110)))
         f = Form(panel)
-        self.stop_bonus = f.check(_("Stop the &whole run when a piece with a bonus comes (else it is kept, said, and "
-                                    "the list goes on)"), c["stop_bonus"])
+        self.stop_bonus = f.check(_("Stop the &whole run when a piece with a bonus comes (else it is said and the "
+                                    "list goes on)"), c["stop_bonus"])
         box.Add(f.grid, 0, wx.EXPAND | wx.TOP, 8)
         for ctrl, key in ((self.throw, "throw"), (self.stop_grades, "stop_grades")):
             chosen = {str(g).lower() for g in c[key]}
@@ -101,6 +118,7 @@ class CraftGearDialog(ToolDialog):
         self.level.Bind(wx.EVT_CHOICE, lambda e: self.fill_pieces())
         self.cls.Bind(wx.EVT_CHOICE, lambda e: self.fill_pieces())
         self.piece.Bind(wx.EVT_CHOICE, lambda e: self.fill_qualities())
+        self.material.Bind(wx.EVT_CHOICE, lambda e: self.show_price())
         self.quality.Bind(wx.EVT_CHOICE, lambda e: self.show_needs())
         self.root.Add(nb, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
         self.finish_layout()
@@ -153,7 +171,7 @@ class CraftGearDialog(ToolDialog):
         self.needs.ChangeValue("\n".join(lines))
 
     # ------------------------------------------------------------------------------------ the list
-    def show_lines(self, select: int | None = None) -> None:
+    def show_lines(self, select: int | None = 0) -> None:
         self.list.Set([line_label(x) for x in self.lines])
         if select is not None and 0 <= select < len(self.lines):
             self.list.SetSelection(select)
@@ -209,18 +227,27 @@ class CraftGearDialog(ToolDialog):
         return out
 
     def fill_materials(self) -> None:
-        self.material.Set(self.materials())
-        if self.material.GetCount():
-            self.material.SetSelection(0)
+        was = self.chosen_material()
+        mats = self.materials()
+        self.material.Set(mats)
+        if mats:
+            self.material.SetSelection(mats.index(was) if was in mats else 0)
+        self.show_price()
+
+    def chosen_material(self) -> str:
+        i = self.material.GetSelection()
+        return self.material.GetString(i) if 0 <= i < self.material.GetCount() else ""
+
+    def show_price(self) -> None:
+        self.price.SetValue(self.prices.get(self.chosen_material(), 0))
 
     def show_prices(self) -> None:
         self.price_list.Set([_("{item}: {n} gold coins", item=m, n=n) for m, n in sorted(self.prices.items())])
 
     def on_price(self, _evt: wx.Event) -> None:
-        i = self.material.GetSelection()
-        if i < 0:
+        m = self.chosen_material()
+        if not m:
             return
-        m = self.material.GetString(i)
         if self.price.GetValue():
             self.prices[m] = self.price.GetValue()
         else:
@@ -238,16 +265,15 @@ class CraftGearDialog(ToolDialog):
                 "stop_grades": self.grades(self.stop_grades), "stop_bonus": self.stop_bonus.GetValue()}
 
     def collect(self) -> bool:
-        now = self.settings_now()
-        if not now["lines"]:
-            wx.MessageBox(_("Add at least one piece to the list."), _("Craft equipment"),
-                          wx.OK | wx.ICON_INFORMATION, self)
-            return False
-        self.cfg.update(now)
+        self.cfg.update(self.settings_now())
         return True
 
     def done(self, code: int) -> None:
         now = self.settings_now()
+        if code in (CHECK, START) and not now["lines"]:
+            wx.MessageBox(_("Add at least one piece to the list."), _("Craft equipment"),
+                          wx.OK | wx.ICON_INFORMATION, self)
+            return
         if code == START and now["buy"] and not now["prices"] \
                 and wx.MessageBox(_("No most price is set for any material, so the market's cheapest lots are bought "
                                     "at any price. Go on?"), _("Craft equipment"),

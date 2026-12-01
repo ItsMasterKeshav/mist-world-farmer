@@ -5111,7 +5111,7 @@ msgid "Stop so I can take over"
 msgstr ""
 
 msgid ""
-"Stop the &whole run when a piece with a bonus comes (else it is kept, said, and the list goes on)"
+"Stop the &whole run when a piece with a bonus comes (else it is said and the list goes on)"
 msgstr ""
 
 msgid "Stop the bot first."
@@ -10573,6 +10573,9 @@ msgid "through the teleport at {cell}"
 msgstr ""
 
 msgid "throwing away {n} {item} (the bag manager says so)"
+msgstr ""
+
+msgid "tidying up after crafting failed: {why}"
 msgstr ""
 
 msgid "to {name}"

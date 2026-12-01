@@ -5302,9 +5302,9 @@ msgid "Stop so I can take over"
 msgstr "Parar para eu assumir"
 
 msgid ""
-"Stop the &whole run when a piece with a bonus comes (else it is kept, said, and the list goes on)"
+"Stop the &whole run when a piece with a bonus comes (else it is said and the list goes on)"
 msgstr ""
-"Parar a execução &toda quando sair uma peça com bônus (senão ela é guardada, anunciada e a lista continua)"
+"Parar a execução &toda quando sair uma peça com bônus (senão ela é anunciada e a lista continua)"
 
 msgid "Stop the bot first."
 msgstr "Pare o bot primeiro."
@@ -7135,7 +7135,7 @@ msgid "belts"
 msgstr ""
 
 msgid "blacksmith"
-msgstr "ferreiro"
+msgstr "Blacksmith"
 
 msgid "blocks are nested too deeply (over {max})"
 msgstr "os blocos estão aninhados em excesso (mais de {max})"
@@ -11114,6 +11114,9 @@ msgstr "pelo teletransporte em {cell}"
 
 msgid "throwing away {n} {item} (the bag manager says so)"
 msgstr "descartando {n} {item} (conforme o gerenciador da bolsa)"
+
+msgid "tidying up after crafting failed: {why}"
+msgstr "a arrumação após a fabricação falhou: {why}"
 
 msgid "to {name}"
 msgstr "para {name}"

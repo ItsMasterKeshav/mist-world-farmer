@@ -89,3 +89,33 @@ def test_an_empty_list_is_refused(frame: Any, monkeypatch: pytest.MonkeyPatch) -
     finally:
         d.Destroy()
     assert codes == [] and shown and "at least one piece" in shown[0]
+
+
+def test_save_keeps_an_empty_list_and_a_material_shows_its_price(frame: Any) -> None:
+    from unclefarmer.gui.craftgear import CraftGearDialog
+    p = settings.load_profile("Hero")
+    p["scan"] = {"class": "Warrior", "level": 72}
+    p["craft_equipment"] = {"lines": [{"level": 30, "class": "Warrior", "piece": "fighter's Courage",
+                                       "quality": "normal", "count": "x", "id": 84040}],
+                            "prices": {"Vulture's Claw": 40, "Bactrian camel's metatarsal": "junk"}}
+    settings.save_profile("Hero", p)
+    d = CraftGearDialog(frame, "Hero")
+    codes: list[int] = []
+    d.EndModal = codes.append                   # type: ignore[method-assign]
+    try:
+        assert d.chosen_level() == 70                                       # the highest the character can use
+        assert d.list.GetSelection() == 0 and ": 1" in d.list.GetString(0)  # an unreadable count is 1
+        mats = [d.material.GetString(i) for i in range(d.material.GetCount())]
+        d.material.SetSelection(mats.index("Vulture's Claw"))
+        d.show_price()
+        assert d.price.GetValue() == 40
+        d.material.SetSelection(mats.index("Bactrian camel's metatarsal"))
+        d.show_price()
+        assert d.price.GetValue() == 0
+        d.lines = []
+        d.show_lines()
+        d.done(wx.ID_OK)
+    finally:
+        d.Destroy()
+    assert codes == [wx.ID_OK]
+    assert settings.load_profile("Hero")["craft_equipment"]["lines"] == []

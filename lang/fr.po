@@ -5334,9 +5334,9 @@ msgid "Stop so I can take over"
 msgstr "S'arrêter pour que je prenne la main"
 
 msgid ""
-"Stop the &whole run when a piece with a bonus comes (else it is kept, said, and the list goes on)"
+"Stop the &whole run when a piece with a bonus comes (else it is said and the list goes on)"
 msgstr ""
-"Arrêter &toute la partie quand une pièce à bonus sort (sinon elle est gardée, annoncée, et la liste continue)"
+"Arrêter &toute la partie quand une pièce à bonus sort (sinon elle est annoncée et la liste continue)"
 
 msgid "Stop the bot first."
 msgstr "Arrêter d'abord le bot."
@@ -7190,7 +7190,7 @@ msgid "belts"
 msgstr "ceintures"
 
 msgid "blacksmith"
-msgstr "forgeron"
+msgstr "Blacksmith"
 
 msgid "blocks are nested too deeply (over {max})"
 msgstr "blocs imbriqués trop profondément (plus de {max})"
@@ -11201,6 +11201,9 @@ msgstr "passage par le téléporteur en {cell}"
 
 msgid "throwing away {n} {item} (the bag manager says so)"
 msgstr "{n} {item} jetés (selon le gestionnaire de sac)"
+
+msgid "tidying up after crafting failed: {why}"
+msgstr "le rangement après la fabrication a échoué : {why}"
 
 msgid "to {name}"
 msgstr "à {name}"

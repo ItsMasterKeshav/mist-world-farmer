@@ -56,7 +56,7 @@ QUALITY_LABELS = {"normal": N_("Normal (any grade, crude to legendary)"),
 ASKS = 3                 # a menu that doesn't come is asked for this many times in all (2026-11-29)
 MENU_WAIT = 3.0          # seconds each menu is given to come up
 SETTLE = 6.0             # seconds a piece is given to come into the bag (about 2 s, live)
-MOST_PIECES = 2000       # a safety net for "as many as it can" in one run
+MOST_PIECES = 2000       # a safety net for "as many as it can" in one line
 FIRST_FETCH = 5          # pieces' worth of materials fetched while their weight isn't known yet
 HEAVY_TRIES = 3          # "overweight" this many times in a row ends the run
 NO_MATERIALS = re.compile(r"not enough materials", re.I)
@@ -108,6 +108,7 @@ class Recipe:
     id: int | None = None        # the menu's [3, id]: None until the game's menu has been read
     weight: int | None = None    # the piece's weight (the game's description)
     seen: bool = False
+    aka: str = ""                # the name the notes gave it, when the game's is another (lines saved with it)
 
     @property
     def type(self) -> int | None:
@@ -153,7 +154,9 @@ def _merge(base: list[Recipe], learned: Iterable[Recipe]) -> list[Recipe]:
         if at is None:
             out.append(r)
         else:
-            out[at] = Recipe(r.level, r.cls, r.piece, r.quality, r.needs, r.id, out[at].weight or r.weight, True)
+            was = out[at]
+            aka = was.piece if _key(was.piece) != _key(r.piece) else was.aka
+            out[at] = Recipe(r.level, r.cls, r.piece, r.quality, r.needs, r.id, was.weight or r.weight, True, aka)
     return out
 
 
@@ -205,8 +208,10 @@ def find(book: Sequence[Recipe], line: Mapping[str, Any]) -> Recipe | None:
         got = next((r for r in book if r.id == rid), None)
         if got is not None:
             return got
-    want = (line.get("level"), line.get("class"), _key(str(line.get("piece") or "")), line.get("quality"))
-    return next((r for r in book if (r.level, r.cls, _key(r.piece), r.quality) == want), None)
+    head = (line.get("level"), line.get("class"), line.get("quality"))
+    name = _key(str(line.get("piece") or ""))
+    return next((r for r in book if (r.level, r.cls, r.quality) == head and name in (_key(r.piece), _key(r.aka))),
+                None)
 
 
 def pieces_of(book: Sequence[Recipe], level: int, cls: str) -> list[str]:
@@ -375,18 +380,19 @@ class Offer:
     top: dict[str, Any]
 
 
-def open_offer(b: Bot, where: str, r: Recipe) -> tuple[Offer | None, str]:
-    """Down to r's confirmation page (its fee read, nothing spent): (the offer, "") or (None, why)."""
+def open_offer(b: Bot, where: str, r: Recipe) -> tuple[Offer | None, str, str]:
+    """Down to r's confirmation page (its fee read, nothing spent): (the offer, "", where it went) or
+    (None, why, where it went) - "gang" or "city"."""
     st = _walk_to_recipes(b, where, r.level, r.cls)
     if st.top is None:
-        return None, st.why
+        return None, st.why, st.at
     rows = [x for x, _at in live_rows(b, st.top)]
     live = match(r, rows)
     if live is None:
         b.note_dialog({"open": 1, "top": st.top}, "craft equipment: no row for %s" % r.piece)
         b.close_dialogs()
         return None, _("the {who} doesn't list {piece} ({quality}) for {cls} at level {level}", who=_artisan(st.at),
-                       piece=r.piece, quality=r.quality, cls=r.cls, level=r.level)
+                       piece=r.piece, quality=r.quality, cls=r.cls, level=r.level), st.at
     if r.id != live.id or not r.seen or _key(r.piece) != _key(live.piece):
         learn(Recipe(r.level, r.cls, live.piece, live.quality, live.needs, live.id, r.weight, True))
     if not r.same_needs(live.needs):
@@ -394,14 +400,14 @@ def open_offer(b: Bot, where: str, r: Recipe) -> tuple[Offer | None, str]:
                 needs=describe_needs(live.needs)))
     if not _pick(b, st.top, (3, live.id)):
         b.close_dialogs()
-        return None, _("couldn't choose {piece} on the {who}'s list", piece=live.piece, who=_artisan(st.at))
+        return None, _("couldn't choose {piece} on the {who}'s list", piece=live.piece, who=_artisan(st.at)), st.at
     page = _next(b, st.top, lambda c: len(c) == 3 and c[:2] == (4, live.id))
     if page is None:
         b.close_dialogs()
-        return None, _("the page to confirm {piece} didn't come up", piece=live.piece)
+        return None, _("the page to confirm {piece} didn't come up", piece=live.piece), st.at
     cmd = next(c for _r, _c, e in transfer.cells(page) if (c := transfer.cmd_of(e)) is not None
                and len(c) == 3 and c[:2] == (4, live.id))
-    return Offer(live, cmd[2], page), ""
+    return Offer(live, cmd[2], page), "", st.at
 
 
 def describe_needs(needs: Mapping[str, int]) -> str:
@@ -416,6 +422,8 @@ class Made:
     fee: int = 0
     live: Live | None = None
     why: str = ""
+    at: str = ""                  # "gang" or "city": where it went
+    told: bool = False            # the game itself refused ("not enough materials"), not the bag's count
 
 
 def _wait_piece(b: Bot, kind: int, before: Mapping[int, Any], since: int) -> tuple[int | None, str]:
@@ -438,34 +446,35 @@ def _wait_piece(b: Bot, kind: int, before: Mapping[int, Any], since: int) -> tup
 def craft_one(b: Bot, where: str, r: Recipe, keep: int) -> Made:
     """One piece: down the menus, the fee read and checked against the arnebia kept back (keep), the
     materials checked in the bag, confirm, and the new piece waited for. Never confirmed twice."""
-    offer, why = open_offer(b, where, r)
+    offer, why, at = open_offer(b, where, r)
     if offer is None:
-        return Made("failed", why=why)
+        return Made("failed", why=why, at=at)
     live = offer.live
     have = town.counts(b)
     short = {m: k - have.get(_key(m), 0) for m, k in live.needs.items() if have.get(_key(m), 0) < k}
     if short:
         b.close_dialogs()
-        return Made("materials", live=live, why=_("short of {what}", what=describe_needs(short)))
+        return Made("materials", fee=offer.fee, live=live, why=_("short of {what}", what=describe_needs(short)),
+                    at=at)
     if have.get("arnebia", 0) - keep < offer.fee:
         b.close_dialogs()
-        return Made("arnebia", fee=offer.fee, live=live)
+        return Made("arnebia", fee=offer.fee, live=live, at=at)
     before = transfer.pieces(b)
     money = have.get("arnebia", 0)
     since = chores.said_mark(b)
     if not _pick(b, offer.top, (4, live.id, offer.fee)):
         b.close_dialogs()
-        return Made("failed", live=live, why=_("couldn't confirm {piece}", piece=live.piece))
+        return Made("failed", live=live, why=_("couldn't confirm {piece}", piece=live.piece), at=at)
     uid, refused = _wait_piece(b, live.id // 10, before, since)
     b.close_dialogs()
     if uid is not None:
-        return Made("made", uid, offer.fee, live)
+        return Made("made", uid, offer.fee, live, at=at)
     if refused:
-        return Made(refused, fee=offer.fee, live=live)
+        return Made(refused, fee=offer.fee, live=live, at=at, told=True)
     now = town.counts(b)
     if now.get("arnebia", 0) < money or any(now.get(_key(m), 0) < have.get(_key(m), 0) for m in live.needs):
-        return Made("unsure", fee=offer.fee, live=live)
-    return Made("failed", live=live, why=_("{piece} didn't come and nothing was taken", piece=live.piece))
+        return Made("unsure", fee=offer.fee, live=live, at=at)
+    return Made("failed", live=live, why=_("{piece} didn't come and nothing was taken", piece=live.piece), at=at)
 
 
 # ---------------------------------------------------------------------------------------- after a piece
@@ -505,6 +514,27 @@ def throw_away(b: Bot, uid: int, name: str) -> bool:
 DEPOSITED = re.compile(r"\bdeposited\b", re.I)
 
 
+def _deposit_list(b: Bot, uid: int) -> tuple[dict[str, Any] | None, str]:
+    """The storehouse's "deposit equipment" list showing that piece, asked for ASKS times in all:
+    (the list, "") or (None, "menu": the storehouse offered no equipment deposit, "piece": the list
+    never showed it)."""
+    why = "menu"
+    for ask in range(ASKS):
+        if ask:
+            b.close_dialogs()
+            b.sleep(2.0)
+        town.visit(b, "storehouse")
+        home = transfer.wait_for(b, lambda t: transfer.has_cmd(t, lambda c: c == (4,)), MENU_WAIT)
+        if home is None or not _pick(b, home, (4,)):
+            why = "menu"
+            continue
+        listed = _next(b, home, lambda c, u=uid: c == (4, u))
+        if listed is not None:
+            return listed, ""
+        why = "piece"
+    return None, why
+
+
 def store_pieces(b: Bot, uids: Sequence[int]) -> tuple[list[int], bool]:
     """Put pieces into the town storehouse, one each time its menu is opened ([4] deposit equipment,
     then [4, uid]). (those that went in, whether it said it was full)."""
@@ -514,14 +544,12 @@ def store_pieces(b: Bot, uids: Sequence[int]) -> tuple[list[int], bool]:
             break
         if uid not in transfer.pieces(b):
             continue
-        town.visit(b, "storehouse")
         try:
-            home = transfer.top_of(b)
-            if home is None or not _pick(b, home, (4,)):
-                b.log(_("the storehouse didn't offer to take equipment"), speak=True)
-                break
-            listed = _next(b, home, lambda c, u=uid: c == (4, u))
+            listed, why = _deposit_list(b, uid)
             if listed is None:
+                if why == "menu":
+                    b.log(_("the storehouse didn't offer to take equipment"), speak=True)
+                    break
                 b.log(_("the storehouse didn't list the piece to put in - kept in the bag"))
                 continue
             since = chores.said_mark(b)
@@ -555,26 +583,38 @@ def piece_load(needs: Mapping[str, int]) -> float | None:
     return total
 
 
-def fetch_for(b: Bot, needs: Mapping[str, int], want: int, cfg: Mapping[str, Any], st: Run) -> int:
-    """Bring the materials for up to `want` more pieces (no more than the bag's free room carries),
-    from the storehouse then the market as cfg allows. How many pieces the bag makes then."""
+def _how_many(b: Bot, needs: Mapping[str, int], weight: float, want: int, fee: int | None, st: Run) -> int:
+    """Pieces' worth of materials to bring: what the bag's free room holds at its fullest (each piece
+    swaps its materials for itself, so the bag peaks at the heavier of the two a piece), and no more
+    than the arnebia above the reserve pays the fees of. FIRST_FETCH while a weight isn't known."""
+    k = want
+    if fee:
+        k = min(k, max(0, (town.counts(b).get("arnebia", 0) - st.keep) // fee))
+    load = piece_load(needs)
+    sheet: dict[str, Any] = (b.refresh_sheet(force=True) or {}) if load else {}
+    if load and sheet.get("maxload"):
+        free = sheet["maxload"] * float(b.p.get("bag_full_at", 100)) / 100.0 - sheet.get("load", 0)
+        return min(k, max(1, int(free // max(load, weight))))
+    return min(k, FIRST_FETCH)
+
+
+def fetch_for(b: Bot, r: Recipe, needs: Mapping[str, int], want: int, cfg: Mapping[str, Any], st: Run) -> int:
+    """Bring the materials for up to `want` more pieces of r, from the storehouse then the market as
+    cfg allows (_how_many). How many pieces the bag makes then."""
     supply = "both" if cfg.get("storage") and cfg.get("buy") else "storage" if cfg.get("storage") else \
         "buy" if cfg.get("buy") else "bag"
     have = town.counts(b)
     if supply == "bag":
         return doable(needs, have)
-    load = piece_load(needs)
-    sheet: dict[str, Any] = (b.refresh_sheet(force=True) or {}) if load else {}
-    if load and sheet.get("maxload"):
-        # the materials' weight is known: as many pieces' worth as the bag's free room holds
-        free = sheet["maxload"] * float(b.p.get("bag_full_at", 100)) / 100.0 - sheet.get("load", 0)
-        k = min(want, max(1, int(free // load)))
-    else:
-        k = min(want, FIRST_FETCH)        # weighed as they come (potionmaker._bring); never a blind bagful
+    k = _how_many(b, needs, float(st.weights.get(r.id or 0) or r.weight or 0), want, st.fee.get(r.id or 0), st)
+    if k <= 0:
+        return doable(needs, have)
     missing = {m: n * k - have.get(_key(m), 0) for m, n in needs.items() if have.get(_key(m), 0) < n * k}
     if missing:
-        settings: dict[str, Any] = {"supply": supply, "prices": dict(cfg.get("prices") or {}),
-                                    "gold_cap": int(cfg.get("gold_cap") or 0)}
+        # each price under the very name asked for (the game's spelling may differ from the window's)
+        kept: Mapping[str, Any] = cfg.get("prices") or {}
+        prices = {m: v for m in missing for p, v in kept.items() if _key(p) == _key(m)}
+        settings: dict[str, Any] = {"supply": supply, "prices": prices, "gold_cap": int(cfg.get("gold_cap") or 0)}
         still, st.spent = potionmaker.fetch_materials(b, missing, settings, st.spent, st)
         for m, n in still.items():
             b.log(_("{n} {item} still missing", n=n, item=m))
@@ -582,11 +622,15 @@ def fetch_for(b: Bot, needs: Mapping[str, int], want: int, cfg: Mapping[str, Any
 
 
 # ---------------------------------------------------------------------------------------- the run
+class Unsure(Stopped):
+    """The fee or the materials went and no piece showed: nothing more is done, not even tidying."""
+
+
 @dataclass
 class Run:
     where: str
     keep: int                                  # arnebia never spent
-    start_bag: dict[str, int]                  # the bag at the start: what is above it at the end came this run
+    start_bag: dict[str, int] | None           # the bag at the start (None: unread): what is above it came this run
     spent: int = 0                             # gold coins on materials
     fees: int = 0                              # arnebia on fees
     market_unsure: bool = False                # a purchase's outcome was unknown: no more buying
@@ -597,6 +641,10 @@ class Run:
     to_store: list[int] = field(default_factory=lambda: [])        # kept pieces made this run, not stored yet
     heavy: int = 0                             # "overweight" in a row
     store_full: bool = False
+    fee: dict[int, int] = field(default_factory=lambda: {})        # recipe id -> its fee, as read
+    weights: dict[int, int] = field(default_factory=lambda: {})    # recipe id -> its piece's weight, as read
+    mats: set[str] = field(default_factory=lambda: set[str]())     # every material asked for this run
+    told_city: bool = False
 
 
 def lines_of(cfg: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -605,11 +653,13 @@ def lines_of(cfg: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def count_of(line: Mapping[str, Any]) -> int:
-    """A line's number of pieces (0: as many as it can); one that can't be read is 1, never "as many"."""
+    """A line's number of pieces (0: as many as it can); one that can't be read, or below 0, is 1:
+    never "as many"."""
     try:
-        return max(0, int(line.get("count") or 0))
+        n = int(line.get("count") or 0)
     except (TypeError, ValueError):
         return 1
+    return n if n >= 0 else 1
 
 
 def _grades(cfg: Mapping[str, Any], key: str) -> set[str]:
@@ -622,6 +672,8 @@ def _after_piece(b: Bot, cfg: Mapping[str, Any], st: Run, made: Made) -> str:
     when a grade asked for came, "stop" when a bonus ends the run."""
     assert made.uid is not None and made.live is not None
     j = judge(b, made.uid)
+    if j.weight:
+        st.weights[made.live.id] = j.weight
     grade = j.grade or "?"
     st.made[grade] = st.made.get(grade, 0) + 1
     st.fees += made.fee
@@ -664,6 +716,10 @@ def _store_now(b: Bot, st: Run) -> None:
 def _outcome(b: Bot, cfg: Mapping[str, Any], st: Run, made: Made) -> str:
     """What one try at a piece leads to: "" (go on), "fetch" (bring materials), "line" (this line is
     done), "stop" (the whole run)."""
+    if made.at == "city" and st.where.startswith("gang"):
+        st.where = "city"                  # the gang's Equipment Maker couldn't be reached: not tried again this run
+    if made.live is not None and made.fee:
+        st.fee[made.live.id] = made.fee
     if made.outcome == "made":
         st.heavy = 0
         return _after_piece(b, cfg, st, made)
@@ -681,50 +737,59 @@ def _outcome(b: Bot, cfg: Mapping[str, Any], st: Run, made: Made) -> str:
         _store_now(b, st)
         return ""
     if made.outcome == "unsure":
-        raise Stopped(_("the fee or the materials went but no new piece showed - stopping; look in the bag"))
+        raise Unsure(_("the fee or the materials went but no new piece showed - stopping; look in the bag"))
     b.log(made.why, speak=True)
     return "line"
 
 
 def craft_line(b: Bot, cfg: Mapping[str, Any], st: Run, r: Recipe, count: int) -> str:
-    """One list line: count pieces (0: as many as there are materials for). "" or "stop"."""
+    """One list line: count pieces (0: as many as there are materials for, MOST_PIECES at most in
+    this line). "" or "stop"."""
     want = count if count > 0 else MOST_PIECES
     done = 0
     needs: Mapping[str, int] = r.needs
-    fetched = False
+    st.mats.update(needs)
     while done < want:
         if b.stop_event.is_set():
             raise Stopped(_("stopped"))
         if doable(needs, town.counts(b)) < 1:
-            if fetch_for(b, needs, want - done, cfg, st) < 1:
+            fee = st.fee.get(r.id or 0)
+            if fee and town.counts(b).get("arnebia", 0) - st.keep < fee:
+                b.log(_("not enough spare arnebia for {piece}: {fee} each, {keep} kept back", piece=r.piece, fee=fee,
+                        keep=st.keep), speak=True)
+                return ""
+            if fetch_for(b, r, needs, want - done, cfg, st) < 1:
                 b.log(_("no materials left for {piece}: {needs} each", piece=r.piece, needs=describe_needs(needs)),
                       speak=True)
                 return ""
-            fetched = True
         made = craft_one(b, st.where, r, st.keep)
         if made.live is not None:
             needs = made.live.needs
+            st.mats.update(needs)
+            if r.id is None:
+                r = Recipe(r.level, r.cls, made.live.piece, r.quality, needs, made.live.id, r.weight, True, r.aka)
         step = _outcome(b, cfg, st, made)
         if made.outcome == "made":
             done += 1
         if step == "fetch":
-            if fetched and doable(needs, town.counts(b)) >= 1:
+            if made.told and doable(needs, town.counts(b)) >= 1:
+                # the game said "not enough materials" though the bag holds them: asking again would loop
                 b.log(_("the game says the materials are short though the bag has them: that line stops"), speak=True)
                 return ""
             continue
         if step:
             return "stop" if step == "stop" else ""
-        fetched = False
     return ""
 
 
-def _give_back(b: Bot, cfg: Mapping[str, Any], st: Run, mats: Iterable[str]) -> None:
+def _give_back(b: Bot, cfg: Mapping[str, Any], st: Run) -> None:
     """The materials that came into the bag this run and weren't used go back into the storehouse
-    (when it supplied them); a refusal leaves them in the bag."""
-    if not cfg.get("storage"):
+    (when it supplied them); a refusal leaves them in the bag. Never with an unread starting bag:
+    everything would look new."""
+    if not cfg.get("storage") or st.start_bag is None:
         return
     have = town.counts(b)
-    for m in sorted(set(mats)):
+    for m in sorted(st.mats):
         extra = have.get(_key(m), 0) - st.start_bag.get(_key(m), 0)
         if extra > 0 and _key(m) not in town.refused(b):
             put = int(town.deposit(b, m, extra) or 0)
@@ -751,8 +816,10 @@ def _check(b: Bot, cfg: Mapping[str, Any], book: Sequence[Recipe], where: str) -
         if r is None:
             b.log(_("no such recipe in the list: {piece}", piece=line.get("piece") or "?"), speak=True)
             continue
-        offer, why = open_offer(b, where, r)
+        offer, why, at = open_offer(b, where, r)
         b.close_dialogs()
+        if at == "city":
+            where = "city"
         if offer is None:
             b.log(why, speak=True)
             continue
@@ -760,6 +827,16 @@ def _check(b: Bot, cfg: Mapping[str, Any], book: Sequence[Recipe], where: str) -
         b.log(_("{piece} ({quality}): {fee} arnebia; needs {needs}; the bag makes {n}", piece=offer.live.piece,
                 quality=offer.live.quality, fee=offer.fee, needs=describe_needs(offer.live.needs), n=n))
     b.log(_("nothing was crafted (check only)"), speak=True)
+
+
+def _tidy(b: Bot, cfg: Mapping[str, Any], st: Run) -> None:
+    """At the end: the kept pieces stored, the materials given back. A failure here is said, never
+    put in the place of what ended the run."""
+    try:
+        _store_now(b, st)
+        _give_back(b, cfg, st)
+    except Exception as e:      # the run's own outcome stands; this is only tidying
+        b.log(_("tidying up after crafting failed: {why}", why=e), speak=True)
 
 
 def run(b: Bot, cfg: Mapping[str, Any], check_only: bool = False) -> None:
@@ -772,24 +849,29 @@ def run(b: Bot, cfg: Mapping[str, Any], check_only: bool = False) -> None:
     if check_only:
         _check(b, cfg, book, where)
         return
-    st = Run(where, int(b.p.get("gem_keep_arnebia", 20000)), {k.lower(): v for k, v in town.counts(b).items()})
-    mats: list[str] = []
+    start = town.start_counts(b)
+    st = Run(where, int(b.p.get("gem_keep_arnebia", 20000)),
+             {k.lower(): v for k, v in start.items()} if start is not None else None)
+    ended: BaseException | None = None
     try:
         for line in lines:
             r = find(book, line)
             if r is None:
                 b.log(_("no such recipe in the list: {piece}", piece=line.get("piece") or "?"), speak=True)
                 continue
-            mats += list(r.needs)
             b.log(_("crafting {piece} ({quality}), {count}", piece=r.piece, quality=r.quality,
                     count=count_of(line) or _("as many as it can")))
             if craft_line(b, cfg, st, r, count_of(line)) == "stop":
                 break
+    except BaseException as e:
+        ended = e
+        raise
     finally:
         try:
-            if not b.stop_event.is_set():
-                _store_now(b, st)
-                _give_back(b, cfg, st, mats)
+            calm = ended is None or (isinstance(ended, Stopped) and not isinstance(ended, Unsure)
+                                     and not getattr(ended, "final", False))
+            if calm and not b.stop_event.is_set():
+                _tidy(b, cfg, st)
         finally:
             _summary(b, st)
 
@@ -799,4 +881,3 @@ def reset_catalogue() -> None:
     global _catalogue
     with _lock:
         _catalogue = None
-
