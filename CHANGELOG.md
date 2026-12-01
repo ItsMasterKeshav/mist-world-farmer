@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Field log: the monster skills that strike us, and every stuck walk**
+
+- The field log (`logs\field-<day>.jsonl`, in Help, Prepare a report) has a line for every monster
+  skill that struck the character or its pet (kind "struck": the monster, its skill, how far it
+  stood, the hit results and damage), written once even though the bot reads the last few seconds
+  again and again.
+- And one for every stuck walk (kind "stuck": where, toward which cell, how many in a row, in a
+  fight or not), with the last monster skill that landed on the character and how many seconds
+  before. Some monsters hold a character still for about 3 s and the game shows it nowhere (no
+  debuff on the R key, no text for the skill): Pester (ghosts, dark souls, Undead, Wraiths), Scare
+  (Jack-O'-Lantern), Sigh of Death (Necro). Spells still go; only walking stops, and the bot counts
+  it as stuck and steps aside at random. A player's log can now show it. Nothing changes in how
+  the bot fights or walks.
+
 **Corpse harvesting: every fresh corpse in sight, not only our kills**
 
 - Character settings, Fighting, Corpses has a new box, "Harvest every fresh corpse in sight, not
