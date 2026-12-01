@@ -388,6 +388,7 @@ class ReadingMixin(Parts):
         self.same_character(s.get("self"))
         self._snap_at = self.clock.time()
         self._snap_self = s.get("self")
+        self._snap_seen = s.get("entities")     # whom a monster cast in the field log came from
         map_info = s.get("map")
         map_data: dict[str, Any] = map_info if jsonio.is_object(map_info) else {}
         self._snap_map_id = int(map_data["id"]) if isinstance(map_data.get("id"), int) else None
