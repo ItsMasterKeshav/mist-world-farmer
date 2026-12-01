@@ -115,6 +115,9 @@ msgstr "Bugün a&lınan (oyun günü, 00:00 GMT'den beri):"
 msgid "&Browse"
 msgstr "Gözat (&B)"
 
+msgid "&Buy what is still missing at the market"
+msgstr ""
+
 msgid "&Call them by their name"
 msgstr "Onlara adlarıyla hitap et (&C)"
 
@@ -235,6 +238,10 @@ msgstr "&E-posta adresi:"
 msgid "&Enabled"
 msgstr "&Etkin"
 
+msgid ""
+"&End a line as soon as one of these grades comes (a normal recipe makes any grade):"
+msgstr ""
+
 msgid "&End:"
 msgstr "Bitiş: (&E)"
 
@@ -352,6 +359,9 @@ msgstr ""
 msgid "&History"
 msgstr "Geçmiş (&H)"
 
+msgid "&How many (0: as many as it can):"
+msgstr ""
+
 msgid "&How many:"
 msgstr "Kaç tane: (&H)"
 
@@ -375,6 +385,9 @@ msgstr ""
 
 msgid "&Items to buy (the market's collections):"
 msgstr "&Alınacak eşyalar (pazarın koleksiyonları):"
+
+msgid "&Keep a piece with a bonus, whatever its grade"
+msgstr ""
 
 msgid "&Keep at least this many of each gem and level:"
 msgstr ""
@@ -456,6 +469,9 @@ msgid "&Map:"
 msgstr "Harita: (&M)"
 
 msgid "&Market searcher and buyer"
+msgstr ""
+
+msgid "&Material:"
 msgstr ""
 
 msgid "&Messages"
@@ -562,6 +578,9 @@ msgstr ""
 msgid "&Pick from monsters near me"
 msgstr "Yakınımdaki canavarlardan seç (&P)"
 
+msgid "&Piece:"
+msgstr ""
+
 msgid "&Place:"
 msgstr "Yer: (&P)"
 
@@ -588,6 +607,9 @@ msgid "&Protection runes (a failure keeps the level):"
 msgstr "Koruma rünleri (başarısızlıkta seviye korunur) (&P):"
 
 msgid "&Publish"
+msgstr ""
+
+msgid "&Quality of the recipe:"
 msgstr ""
 
 msgid "&Quick guide"
@@ -748,6 +770,9 @@ msgstr "Fil&treyi dene"
 msgid "&Then:"
 msgstr "Sonra: (&T)"
 
+msgid "&Throw away the pieces of these grades as they come:"
+msgstr ""
+
 msgid "&Throw away:"
 msgstr "A&tılacaklar:"
 
@@ -765,6 +790,9 @@ msgstr "Zaman (saa&t:dakika):"
 
 msgid "&Time limit"
 msgstr "Zaman sınırı (&T)"
+
+msgid "&To craft, top to bottom:"
+msgstr ""
 
 msgid "&Tools"
 msgstr "Araçlar (&T)"
@@ -991,6 +1019,9 @@ msgstr "Bu yer için bir ad:"
 msgid "A no-go circle of {r} tiles around {x}, {y} added."
 msgstr ""
 
+msgid "A piece to add"
+msgstr ""
+
 msgid "A plan named {name} already exists. Replace it?"
 msgstr "{name} adlı bir plan zaten mevcut. Değiştirilsin mi?"
 
@@ -1022,6 +1053,9 @@ msgid "A team dungeon: the game lets in groups of 2 to 3 players."
 msgstr "Takım zindanı: Oyun 2 ila 3 oyunculu gruplara izin verir."
 
 msgid "A&dd a target"
+msgstr ""
+
+msgid "A&dd to the list"
 msgstr ""
 
 msgid "A&dd..."
@@ -1129,6 +1163,9 @@ msgstr ""
 
 msgid "Add at least one farming spot."
 msgstr "En az bir farm noktası ekle."
+
+msgid "Add at least one piece to the list."
+msgstr ""
 
 msgid "Add new filter"
 msgstr "Yeni filtre ekle"
@@ -1538,6 +1575,9 @@ msgstr "Tuşu değiştir"
 msgid "Change target mode"
 msgstr "Hedef modunu değiştir"
 
+msgid "Change the &number"
+msgstr ""
+
 msgid "Change them in File, Keyboard shortcuts, or in {file}."
 msgstr ""
 "Bunları Dosya, Klavye kısayolları içinde ya da {file} dosyasında değiştirin."
@@ -1714,6 +1754,9 @@ msgstr "Şehir"
 
 msgid "City squares"
 msgstr "Şehir meydanları"
+
+msgid "Cl&ass:"
+msgstr ""
 
 msgid "Cl&ear"
 msgstr "T&emizle"
@@ -1971,6 +2014,12 @@ msgstr "Yapamadım."
 msgid "Cra&ftsman:"
 msgstr "Usta (&F):"
 
+msgid "Craft e&quipment"
+msgstr ""
+
+msgid "Craft equipment"
+msgstr ""
+
 msgid "Craftsman and selling"
 msgstr ""
 
@@ -2146,6 +2195,9 @@ msgstr "Karakter ayarlarını dışa aktar (&X)"
 msgid "Each from its own recipe"
 msgstr ""
 
+msgid "Each piece"
+msgstr ""
+
 msgid "Each piece, &on average:"
 msgstr ""
 
@@ -2172,6 +2224,9 @@ msgstr "Programı düzenle"
 
 msgid "Elite"
 msgstr "Elit"
+
+msgid "Empty the l&ist"
+msgstr ""
 
 msgid "Enable Team Monster Hunting"
 msgstr ""
@@ -2264,6 +2319,12 @@ msgstr "Ekipman"
 
 msgid "Equipment Enhancer"
 msgstr "Ekipman Geliştirici"
+
+msgid "Equipment Maker"
+msgstr ""
+
+msgid "Equipment Maker and spending"
+msgstr ""
 
 msgid "Equipment picked up while farming: throw away these rarities"
 msgstr ""
@@ -3189,6 +3250,9 @@ msgid ""
 msgstr ""
 "Diğer programların oyunda tuşlara basmasına izin ver (NVDA Remote, oyun kumandası eşleyici) (&K)"
 
+msgid "Level {level} {cls}, {piece}, {quality}: {count}"
+msgstr ""
+
 msgid "Levels gained: {n}, now level {level}"
 msgstr "Kazanılan seviye: {n}, şimdi seviye {level}"
 
@@ -3200,6 +3264,9 @@ msgstr "&Pazarda fiyatı sınırla"
 
 msgid "Limits"
 msgstr "Sınırlar"
+
+msgid "List"
+msgstr ""
 
 msgid "Listed"
 msgstr ""
@@ -3377,6 +3444,9 @@ msgstr ""
 msgid "Materials"
 msgstr ""
 
+msgid "Materials for &one, and what your bag had at the last scan:"
+msgstr ""
+
 msgid "Medals"
 msgstr ""
 
@@ -3424,6 +3494,9 @@ msgid "Minutes:"
 msgstr "Dakika:"
 
 msgid "Missing Bloods and Pelts"
+msgstr ""
+
+msgid "Missing materials"
 msgstr ""
 
 msgid "Mist World"
@@ -3486,6 +3559,15 @@ msgid ""
 "Morality is {n} (a black name): a death can cost worn gear, so the XP loser won't run"
 msgstr ""
 "Ahlak {n} (kara isim): ölüm giyilen ekipmana mal olabilir, bu yüzden XP kaybettirici çalışmaz"
+
+msgid "Most gold c&oins on materials in one run (0: no limit):"
+msgstr ""
+
+msgid "Most gold coins a &piece (0: any price):"
+msgstr ""
+
+msgid "Most gold coins a piece at the market"
+msgstr ""
 
 msgid ""
 "Most gold coins a piece at the market (0: the cheapest first, any price)"
@@ -3775,6 +3857,9 @@ msgstr ""
 msgid "Normal"
 msgstr "Normal"
 
+msgid "Normal (any grade, crude to legendary)"
+msgstr ""
+
 msgid "North edge (y):"
 msgstr "Kuzey kenarı (y):"
 
@@ -3789,6 +3874,9 @@ msgstr ""
 
 msgid "Not logged in."
 msgstr "Giriş yapılmadı."
+
+msgid "Not read in the game yet: the bot reads the real recipe at the artisan."
+msgstr ""
 
 msgid "Not read yet"
 msgstr "Henüz okunmadı"
@@ -4212,6 +4300,9 @@ msgstr "Önceki eşya"
 msgid "Previous panel"
 msgstr "Önceki panel"
 
+msgid "Prices &kept:"
+msgstr ""
+
 msgid "Private channel"
 msgstr "Özel kanal"
 
@@ -4276,6 +4367,9 @@ msgstr ""
 
 msgid "Put the pet &away when the run ends"
 msgstr "Ç&alışma bitince evcil hayvanı geri çağır"
+
+msgid "Put the pieces kept into the town st&orehouse"
+msgstr ""
 
 msgid ""
 "Put the potions made into the town st&orehouse, then make more, a bagful at a time (your numbers then count the storehouse too)"
@@ -4376,6 +4470,9 @@ msgid "Release notes"
 msgstr ""
 
 msgid "Remem&ber this item"
+msgstr ""
+
+msgid "Remo&ve"
 msgstr ""
 
 msgid "Remove"
@@ -4533,6 +4630,9 @@ msgstr "Çalışmalar: {n}"
 
 msgid "S&can now"
 msgstr "Şimdi tara (&C)"
+
+msgid "S&et that price"
+msgstr ""
 
 msgid "S&hared with:"
 msgstr ""
@@ -5124,6 +5224,10 @@ msgstr "Bozuk ekipma&n onarılamazsa dur"
 msgid "Stop so I can take over"
 msgstr "Dur, kontrolü ben alayım"
 
+msgid ""
+"Stop the &whole run when a piece with a bonus comes (else it is said and the list goes on)"
+msgstr ""
+
 msgid "Stop the bot first."
 msgstr "Önce botu durdur."
 
@@ -5216,8 +5320,14 @@ msgstr "Malzemeler: {added} eklendi, {same} zaten vardı"
 msgid "System message"
 msgstr ""
 
+msgid "Take every piece off the list?"
+msgstr ""
+
 msgid "Take their commands while the game &window is in front"
 msgstr "Oyun penceresi öndeyken de komutlarını al (&W)"
+
+msgid "Take them out of the town &storehouse"
+msgstr ""
 
 msgid "Taken out of the storehouse:"
 msgstr "Depodan alınanlar:"
@@ -6790,6 +6900,9 @@ msgid "arrived on {map} at {x},{y} - planning the way on from here"
 msgstr ""
 "{map} haritasına {x},{y} konumunda varıldı - yol buradan yeniden planlanıyor"
 
+msgid "as many as it can"
+msgstr ""
+
 msgid "as much as is worth it (the bot decides the goal and the deaths)"
 msgstr ""
 
@@ -6894,6 +7007,9 @@ msgid "before farming"
 msgstr "farmdan önce"
 
 msgid "belts"
+msgstr ""
+
+msgid "blacksmith"
 msgstr ""
 
 msgid "blocks are nested too deeply (over {max})"
@@ -7245,8 +7361,14 @@ msgstr "{skill} kullanılamadı ({why}) - 5 dakika sonra yeniden denenecek"
 msgid "couldn't change these medals: {names}"
 msgstr ""
 
+msgid "couldn't choose {piece} on the {who}'s list"
+msgstr ""
+
 msgid "couldn't confirm the repair with a {tool} - not marked repaired"
 msgstr "{tool} ile onarım doğrulanamadı - onarılmış sayılmadı"
+
+msgid "couldn't confirm {piece}"
+msgstr ""
 
 msgid "couldn't finish at the game's end: {err}"
 msgstr "oyun tarafında bitirilemedi: {err}"
@@ -7348,6 +7470,10 @@ msgstr ""
 
 msgid "couldn't put {pet} away; keeping it out"
 msgstr "{pet} geri çağrılamadı; dışarıda kalıyor"
+
+msgid ""
+"couldn't reach the gang's Equipment Maker; going to the nearest city's blacksmith"
+msgstr ""
 
 msgid ""
 "couldn't reach the {who} of the gang {gang}; going to the nearest city's"
@@ -7456,6 +7582,19 @@ msgstr "teleferiğin kapısına yürünemedi ({why}) - dışarı çıkarılmayı
 msgid "couldn't {what} the experience card: {why} - trying again in a minute"
 msgstr ""
 "deneyim kartı için şu yapılamadı: {what}: {why} - bir dakika sonra yeniden denenecek"
+
+msgid ""
+"craft equipment done: {n} pieces made ({grades}), {fees} arnebia in fees, {gold} gold coins on materials, {thrown} thrown away, {stored} into the storehouse"
+msgstr ""
+
+msgid "crafted {piece}: {grade} ({fee} arnebia)"
+msgstr ""
+
+msgid "crafting equipment"
+msgstr ""
+
+msgid "crafting {piece} ({quality}), {count}"
+msgstr ""
 
 msgid "critical"
 msgstr "kritik"
@@ -7570,6 +7709,9 @@ msgstr "ekipman geliştiriliyor"
 
 msgid "entrance unknown"
 msgstr "giriş bilinmiyor"
+
+msgid "equipment pieces"
+msgstr ""
 
 msgid "error"
 msgstr "hata"
@@ -8010,6 +8152,9 @@ msgid ""
 msgstr ""
 "keep_level, sonraki seviyenin hâlâ istemesi gereken deneyimi alır, 0 ile {most} arası: {what}"
 
+msgid "kept for its bonus: {piece}"
+msgstr ""
+
 msgid "kept in the bag, as their rules say: {list}"
 msgstr "kurallarının dediği gibi çantada tutuldu: {list}"
 
@@ -8441,6 +8586,9 @@ msgstr "{map} yakınında canavarsız harita yok"
 msgid "no market list yet - press Refresh the market list"
 msgstr ""
 
+msgid "no materials left for {piece}: {needs} each"
+msgstr ""
+
 msgid "no menu entry like \"{want}\""
 msgstr "\"{want}\" gibi bir menü girdisi yok"
 
@@ -8530,6 +8678,9 @@ msgstr "böyle bir iş yok: {names} (olanlar: {all})"
 
 msgid "no such dungeon: {name} (there are: {all})"
 msgstr "böyle bir zindan yok: {name} (olanlar: {all})"
+
+msgid "no such recipe in the list: {piece}"
+msgstr ""
 
 msgid ""
 "no village with a guard to fight nearby - dying at the nearest guard instead"
@@ -8654,6 +8805,9 @@ msgid ""
 "not enough shards or spare arnebia for a Level {lv} {kind} Enhance Crystal ({need} shards, fee {fee})"
 msgstr ""
 "Seviye {lv} {kind} Geliştirme Kristali için yeterli parça ya da boşta arnebia yok ({need} parça, ücret {fee})"
+
+msgid "not enough spare arnebia for {piece}: {fee} each, {keep} kept back"
+msgstr ""
 
 msgid "not enough spare arnebia to break {item} (fee {fee} each)"
 msgstr ""
@@ -8799,6 +8953,9 @@ msgstr "bugün toplanacak bir şey yok"
 
 msgid ""
 "nothing to manage: tick taking requests or removing offline members on the Team tab"
+msgstr ""
+
+msgid "nothing was crafted (check only)"
 msgstr ""
 
 msgid "now (waiting to start)"
@@ -9278,6 +9435,9 @@ msgstr "kısa döngü"
 msgid "short of supplies for the dungeon: {what}"
 msgstr "zindan için eksik sarf malzemesi: {what}"
 
+msgid "short of {what}"
+msgstr ""
+
 msgid "shortcuts.txt couldn't be read ({err}): the default shortcuts are used."
 msgstr "shortcuts.txt okunamadı ({err}): varsayılan kısayollar kullanılıyor."
 
@@ -9443,6 +9603,9 @@ msgstr ""
 
 msgid "stopped: {why}"
 msgstr "durduruldu: {why}"
+
+msgid "stopping as asked: {piece} came with a bonus"
+msgstr ""
 
 msgid "stops healing"
 msgstr "iyileşmeyi durdurur"
@@ -9857,6 +10020,9 @@ msgstr "çanta daha fazlası için çok ağır"
 msgid "the bag is too heavy to break any more: make room and start again"
 msgstr ""
 
+msgid "the bag is too heavy to craft more"
+msgstr ""
+
 msgid "the bag is too heavy, and the buyers took nothing"
 msgstr "çanta çok ağır ve alıcılar hiçbir şey almadı"
 
@@ -9961,6 +10127,10 @@ msgstr "bağış gerçekleşmedi: {why}"
 msgid "the drop time is nearly used up ({m} min left) - not starting to farm"
 msgstr "ganimet süresi neredeyse bitti ({m} dk kaldı) - farma başlanmıyor"
 
+msgid ""
+"the fee or the materials went but no new piece showed - stopping; look in the bag"
+msgstr ""
+
 msgid "the fees come to {total} arnebia; {spare} is spare"
 msgstr ""
 
@@ -9974,6 +10144,9 @@ msgstr ""
 "füzyon canavarı {secs} sn bekliyor: oyun ölümden bu kadar kısa süre sonra izin vermiyor"
 
 msgid "the game asked another price ({words})"
+msgstr ""
+
+msgid "the game asks other materials for {piece} than the bot's list: {needs}"
 msgstr ""
 
 msgid ""
@@ -10045,6 +10218,9 @@ msgstr "oyun sayıyı kabul etmedi"
 msgid "the game didn't take the team name {name}"
 msgstr ""
 
+msgid "the game didn't take {name} to throw away: {why}"
+msgstr ""
+
 msgid "the game didn't throw {item} away - see logs\\dialogs.log"
 msgstr "oyun {item} eşyasını atmadı - bkz. logs\\dialogs.log"
 
@@ -10090,6 +10266,10 @@ msgstr ""
 
 msgid "the game said: {lines}"
 msgstr "oyun dedi ki: {lines}"
+
+msgid ""
+"the game says the materials are short though the bag has them: that line stops"
+msgstr ""
 
 msgid "the game says the payer's level is too low for {item}"
 msgstr ""
@@ -10233,6 +10413,9 @@ msgid "the last trip for {item} got none, and nothing has changed since"
 msgstr ""
 "{item} için son yolculuk hiç getirmedi ve o zamandan beri bir şey değişmedi"
 
+msgid "the level {level} list didn't come up"
+msgstr ""
+
 msgid "the limit of {most} deaths will stop the run before that"
 msgstr ""
 
@@ -10364,6 +10547,9 @@ msgstr "açık menü: {what}"
 msgid "the open menu isn't the Shard Market's list"
 msgstr "açık menü Parça pazarının listesi değil"
 
+msgid "the page to confirm {piece} didn't come up"
+msgstr ""
+
 msgid "the payer can't pay for another piece"
 msgstr ""
 
@@ -10452,6 +10638,12 @@ msgstr ""
 msgid "the storehouse"
 msgstr "depo"
 
+msgid "the storehouse didn't list the piece to put in - kept in the bag"
+msgstr ""
+
+msgid "the storehouse didn't offer to take equipment"
+msgstr ""
+
 msgid "the storehouse has no {item}"
 msgstr "depoda {item} yok"
 
@@ -10482,6 +10674,9 @@ msgstr ""
 
 msgid ""
 "the storehouse took {put} of the {n} {gem}: storing gems is off for the rest of this job"
+msgstr ""
+
+msgid "the storehouse's equipment storage is full: the pieces stay in the bag"
 msgstr ""
 
 msgid "the storehouse, then the Shard Market"
@@ -10559,6 +10754,12 @@ msgstr "{cell} üzerindeki geçiş hâlâ kapalı - aşaması henüz temizlenmed
 msgid "the whole market"
 msgstr ""
 
+msgid "the {cls} list didn't come up"
+msgstr ""
+
+msgid "the {cls} recipes didn't come up"
+msgstr ""
+
 msgid "the {item} on key {key} are used up"
 msgstr "{key} tuşundaki {item} tükendi"
 
@@ -10619,6 +10820,12 @@ msgid ""
 "the {tool} only repairs gear up to level {limit}, and this character is level {level}"
 msgstr ""
 "{tool} yalnızca {limit}. seviyeye kadar ekipman onarır, bu karakter ise {level}. seviye"
+
+msgid "the {who} didn't offer to craft equipment"
+msgstr ""
+
+msgid "the {who} doesn't list {piece} ({quality}) for {cls} at level {level}"
+msgstr ""
 
 msgid "there are no team applications waiting"
 msgstr "bekleyen takım başvurusu yok"
@@ -10690,6 +10897,9 @@ msgstr "{cell} üzerindeki ışınlanmadan geçerek"
 
 msgid "throwing away {n} {item} (the bag manager says so)"
 msgstr "{n} {item} atılıyor (çanta yöneticisi öyle diyor)"
+
+msgid "tidying up after crafting failed: {why}"
+msgstr ""
 
 msgid "to {name}"
 msgstr "{name} kişisine"
@@ -11267,6 +11477,9 @@ msgid ""
 msgstr ""
 "{item}: oyun henüz ne kadar iyileştirdiğini göstermedi. Aşağıya kendi sayılarını yazana kadar bot, {what} %{pct} altındayken ve en fazla {secs} saniyede bir onu içer."
 
+msgid "{item}: {n} gold coins"
+msgstr ""
+
 msgid "{item}: {n} used x {price} = {cost} arnebia"
 msgstr "{item}: {n} kullanıldı x {price} = {cost} arnebia"
 
@@ -11766,6 +11979,12 @@ msgstr ""
 msgid "{n} {gem} went into the storehouse"
 msgstr ""
 
+msgid "{n} {item} (you had {have})"
+msgstr ""
+
+msgid "{n} {item} stay in the bag"
+msgstr ""
+
 msgid "{n} {item} still missing"
 msgstr ""
 
@@ -11822,6 +12041,18 @@ msgstr "{pet}: bugün ücretsiz yeniden doğuş kalmadı"
 
 msgid "{pet}: {n} free rebirths, assets {before} -> {after}"
 msgstr "{pet}: {n} ücretsiz yeniden doğuş, değer {before} -> {after}"
+
+msgid "{piece} ({quality}): {fee} arnebia; needs {needs}; the bag makes {n}"
+msgstr ""
+
+msgid "{piece} came {grade}: that line is done"
+msgstr ""
+
+msgid "{piece} didn't come and nothing was taken"
+msgstr ""
+
+msgid "{piece} has a bonus: {bonus}"
+msgstr ""
 
 msgid "{player} at the {area}"
 msgstr ""

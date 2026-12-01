@@ -111,7 +111,7 @@ This is where you control your farming runs. It shows:
 
 Each game in the Games list has its own menu. Select the game and press the **Applications** key or **Shift+F10**, or right-click it. The menu has three submenus:
 
-- **Tools:** Gem Maker, Gem Breaker, Potion Maker, Equipment Enhancer, Daily chores, Gathering, Dungeons, Sell the collection now, Sell shards now, Clean the bag now, Store items now, Restock now, and Update shard prices.
+- **Tools:** Gem Maker, Gem Breaker, Potion Maker, Craft equipment, Equipment Enhancer, Daily chores, Gathering, Dungeons, Sell the collection now, Sell shards now, Clean the bag now, Store items now, Restock now, and Update shard prices.
 - **Character:** Settings, Bag and supplies, Scan now, Another character, Export character settings, and Import character settings. Fighting, pets, equipment choices and other character preferences stay inside their existing settings windows.
 - **Run:** Start, Stop, Pause or go on, Stop every bot, Walk to a dungeon or map, Schedules, Results, and Speak the results.
 
@@ -1164,6 +1164,20 @@ Open **Tools, Potion Maker** or press **Ctrl+Shift+O**. It uses the Pharmacist i
 - **Put the potions made into the town storehouse**: then it works a bagful at a time: it fills the bag with Bloods and Pelts up to its full mark (Character settings, the bag's full mark), makes and fuses, puts the potions in the storehouse and goes again until your numbers are there. Your numbers then count what the storehouse holds too, and the potions you had in the bag before stay in the bag. Making and fusing still work when the bag is over its full mark: only the materials brought in are held to it.
 
 **Check only** walks to the Pharmacist, reads the real fees and says what it would make, fuse and buy, without spending anything.
+
+### Craft equipment
+
+Open **Tools, Craft equipment** or press **Ctrl+Shift+Q**. It crafts a list of equipment pieces at the **Equipment Maker** in a gang base's outer hall (your own gang's, or another gang's by its name) or at the nearest city's blacksmith. Every gang has its own fees and they are always lower than a city's, so the gang is the default; the city is used when the gang's can't be reached.
+
+- **List**: choose the level (30 to 100), the class, the piece and the quality of the recipe, how many (0: as many as there are materials for), and **Add to the list**. The list is crafted from top to bottom; change a line's number, move it up or down, or take it off. The materials one piece needs are shown with what your bag had at the last scan.
+- **Quality of the recipe**: a sophisticated, perfect or rare recipe always makes that grade; a normal one makes any grade, crude to legendary, which is how players hunt for a legendary piece.
+- **Materials**: take what is missing out of the town storehouse, buy what is still missing at the market (cheapest lots first, never above the most a piece you set for that material, and never above the run's gold limit), or both. When the bag runs out the bot brings another bagful and goes on. When the list is done (not when you stop it), the materials that came into the bag during the run and weren't used go back into the storehouse, if taking them out of it is ticked (if it is full they stay in the bag).
+- **Each piece**: throw away the grades you tick as they come; **Keep a piece with a bonus** keeps any piece with a bonus, whatever its grade (a piece whose bonus the game didn't tell is kept too, never thrown blind); put the pieces kept into the town storehouse. **End a line** when one of the grades you tick comes (for a normal recipe), and, if you want, **stop the whole run** when a piece with a bonus comes. Otherwise a piece with a bonus is said and the list goes on (kept when **Keep a piece with a bonus** is ticked); the summary at the end names each one.
+- Arnebia below your reserve is never spent. Each fee is read on the artisan's own page before anything is spent, the materials are checked in the bag before confirming, and only pieces crafted in this run are ever thrown away or stored.
+
+The bot walks the artisan's menus by their commands, not by their words. Recipes it hasn't read in the game yet come from a player's notes; at the artisan it finds them by their materials and remembers the game's own (in `profiles\_learned_craft_recipes.json`).
+
+**Check only** walks to the artisan, reads each line's fee and says how many pieces the bag makes, without crafting or buying anything.
 
 ### Equipment Enhancer
 

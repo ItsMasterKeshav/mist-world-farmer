@@ -838,6 +838,8 @@ If you've configured these tools in Uncle Farmer, you can run them directly from
     gem_breaker check  only look: say what would be broken, break nothing
     potion_maker       make and fuse potions as set up in Tools, Potion Maker
     potion_maker check only look: read the Pharmacist's fees, make and buy nothing
+    craft_equipment    craft the list set up in Tools, Craft equipment
+    craft_equipment check  only look: read each line's fee at the artisan, craft and buy nothing
     enhance            run the Equipment Enhancer as set up in Tools
     enhance check      only look
 

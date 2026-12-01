@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+**Tools, Craft equipment** (Ctrl+Shift+Q)
+
+- Crafts a list of equipment pieces, top to bottom, at your gang's Equipment Maker (another gang's
+  by its name, or the nearest city's blacksmith; gangs are always cheaper): the level, the class,
+  the piece, the quality of the recipe and how many (0: as many as there are materials for). The
+  menus are walked by their commands, not their words; each fee is read before anything is spent,
+  and arnebia below your reserve is never touched.
+- Missing materials come out of the town storehouse and from the market (cheapest first, a most
+  price for each material and a gold limit for the run), a bagful at a time; when the list is done,
+  what came into the bag and wasn't used goes back into the storehouse (when it supplied them).
+- Each new piece is judged on its own: the grades you tick are thrown away, a piece with a bonus is
+  kept (and one whose bonus the game didn't tell), the pieces kept can go into the storehouse; a
+  line can end when a grade you hunt for comes (a normal recipe makes any grade, crude to
+  legendary), and the run can stop at a bonus if you want. Pieces you had before are never touched.
+- The recipes come with the bot (read in the game for levels 30 to 60 and some classes above, the
+  rest from a player's notes, found at the artisan by their materials and remembered). Check only
+  reads the fees and spends nothing. Script command: `craft_equipment [check]`.
+
 **Field log: the monster skills that strike us, and every stuck walk**
 
 - The field log (`logs\field-<day>.jsonl`, in Help, Prepare a report) has a line for every monster
