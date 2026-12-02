@@ -8277,6 +8277,9 @@ msgstr "no jogo de {who}"
 msgid "it didn't start"
 msgstr "não iniciou"
 
+msgid "it never ended ({step})"
+msgstr "nunca terminou ({step})"
+
 msgid ""
 "it's {time} - the day's farming is over (the drop time resets at {reset})"
 msgstr ""
@@ -9744,6 +9747,9 @@ msgstr "ainda faltando após o reabastecimento: {what}"
 msgid "still short of: {what}"
 msgstr ""
 
+msgid "still waiting for the game: {why}"
+msgstr "ainda esperando o jogo: {why}"
+
 msgid "stocked {n} of the {want} {shard} in the storehouse"
 msgstr ""
 
@@ -10040,6 +10046,9 @@ msgstr "o Chefe do salão interno não oferece doações"
 msgid "the Highland Entrance offers no Occupied Highlands"
 msgstr "a Entrada das Terras Altas não oferece Terras Altas ocupadas"
 
+msgid "the PC's clock is wrong: set it, then start again"
+msgstr "o relógio do PC está errado: acerte-o e comece de novo"
+
 msgid "the PK mode can't be changed on {map} - looking for guards elsewhere"
 msgstr ""
 "não é possível alterar o modo PK em {map} — procurando guardas em outro local"
@@ -10157,6 +10166,9 @@ msgstr "a lista do Soul Storehouse não abriu - nada foi retirado"
 msgid "the Soul Storehouse's menu didn't open"
 msgstr "o menu do Soul Storehouse não abriu"
 
+msgid "the account is banned or may not log in"
+msgstr "a conta está banida ou não pode entrar"
+
 msgid "the agent can't read menus by layout (agent {n} or newer needed)"
 msgstr ""
 "o agente não consegue ler menus pelo layout (é necessário o agente {n} ou mais recente)"
@@ -10264,6 +10276,9 @@ msgstr "o melhor mapa para o nível {level}: {map}"
 
 msgid "the cable car has arrived - out through its door"
 msgstr "o teleférico chegou - saindo pela porta"
+
+msgid "the character"
+msgstr "o personagem"
 
 msgid "the character didn't leave the game"
 msgstr "o personagem não saiu do jogo"
@@ -10439,6 +10454,9 @@ msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
 "o jogo está usando uma versão antiga do agente Uncle Farmer — reinicie o Mist World para carregar a nova versão"
+
+msgid "the game is too old: update Mist World"
+msgstr "o jogo está muito antigo: atualize o Mist World"
 
 msgid "the game isn't running with the agent"
 msgstr "o jogo não está executando com o agente"
@@ -10815,8 +10833,17 @@ msgstr ""
 msgid "the run's place is kept: it can carry on from there"
 msgstr "o ponto da execução foi guardado: ela pode continuar dali"
 
+msgid "the saved account was refused: log in to it by hand once"
+msgstr "a conta salva foi recusada: entre nela manualmente uma vez"
+
 msgid "the script is too long (over {max} characters)"
 msgstr "o script é longo demais (mais de {max} caracteres)"
+
+msgid "the server ended the connection: {why}"
+msgstr "o servidor encerrou a conexão: {why}"
+
+msgid "the server refuses this PC"
+msgstr "o servidor recusa este PC"
 
 msgid "the setting menu didn't open"
 msgstr "o menu de configurações não abriu"
@@ -11965,11 +11992,25 @@ msgstr "{name} já estava falando."
 msgid "{name} was last seen on {map} at {x}, {y} - looking there"
 msgstr "{name} foi visto pela última vez em {map} em {x}, {y} — procurando lá"
 
+msgid ""
+"{name} was logged in from somewhere else again: trying to take it back in {n} minutes"
+msgstr ""
+"{name} foi conectado de outro lugar de novo: nova tentativa de retomá-lo em {n} minutos"
+
+msgid "{name} was logged in from somewhere else, and the day's farming is over"
+msgstr "{name} foi conectado de outro lugar, e o farm do dia terminou"
+
+msgid "{name} was logged in from somewhere else: taking it back"
+msgstr "{name} foi conectado de outro lugar: retomando"
+
 msgid "{name} was taken by someone else - next one"
 msgstr "{name} foi escolhido por outra pessoa — tentando o próximo"
 
 msgid "{name} went to {map} - going too"
 msgstr "{name} foi para {map} — indo também"
+
+msgid "{name}'s account is played in another game on this PC"
+msgstr "a conta de {name} está em uso em outro jogo neste PC"
 
 msgid "{name}'s game is back on line by itself: carrying on in it"
 msgstr "o jogo de {name} voltou a ficar online sozinho: continuando nele"

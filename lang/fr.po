@@ -8342,6 +8342,9 @@ msgstr "dans le jeu de {who}"
 msgid "it didn't start"
 msgstr "la partie n'a pas démarré"
 
+msgid "it never ended ({step})"
+msgstr "elle n'a jamais abouti ({step})"
+
 msgid ""
 "it's {time} - the day's farming is over (the drop time resets at {reset})"
 msgstr ""
@@ -9818,6 +9821,9 @@ msgstr "toujours en manque après le réapprovisionnement : {what}"
 msgid "still short of: {what}"
 msgstr "il manque encore : {what}"
 
+msgid "still waiting for the game: {why}"
+msgstr "toujours en attente du jeu : {why}"
+
 msgid "stocked {n} of the {want} {shard} in the storehouse"
 msgstr ""
 
@@ -10117,6 +10123,9 @@ msgstr "le Head of inner hall ne propose aucun don"
 msgid "the Highland Entrance offers no Occupied Highlands"
 msgstr "la Highland Entrance ne propose aucun Occupied Highlands"
 
+msgid "the PC's clock is wrong: set it, then start again"
+msgstr "l'horloge du PC est fausse : la régler, puis relancer"
+
 msgid "the PK mode can't be changed on {map} - looking for guards elsewhere"
 msgstr ""
 "le mode PK ne peut pas être changé sur {map} - recherche de gardes ailleurs"
@@ -10234,6 +10243,9 @@ msgstr "la liste du Soul Storehouse ne s'est pas ouverte - rien n'a été pris"
 msgid "the Soul Storehouse's menu didn't open"
 msgstr "le menu du Soul Storehouse ne s'est pas ouvert"
 
+msgid "the account is banned or may not log in"
+msgstr "le compte est banni ou n'a pas le droit de se connecter"
+
 msgid "the agent can't read menus by layout (agent {n} or newer needed)"
 msgstr ""
 "l'agent ne sait pas lire les menus par leur disposition (agent {n} ou plus récent requis)"
@@ -10341,6 +10353,9 @@ msgstr "la meilleure carte pour le niveau {level} : {map}"
 
 msgid "the cable car has arrived - out through its door"
 msgstr "le téléphérique est arrivé - sortie par sa porte"
+
+msgid "the character"
+msgstr "le personnage"
 
 msgid "the character didn't leave the game"
 msgstr "le personnage n'a pas quitté le jeu"
@@ -10519,6 +10534,9 @@ msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
 "le jeu utilise un ancien agent d'Uncle Farmer - redémarrez Mist World pour charger le nouveau"
+
+msgid "the game is too old: update Mist World"
+msgstr "le jeu est trop ancien : mettre à jour Mist World"
 
 msgid "the game isn't running with the agent"
 msgstr "le jeu ne tourne pas avec l'agent"
@@ -10902,8 +10920,17 @@ msgstr ""
 msgid "the run's place is kept: it can carry on from there"
 msgstr "l'endroit où en est la partie est gardé : elle pourra reprendre de là"
 
+msgid "the saved account was refused: log in to it by hand once"
+msgstr "le compte enregistré a été refusé : s'y connecter une fois à la main"
+
 msgid "the script is too long (over {max} characters)"
 msgstr "le script est trop long (plus de {max} caractères)"
+
+msgid "the server ended the connection: {why}"
+msgstr "le serveur a coupé la connexion : {why}"
+
+msgid "the server refuses this PC"
+msgstr "le serveur refuse ce PC"
 
 msgid "the setting menu didn't open"
 msgstr "le menu des réglages ne s'est pas ouvert"
@@ -12057,11 +12084,26 @@ msgstr "{name} parlait déjà."
 msgid "{name} was last seen on {map} at {x}, {y} - looking there"
 msgstr "{name} vu en dernier sur {map} en {x}, {y} : recherche là-bas"
 
+msgid ""
+"{name} was logged in from somewhere else again: trying to take it back in {n} minutes"
+msgstr ""
+"{name} a encore été pris par une connexion ailleurs : nouvel essai de reprise dans {n} minutes"
+
+msgid "{name} was logged in from somewhere else, and the day's farming is over"
+msgstr ""
+"{name} a été pris par une connexion ailleurs, et le farming du jour est terminé"
+
+msgid "{name} was logged in from somewhere else: taking it back"
+msgstr "{name} a été pris par une connexion ailleurs : reprise en cours"
+
 msgid "{name} was taken by someone else - next one"
 msgstr "{name} a été pris par quelqu'un d'autre - au suivant"
 
 msgid "{name} went to {map} - going too"
 msgstr "{name} est allé sur {map} : le bot y va aussi"
+
+msgid "{name}'s account is played in another game on this PC"
+msgstr "le compte de {name} est utilisé dans un autre jeu sur ce PC"
 
 msgid "{name}'s game is back on line by itself: carrying on in it"
 msgstr ""

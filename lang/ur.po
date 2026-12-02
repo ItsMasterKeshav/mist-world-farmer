@@ -8289,6 +8289,9 @@ msgstr "{who} ke game mein"
 msgid "it didn't start"
 msgstr "yeh shuru nahi hua"
 
+msgid "it never ended ({step})"
+msgstr "yeh kabhi khatam nahi hua ({step})"
+
 msgid ""
 "it's {time} - the day's farming is over (the drop time resets at {reset})"
 msgstr ""
@@ -9763,6 +9766,9 @@ msgstr "restock ke baad bhi kami hai: {what}"
 msgid "still short of: {what}"
 msgstr "abhi bhi kam: {what}"
 
+msgid "still waiting for the game: {why}"
+msgstr "ab bhi game ka intezar hai: {why}"
+
 msgid "stocked {n} of the {want} {shard} in the storehouse"
 msgstr ""
 
@@ -10060,6 +10066,9 @@ msgstr "andarune hall ka sardar chanda nahi le raha"
 msgid "the Highland Entrance offers no Occupied Highlands"
 msgstr "Highland Entrance par Occupied Highlands nahi hai"
 
+msgid "the PC's clock is wrong: set it, then start again"
+msgstr "PC ki ghari ghalat hai: use theek karein, phir dobara shuru karein"
+
 msgid "the PK mode can't be changed on {map} - looking for guards elsewhere"
 msgstr ""
 "{map} par PK mode badla nahi ja sakta - kahin aur guards dhoond rahe hain"
@@ -10177,6 +10186,9 @@ msgstr "Soul Storehouse ki fehrist nahi khuli - kuch nahi liya gaya"
 msgid "the Soul Storehouse's menu didn't open"
 msgstr "Soul Storehouse ka menu nahi khula"
 
+msgid "the account is banned or may not log in"
+msgstr "account banned hai ya use login ki ijazat nahi"
+
 msgid "the agent can't read menus by layout (agent {n} or newer needed)"
 msgstr ""
 "agent menus ko un ki tarteeb se nahi parh sakta (agent {n} ya naya chahiye)"
@@ -10285,6 +10297,9 @@ msgstr "level {level} ke liye sab se achha map: {map}"
 
 msgid "the cable car has arrived - out through its door"
 msgstr "cable car pohanch gayi - us ke darwaze se bahar"
+
+msgid "the character"
+msgstr "character"
 
 msgid "the character didn't leave the game"
 msgstr "character ne game nahin chhora"
@@ -10460,6 +10475,9 @@ msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
 "game purana Uncle Farmer agent chala raha hai - Mist World dobara shuru karein taake naya load ho"
+
+msgid "the game is too old: update Mist World"
+msgstr "game purani hai: Mist World update karein"
 
 msgid "the game isn't running with the agent"
 msgstr "game agent ke saath nahi chal raha"
@@ -10839,8 +10857,17 @@ msgstr ""
 msgid "the run's place is kept: it can carry on from there"
 msgstr "run ki jagah mehfooz hai: yeh wahin se jaari reh sakta hai"
 
+msgid "the saved account was refused: log in to it by hand once"
+msgstr "save kiya hua account qabool nahi hua: ek baar khud login karein"
+
 msgid "the script is too long (over {max} characters)"
 msgstr "script bohat lambi hai ({max} characters se zyada)"
+
+msgid "the server ended the connection: {why}"
+msgstr "server ne connection khatam kar diya: {why}"
+
+msgid "the server refuses this PC"
+msgstr "server is PC ko qabool nahi karta"
 
 msgid "the setting menu didn't open"
 msgstr "setting menu nahin khula"
@@ -11996,11 +12023,25 @@ msgid "{name} was last seen on {map} at {x}, {y} - looking there"
 msgstr ""
 "{name} aakhri baar {map} par {x}, {y} par dekha gaya - wahan dhoond rahe hain"
 
+msgid ""
+"{name} was logged in from somewhere else again: trying to take it back in {n} minutes"
+msgstr ""
+"{name} phir kahin aur se login hua: {n} minutes mein wapas lene ki koshish hogi"
+
+msgid "{name} was logged in from somewhere else, and the day's farming is over"
+msgstr "{name} kahin aur se login hua, aur aaj ki farming khatam ho chuki hai"
+
+msgid "{name} was logged in from somewhere else: taking it back"
+msgstr "{name} kahin aur se login hua: wapas liya ja raha hai"
+
 msgid "{name} was taken by someone else - next one"
 msgstr "{name} kisi aur ne le liya - agla"
 
 msgid "{name} went to {map} - going too"
 msgstr "{name} {map} gaya - hum bhi ja rahe hain"
+
+msgid "{name}'s account is played in another game on this PC"
+msgstr "{name} ka account isi PC par doosri game mein chal raha hai"
 
 msgid "{name}'s game is back on line by itself: carrying on in it"
 msgstr "{name} ka game khud hi dobara online ho gaya: run usi mein jari hai"

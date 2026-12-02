@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, Any, TypeGuard
 
 from . import jsonio as json, knowledge, paths
 from .clock import CLOCK, Clock
-from .engine.botparts.base import STOPPING, note_failure
+from .engine.botparts.base import PausedUnread, STOPPING, note_failure
 from .errors import carry_on
 from .i18n import N_, _
 
@@ -487,6 +487,8 @@ class Tally:
             mid = bot.map_id()
         except STOPPING:
             raise                       # a stop, a death or a lost agent must not read as "no stats"
+        except PausedUnread:
+            return                      # the game gone as the run pauses or ends: no reading, no failure
         except Exception as e:          # a reading is a convenience; never stop a run for it
             note_failure(bot, "the run's statistics", e)
             return
