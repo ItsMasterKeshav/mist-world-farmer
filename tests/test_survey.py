@@ -27,7 +27,7 @@ from pathlib import Path
 from collections.abc import Iterable
 from typing import Any
 from conftest import returning, JsonOnly, as_bot, stand_in
-from unclefarmer.link import GameLink
+from unclefarmer.link import AgentError, GameLink
 from unclefarmer.atlaslib import Cell
 from unclefarmer.engine.survey import Record
 
@@ -66,6 +66,7 @@ def top(rows: list[list[dict[str, int | list[str] | list[int]] | None]], kind: s
 class Link:
     def __init__(self, said: list[str] | None = None, fail: bool = False) -> None:
         self.said, self.fail = said, fail
+        self.menus: Any = {}                       # the answer to `menus` (agent 85)
 
     def send(self, line: str) -> str:
         return "ok"
@@ -75,7 +76,9 @@ class Link:
             raise RuntimeError("old agent")
         if line.startswith("said"):
             return {"said": [{"text": t} for t in (self.said or [])]}
-        return {}
+        if line.startswith("menus") and isinstance(self.menus, Exception):
+            raise self.menus
+        return self.menus if line.startswith("menus") else {}
 
 
 class MenuBot:
@@ -578,6 +581,44 @@ def test_explore_records_a_page_that_did_not_open() -> None:
     b.talk_ok = False
     pages = survey.explore(as_bot(b), survey.Record(5), {"name": "Guard", "x": 1, "y": 1})
     assert pages == [{"path": [], "error": "didn't open"}]
+
+
+# ---------------------------------------------------------------- what tells an NPC without its name (agent 85)
+def test_an_npc_is_noted_with_its_model_and_the_servers_name() -> None:
+    rec = Record(1081)
+    e = {"id": -40, "name": "Shard Broker", "x": 364.0, "y": 171.0, "kind": "npc", "side": -1, "hp": survey.NPC_HP}
+    n = rec.saw(e)                                           # an older agent
+    assert "model" not in n and "server_name" not in n
+    assert rec.saw({**e, "model": 312, "server_name": "Shard Marketplace"}) is n
+    assert (n["model"], n["server_name"]) == (312, "Shard Marketplace")
+    rec.saw(e)
+    assert n["model"] == 312                                 # not lost again
+
+
+def test_a_page_says_whose_menu_it_is() -> None:
+    whose = survey.page({"top": {"kind": 0, "npc": -40, "service": 31, "rows": []}})
+    assert whose == {"kind": 0, "npc": -40, "service": 31, "entries": []}
+    assert survey.page({"top": {"kind": 0, "rows": []}}) == {"kind": 0, "entries": []}
+
+
+def test_a_menu_the_game_dropped_is_told_beside_the_one_that_didnt_open() -> None:
+    b = MenuBot({})
+    b.talk_ok = False
+    link = Link()
+    link.menus = {"now": 5, "menus": [{"t": 3, "npc": -40, "service": 31, "fate": "shown"},
+                                      {"t": 4, "npc": -40, "service": 31, "fate": "dropped: one of service 31 is open already"}]}
+    b.a = link
+    page = survey.explore(as_bot(b), Record(1081), {"name": "Shard Broker", "x": 1, "y": 1})[0]
+    assert [m["t"] for m in page["dropped"]] == [4]
+
+
+@pytest.mark.parametrize("answer", [{}, [], None, {"menus": None}, AgentError("bad reply")])
+def test_an_agent_that_tells_no_menus_is_no_trouble(answer: Any) -> None:
+    b = MenuBot({})
+    link = Link()
+    link.menus = answer
+    b.a = link
+    assert survey.dropped(as_bot(b), 0.0) == []
 
 
 def test_explore_uses_the_talk_problem_at_the_root() -> None:

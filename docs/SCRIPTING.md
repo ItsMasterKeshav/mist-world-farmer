@@ -1042,6 +1042,7 @@ A survey walks each map so every part of it comes into view. It records:
 - Every NPC, including the game's own description of it.
 - Every kind of monster, including its level.
 - Each NPC's menu and the information available through it.
+- With the newest agent, the game's own numbers for them: what the NPC looks like, the name the server gave it, and which service its menu belongs to.
 
 When reading menus, the bot only presses entries that show more information. It never selects an entry that buys, sells, takes, teleports, enters, or confirms.
 

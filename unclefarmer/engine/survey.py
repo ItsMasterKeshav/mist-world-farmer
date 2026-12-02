@@ -12,6 +12,10 @@ there and ask - which is what this does:
              confirms, teleports or asks for a number. Every menu page is recorded as it is.
   3. save    survey/<map id>.json beside the app, after every NPC, so a stopped survey resumes
 
+From agent 85 each NPC also has its model number and, when the language pack shows another name, the
+one the server sent; each menu page the NPC's id and the service it belongs to; and a menu that
+didn't open the ones the game dropped meanwhile. With them an NPC may be known without its name.
+
 Recorded besides the NPCs: the game's own description of each (its NPC list,
 language/english/more/role_description_npc.txt), and every monster seen on the map with its level
 and description. Guards and gate keepers count as NPCs when the game's list describes them as one;
@@ -258,6 +262,9 @@ class Record:
             about = [a[2] for a in described().get(e["name"].strip().lower(), []) if a[2]]
             if about:
                 n["about"] = about
+        for k in ("model", "server_name"):       # agent 85; a record of before gets them too
+            if e.get(k) is not None:
+                n[k] = e[k]
         return n
 
     def saw_monster(self, e: Entity) -> None:
@@ -344,7 +351,8 @@ def page(d: dict[str, Any]) -> dict[str, Any]:
                 if e.get("cmd"):
                     rec["cmd"] = e["cmd"]
                 rows.append(rec)
-    return {"kind": top.get("kind"), "entries": rows}
+    whose: dict[str, Any] = {k: top[k] for k in ("npc", "service") if top.get(k) is not None}     # agent 85
+    return {"kind": top.get("kind"), **whose, "entries": rows}
 
 
 def exact(text: str) -> str:
@@ -383,6 +391,20 @@ def heard(b: Bot, since: float) -> list[str]:
     return [x["text"] for x in said]
 
 
+def dropped(b: Bot, since: float) -> list[dict[str, Any]]:
+    """The menus that came since then and the game dropped without a word (agent 85 `menus`)."""
+    try:
+        r = b.a.json("menus %d" % int(since * 1000))
+    except (Stopped, Respawned):
+        raise
+    except AgentError:
+        return []                  # an older agent doesn't know the question
+    if not json.is_object(r):
+        return []
+    rows: list[dict[str, Any]] = r.get("menus") or []
+    return [m for m in rows if str(m.get("fate") or "").startswith("dropped")]
+
+
 def acted(b: Bot, n: Npc, path: list[str], said: list[str]) -> bool:
     """The game answered a press aloud ("taken out"): the press did something, so the entries
     beside it may too. Leave the rest of this NPC's menus unread and say what happened."""
@@ -408,6 +430,9 @@ def explore(b: Bot, rec: Record, n: Npc) -> list[dict[str, Any]]:
             failed: dict[str, Any] = {"path": path, "error": why or "didn't open"}
             if said:
                 failed["said"] = said
+            lost = dropped(b, asked)
+            if lost:
+                failed["dropped"] = lost
             pages.append(failed)
             if said and path and acted(b, n, path, said):
                 break
