@@ -782,6 +782,28 @@ final class Memory {
         }
     }
 
+    /** The newest server announcement's number, and the newest one the player has opened: the game
+     *  puts "new" beside the notices menu's announcement while the first is ahead (game.i.m; IN op=67
+     *  writes both; live 2026-12-02: 460 in both, the list's newest entry being [5, 2, 460]). */
+    static final String W_NOTICE_NEWEST = "A";
+    static final String W_NOTICE_READ = "x";
+
+    /** The answer to `notices`: those two, how long the server has sent nothing, and how long it has
+     *  answered no request. */
+    static String notices() {
+        try {
+            Object world = world();
+            long now = System.currentTimeMillis();
+            return "{\"ok\":true,\"announcement\":" + intField(world, W_NOTICE_NEWEST)
+                    + ",\"read\":" + intField(world, W_NOTICE_READ)
+                    + ",\"quiet_ms\":" + World.quiet(now) + ",\"answered_ms\":" + World.answered(now) + "}";
+        } catch (Unavailable u) {
+            return error(u.getMessage());
+        } catch (Throwable t) {
+            return error("failed: " + t);
+        }
+    }
+
     /** For tests: forget what was seen of the connection. */
     static void resetConnection() {
         connectionLookAt = 0L;
@@ -794,6 +816,7 @@ final class Memory {
         int id = intField(world, W_SELF_ID);
         Object me = entityMap(world).get(Integer.valueOf(id));
         if (me == null) throw new Unavailable("noplayer: id " + id + " not in the entity map");
+        if (AutomaticLogin.isLeftBehind(me)) throw new Unavailable("noworld: the game's connection is closed");
         return me;
     }
 

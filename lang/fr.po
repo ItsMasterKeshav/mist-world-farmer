@@ -49,7 +49,7 @@ msgid "\"{keys}\": {part} isn't Ctrl, Alt or Shift."
 msgstr "« {keys} » : {part} n'est ni Ctrl, ni Alt, ni Shift."
 
 msgid "\"{typed}\" isn't a highland number."
-msgstr ""
+msgstr "« {typed} » n'est pas un numéro de highland."
 
 msgid "&About Uncle Farmer"
 msgstr "À &propos d'Uncle Farmer"
@@ -67,7 +67,7 @@ msgid "&Add a supply"
 msgstr "&Ajouter une provision"
 
 msgid "&Add a turret"
-msgstr ""
+msgstr "&Ajouter une tourelle"
 
 msgid "&Add an item"
 msgstr "&Ajouter un objet"
@@ -282,10 +282,10 @@ msgid "&Find:"
 msgstr "&Rechercher :"
 
 msgid "&Fire at it even when another gang occupies it"
-msgstr ""
+msgstr "&Tirer dessus même si un autre gang l'occupe"
 
 msgid "&Fire each turret once a game day"
-msgstr ""
+msgstr "&Faire tirer chaque tourelle une fois par jour de jeu"
 
 msgid "&Fix the speed of voice messages the game plays by itself"
 msgstr "&Corriger la vitesse des messages vocaux que le jeu lit de lui-même"
@@ -308,6 +308,7 @@ msgstr "Nom du &gang (celui d'un autre gang) :"
 msgid ""
 "&Gang's name, exactly as the turret's list of gangs shows it, capitals too:"
 msgstr ""
+"Nom du &gang, exactement comme dans la liste des gangs de la tourelle, majuscules comprises :"
 
 msgid "&Gem Maker"
 msgstr "&Gem Maker"
@@ -360,7 +361,7 @@ msgid "&Highest gem level to break:"
 msgstr "Niveau de gemme le plus &haut à casser :"
 
 msgid "&Highland number:"
-msgstr ""
+msgstr "Numéro du &highland :"
 
 msgid "&History"
 msgstr "&Historique"
@@ -556,7 +557,7 @@ msgid "&Pages at most (0 = all):"
 msgstr "&Pages au maximum (0 = toutes) :"
 
 msgid "&Part to hit:"
-msgstr ""
+msgstr "&Partie à toucher :"
 
 msgid "&Patrol points (x,y; x,y; ... up to 10):"
 msgstr "&Points de patrouille (x,y ; x,y ; ... 10 au plus) :"
@@ -1021,6 +1022,7 @@ msgstr ""
 msgid ""
 "A list's context menu moves the selected entry up or down, or removes it; Delete removes it too. A turret fires at the targets paired with it, then at the targets with no pair, then at the random gangs. A highland another gang occupies is left alone, unless its entry says to fire even when occupied (the context menu turns that on or off)."
 msgstr ""
+"Le menu contextuel d'une liste monte, descend ou retire l'entrée sélectionnée ; Suppr la retire aussi. Une tourelle tire sur les cibles qui lui sont associées, puis sur les cibles sans tourelle associée, puis sur les gangs au hasard. Un highland occupé par un autre gang est laissé tranquille, sauf si son entrée dit de tirer même s'il est occupé (le menu contextuel l'active ou le désactive)."
 
 msgid ""
 "A name can belong to another player on another server: the names you add get the selected character's server (Kim@S1). A name or id without a server is trusted on every server."
@@ -1070,7 +1072,7 @@ msgid "A team dungeon: the game lets in groups of 2 to 3 players."
 msgstr "Un donjon d'équipe : le jeu laisse entrer des groupes de 2 à 3 joueurs."
 
 msgid "A&dd a target"
-msgstr ""
+msgstr "Aj&outer une cible"
 
 msgid "A&dd to the list"
 msgstr "A&jouter à la liste"
@@ -1079,7 +1081,7 @@ msgid "A&dd..."
 msgstr "A&jouter..."
 
 msgid "A&im at:"
-msgstr ""
+msgstr "&Viser :"
 
 msgid "About the skill:"
 msgstr "À propos du sort :"
@@ -1139,10 +1141,10 @@ msgstr ""
 "Ajouter un gang où récolter, ou décocher la récolte dans les zones des gangs."
 
 msgid "Add a highland"
-msgstr ""
+msgstr "Ajouter un highland"
 
 msgid "Add a highland to fire at, or aim at our gang's area."
-msgstr ""
+msgstr "Ajoutez un highland sur lequel tirer, ou visez la zone de notre gang."
 
 msgid "Add a leftover matching shard for +20% (level 2 and up)"
 msgstr "Ajouter un shard restant assorti pour +20 % (niveau 2 et plus)"
@@ -1153,25 +1155,25 @@ msgstr ""
 "Ajoutez d'abord un point de patrouille (Ajouter là où je suis), ou choisissez un autre déplacement."
 
 msgid "Add a pla&yer"
-msgstr ""
+msgstr "Ajouter un jo&ueur"
 
 msgid "Add a place"
 msgstr "Ajouter un lieu"
 
 msgid "Add a random gang's &highland"
-msgstr ""
+msgstr "Ajouter un &highland d'un gang au hasard"
 
 msgid "Add a supply"
 msgstr "Ajouter une provision"
 
 msgid "Add a turret"
-msgstr ""
+msgstr "Ajouter une tourelle"
 
 msgid "Add a turret first."
-msgstr ""
+msgstr "Ajoutez d'abord une tourelle."
 
 msgid "Add a turret this character keeps, or untick firing."
-msgstr ""
+msgstr "Ajoutez une tourelle gérée par ce personnage, ou décochez le tir."
 
 msgid "Add an item"
 msgstr "Ajouter un objet"
@@ -1321,7 +1323,7 @@ msgid "Apply keyboard profile {name}"
 msgstr "Appliquer le profil de clavier {name}"
 
 msgid "Ar&ea:"
-msgstr ""
+msgstr "&Zone :"
 
 msgid ""
 "Are you sure you want to kill this game?\n"
@@ -1538,6 +1540,7 @@ msgstr "Acheter {lots} lots, {items} objets, {gold} pièces d'or en tout ?"
 msgid ""
 "Buy {n} {shard} at the Shard Market, a bagful at a time, and put each bagful in the storehouse{cost}."
 msgstr ""
+"Acheter {n} {shard} au Shard Market, un sac plein à la fois, et déposer chaque sac plein au Storehouse{cost}."
 
 msgid "Buying collection items"
 msgstr "Achat d'objets de collection"
@@ -1567,7 +1570,7 @@ msgid "C&opy"
 msgstr "C&opier"
 
 msgid "Call the team when there are more monsters than:"
-msgstr ""
+msgstr "Appeler l'équipe quand il y a plus de monstres que :"
 
 msgid "Cancel"
 msgstr "Annuler"
@@ -2163,7 +2166,7 @@ msgid "Don't donate"
 msgstr "Ne pas faire de don"
 
 msgid "Don't fire at a highland at or be&low this percent:"
-msgstr ""
+msgstr "Ne pas tirer sur un high&land à ce pourcentage ou en dessous :"
 
 msgid "Don't fuse"
 msgstr "Ne pas fusionner"
@@ -2267,7 +2270,7 @@ msgid "Empty the l&ist"
 msgstr "&Vider la liste"
 
 msgid "Enable Team Monster Hunting"
-msgstr ""
+msgstr "Activer la chasse aux monstres en équipe"
 
 msgid "Enable/&disable"
 msgstr "Activer/&désactiver"
@@ -2515,13 +2518,13 @@ msgid "Filter text or &pattern:"
 msgstr "Texte ou &modèle du filtre :"
 
 msgid "Fire even when &occupied (on or off)"
-msgstr ""
+msgstr "Tirer même s'il est &occupé (oui ou non)"
 
 msgid "Firing at other gangs' highlands"
-msgstr ""
+msgstr "Tir sur les highlands d'autres gangs"
 
 msgid "Firing at our gang's area (a shot kills the player it hits)"
-msgstr ""
+msgstr "Tir sur la zone de notre gang (un tir tue le joueur touché)"
 
 msgid "First &wait away from the map (seconds):"
 msgstr "Première attente &hors de la carte (secondes) :"
@@ -2853,7 +2856,7 @@ msgid "Help with the team's fi&ghts (off: only what attacks me)"
 msgstr "Aider aux com&bats de l'équipe (sinon : seulement ce qui m'attaque)"
 
 msgid "Herbal garden"
-msgstr ""
+msgstr "Jardin d'herbes"
 
 msgid "Here, next to you."
 msgstr "Ici, à côté de vous."
@@ -2873,25 +2876,25 @@ msgid "Highest l&evel to make:"
 msgstr "Niv&eau le plus haut à fabriquer :"
 
 msgid "Highland {n}"
-msgstr ""
+msgstr "Highland {n}"
 
 msgid "Highland {n} - paired with: {targets}"
-msgstr ""
+msgstr "Highland {n} - associé à : {targets}"
 
 msgid "Highlands where this character is the &turret administrator:"
-msgstr ""
+msgstr "Highlands dont ce personnage gère la &tourelle :"
 
 msgid "History of {what} for {who}"
 msgstr "Historique de {what} pour {who}"
 
 msgid "Hit the highest"
-msgstr ""
+msgstr "Toucher le plus élevé"
 
 msgid "Hit the turret"
-msgstr ""
+msgstr "Toucher la tourelle"
 
 msgid "Hit the wall"
-msgstr ""
+msgstr "Toucher le mur"
 
 msgid "Ho&w the game works"
 msgstr "Fonctionnement du &jeu"
@@ -3116,6 +3119,7 @@ msgstr "Il s'arrête aussi tout seul :"
 msgid ""
 "It stops at the number, the price limit, your arnebia reserve, or a full storehouse."
 msgstr ""
+"L'arrêt se fait au nombre demandé, à la limite de prix, à votre réserve d'arnebia ou quand le Storehouse est plein."
 
 msgid "Item"
 msgstr "Objet"
@@ -3226,7 +3230,7 @@ msgid "Kind: {what}"
 msgstr "Type : {what}"
 
 msgid "Lake"
-msgstr ""
+msgstr "Lac"
 
 msgid "Language"
 msgstr "Langue"
@@ -3416,7 +3420,7 @@ msgid "Made or received:"
 msgstr "Fabriqué ou reçu :"
 
 msgid "Main mansion"
-msgstr ""
+msgstr "Manoir principal"
 
 msgid "Make a gem"
 msgstr "Fabriquer une gemme"
@@ -3530,7 +3534,7 @@ msgid "Mining"
 msgstr "Mining"
 
 msgid "Mining area"
-msgstr ""
+msgstr "Zone minière"
 
 msgid "Minutes of drop time on this spot:"
 msgstr "Minutes de temps de drop sur ce lieu :"
@@ -3589,7 +3593,7 @@ msgid "Monday"
 msgstr "lundi"
 
 msgid "Monster encounter message:"
-msgstr ""
+msgstr "Message en cas de rencontre de monstres :"
 
 msgid ""
 "Monster hits: {hits} hits ({crits} critical, {breaks} defence breaks, {normals} normal), {misses} misses"
@@ -3672,7 +3676,7 @@ msgid "Move to throw a&way"
 msgstr "Déplacer vers Je&ter"
 
 msgid "Move u&p"
-msgstr ""
+msgstr "&Monter"
 
 msgid ""
 "Moves arnebia from a character made for paying to your main character of the same account, at a loss: the payer buys pieces of equipment from the Weapon or Armor Merchant, enhances them at the Forger and puts them in the Soul Storehouse of Giant Rock City; the main character takes them out, breaks them down at the Blacksmith, breaks the crystals into shards and sells them. One character after the other in the game selected when it starts, lap after lap, until the payer can't pay for another piece. Nothing of yours is touched: only the pieces, crystals and shards of the transfer. Stop stops it; Start carries on where it was."
@@ -3725,7 +3729,7 @@ msgstr ""
 "Ne jamais attaquer ces monstres pendant le suivi (noms, séparés par des virg&ules) :"
 
 msgid "Never shoot"
-msgstr ""
+msgstr "Ne jamais viser"
 
 msgid "Never spend arnebia belo&w:"
 msgstr "Ne &jamais dépenser d'arnebia en dessous de :"
@@ -3896,7 +3900,7 @@ msgid "No tone"
 msgstr "Aucun son"
 
 msgid "No turret"
-msgstr ""
+msgstr "Aucune tourelle"
 
 msgid "No way found from {map} - travel part of the way yourself first."
 msgstr ""
@@ -4016,7 +4020,7 @@ msgid "Number keys"
 msgstr "Touches des chiffres"
 
 msgid "Number of &shards to stock:"
-msgstr ""
+msgstr "Nombre de shards à stoc&ker :"
 
 msgid ""
 "Officers to visit (each pays for his own bosses, after your killing blow)"
@@ -4128,7 +4132,7 @@ msgid "Other"
 msgstr "Autre"
 
 msgid "Other gangs' highlands"
-msgstr ""
+msgstr "Les highlands d'autres gangs"
 
 msgid "Other items"
 msgstr "Autres objets"
@@ -4140,7 +4144,7 @@ msgid "Our blue potions"
 msgstr "Nos potions bleues"
 
 msgid "Our gang's area"
-msgstr ""
+msgstr "La zone de notre gang"
 
 msgid "Our own gang"
 msgstr "Notre gang"
@@ -4194,10 +4198,10 @@ msgid "Page {page}, {key}"
 msgstr "Page {page}, {key}"
 
 msgid "Pair with a t&urret"
-msgstr ""
+msgstr "Associer à une tour&elle"
 
 msgid "Pair with a turret"
-msgstr ""
+msgstr "Associer à une tourelle"
 
 msgid "Patrol loops: {loops}"
 msgstr "Boucles de patrouille : {loops}"
@@ -4328,7 +4332,7 @@ msgid "Players near:"
 msgstr "Joueurs proches :"
 
 msgid "Players never to &shoot (allies):"
-msgstr ""
+msgstr "Joueurs à ne &jamais viser (alliés) :"
 
 msgid "Point {n} added at {x}, {y}. Movement is now My own points."
 msgstr ""
@@ -4422,10 +4426,11 @@ msgid "Purchase"
 msgstr "Purchase"
 
 msgid "Put each highland on its own &line (gang announcement only)"
-msgstr ""
+msgstr "Mettre chaque highland sur sa propre &ligne (annonce du gang seulement)"
 
 msgid "Put finished gems in the s&torehouse, so the bag keeps its room"
 msgstr ""
+"Déposer les gemmes finies au &Storehouse, pour garder de la place dans le sac"
 
 msgid "Put into the storehouse:"
 msgstr "Déposé au Storehouse :"
@@ -4484,6 +4489,7 @@ msgstr "Phrases rapides"
 
 msgid "Ra&ndom gangs, when every target is at the limit (no limit):"
 msgstr ""
+"&Gangs au hasard, quand toutes les cibles sont à la limite (sans limite) :"
 
 msgid "Radius of a new c&ircle:"
 msgstr "Rayon d'un nouveau cerc&le :"
@@ -4688,7 +4694,7 @@ msgstr ""
 "Résultats de {what}, ses {n} parties additionnées (elle a été interrompue puis reprise)"
 
 msgid "Return Leadership to Original Leader Between Encounters"
-msgstr ""
+msgstr "Rendre la direction de l'équipe au chef d'origine entre deux rencontres"
 
 msgid "Revive on the spot with &Resurrection Crystals"
 msgstr "Revivre sur place avec des &Resurrection Crystals"
@@ -5281,10 +5287,11 @@ msgid "Still short &after that:"
 msgstr "Toujours manquant &après cela :"
 
 msgid "Stock shards (the gem and the price limit above)"
-msgstr ""
+msgstr "Stocker des shards (la gemme et la limite de prix ci-dessus)"
 
 msgid "Stock shards: buy Level 1 shards and keep them in the storehouse"
 msgstr ""
+"Stocker des shards : acheter des Level 1 shards et les garder au Storehouse"
 
 msgid "Stop"
 msgstr "Arrêter"
@@ -5414,7 +5421,7 @@ msgid "Strangers"
 msgstr "Inconnus"
 
 msgid "Subscribe to Team Hunting"
-msgstr ""
+msgstr "Participer à la chasse en équipe"
 
 msgid "Summary:"
 msgstr "Résumé :"
@@ -5454,7 +5461,7 @@ msgstr ""
 "Discutez avec les autres joueurs et le développeur dans le groupe Telegram : {link}"
 
 msgid "Tar&gets, tried in order:"
-msgstr ""
+msgstr "Ci&bles, essayées dans l'ordre :"
 
 msgid "Target east"
 msgstr "Cibler à l'est"
@@ -5475,7 +5482,7 @@ msgid "Team &name (letters and numbers):"
 msgstr "&Nom de l'équipe (lettres et chiffres) :"
 
 msgid "Team Monster Hunting"
-msgstr ""
+msgstr "Chasse aux monstres en équipe"
 
 msgid "Team mode"
 msgstr "Mode équipe"
@@ -5489,6 +5496,7 @@ msgstr "Réglages d'équipe : réglés comme les siens"
 msgid ""
 "Team tab: enter a one-line monster encounter message to enable Team Monster Hunting."
 msgstr ""
+"Onglet Équipe : saisissez un message de rencontre d'une seule ligne pour activer la chasse aux monstres en équipe."
 
 msgid ""
 "Team tab: the team name needs 1 to 20 letters and numbers, without spaces."
@@ -5954,7 +5962,7 @@ msgid "The nearest map where no monsters spawn."
 msgstr "La carte la plus proche où aucun monstre n'apparaît."
 
 msgid "The number of a highland whose turret this character keeps:"
-msgstr ""
+msgstr "Le numéro d'un highland dont ce personnage gère la tourelle :"
 
 msgid "The p&iece to enhance:"
 msgstr "L'o&bjet à améliorer :"
@@ -5985,7 +5993,7 @@ msgstr ""
 "Le plan a été enregistré, mais l'ancien fichier n'a pas pu être supprimé : {err}"
 
 msgid "The player's name, as the game writes it:"
-msgstr ""
+msgstr "Le nom du joueur, comme le jeu l'écrit :"
 
 msgid "The report couldn't be saved to {path}: {error}"
 msgstr "Impossible d'enregistrer le rapport dans {path} : {error}"
@@ -6370,10 +6378,10 @@ msgid "Turned &on"
 msgstr "Acti&vée"
 
 msgid "Turret firing"
-msgstr ""
+msgstr "Tir des tourelles"
 
 msgid "Turret {n}"
-msgstr ""
+msgstr "Tourelle {n}"
 
 msgid "Type a message first."
 msgstr "Saisir d'abord un message."
@@ -6390,7 +6398,7 @@ msgid "Type the gang's name, or choose another place."
 msgstr "Tapez le nom du gang, ou choisissez un autre endroit."
 
 msgid "Type the gang's name."
-msgstr ""
+msgstr "Saisissez le nom du gang."
 
 msgid "Type the name of the gang whose craftsmen to use."
 msgstr "Tapez le nom du gang dont utiliser les artisans."
@@ -6692,7 +6700,7 @@ msgid "What to break"
 msgstr "Que casser"
 
 msgid "What to fire at"
-msgstr ""
+msgstr "Sur quoi tirer"
 
 msgid ""
 "What's in the bag should be enough (a combine works half the time, so maybe not)."
@@ -6899,7 +6907,7 @@ msgstr ""
 "La langue de votre système est disponible. Utiliser {language} dans Uncle Farmer ?"
 
 msgid "Your turrets"
-msgstr ""
+msgstr "Vos tourelles"
 
 msgid "Zip files"
 msgstr "Fichiers zip"
@@ -6918,6 +6926,9 @@ msgstr "une condition ou une valeur manque"
 
 msgid "a death now costs less than {n} experience - stopped"
 msgstr "une mort coûte maintenant moins de {n} d'expérience - arrêté"
+
+msgid "a login by hand is under way"
+msgstr "une connexion à la main est en cours"
 
 msgid "a monster"
 msgstr "un monstre"
@@ -6962,6 +6973,9 @@ msgstr "un sub doit avoir un nom"
 msgid "a talent reset costs {cost} arnebia, there is {have} - nothing changed"
 msgstr ""
 "un reset des talents coûte {cost} arnebia, il y en a {have} - rien n'a changé"
+
+msgid "a text box is open in the game"
+msgstr "une zone de saisie est ouverte dans le jeu"
 
 msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
@@ -7042,6 +7056,9 @@ msgid ""
 "already on {map}, where this run farms first - the Before farming list is skipped"
 msgstr ""
 "déjà sur {map}, premier lieu de farm de cette partie - liste Avant le farming sautée"
+
+msgid "an announcement about the server wasn't understood: {line}"
+msgstr "une annonce sur le serveur n'a pas été comprise : {line}"
 
 msgid "another character came in"
 msgstr "un autre personnage est entré"
@@ -7406,7 +7423,7 @@ msgid "cheapest {what}"
 msgstr "{what} au meilleur prix"
 
 msgid "check only: nothing was bought or stored"
-msgstr ""
+msgstr "contrôle seulement : rien n'a été acheté ni déposé"
 
 msgid ""
 "check: the next level needs {xp} experience, goal {goal}; {n} guards in sight here, {k} remembered spots; PK mode {pk}{locked}"
@@ -7509,6 +7526,7 @@ msgstr ""
 msgid ""
 "construction scanner: only a gang announcement keeps line breaks, so this goes out as one line"
 msgstr ""
+"Construction scanner : seule une annonce du gang garde les retours à la ligne, le texte part donc sur une seule ligne"
 
 msgid ""
 "construction scanner: scanned; this character can't publish (it takes a gang elder's rights), so nothing was sent"
@@ -7518,6 +7536,7 @@ msgstr ""
 msgid ""
 "construction scanner: the game's agent is too old for line breaks, so this goes out as one line; restart Mist World so it loads the new one"
 msgstr ""
+"Construction scanner : l'agent du jeu est trop ancien pour les retours à la ligne, le texte part donc sur une seule ligne ; redémarrez Mist World pour charger le nouveau"
 
 msgid ""
 "construction scanner: {n} places read, {open} under 100%; open Tools, Construction scanner to read the report"
@@ -7698,6 +7717,11 @@ msgid ""
 "couldn't read the equipment in the bag before farming: none of it is thrown away for now"
 msgstr ""
 "impossible de lire l'équipement du sac avant le farming : rien n'est jeté pour l'instant"
+
+msgid ""
+"couldn't read the server's announcements (the notices menu): looking again at the next one"
+msgstr ""
+"impossible de lire les annonces du serveur (menu des annonces) : nouvel essai à la prochaine"
 
 msgid "couldn't read the storehouse's list: only the bag counts"
 msgstr "impossible de lire la liste du Storehouse : seul le sac compte"
@@ -7933,7 +7957,7 @@ msgid "every farm of the script is already done - stopping"
 msgstr "tous les farm du script sont déjà faits - arrêt"
 
 msgid "every turret has fired today"
-msgstr ""
+msgstr "toutes les tourelles ont tiré aujourd'hui"
 
 msgid "everything"
 msgstr "depuis toujours"
@@ -8265,12 +8289,14 @@ msgstr "ici, avec des Resurrection Crystals"
 msgid ""
 "highland {n} is occupied by the {occupier} gang: its owner has changed - skipped"
 msgstr ""
+"le highland {n} est occupé par le gang {occupier} : il a changé de propriétaire - passé"
 
 msgid "highland {n} is one our gang holds - never fired at"
 msgstr "le highland {n} appartient à notre gang : jamais visé"
 
 msgid "highland {n} isn't {gang}'s any more: its owner has changed - skipped"
 msgstr ""
+"le highland {n} n'appartient plus à {gang} : il a changé de propriétaire - passé"
 
 msgid "hit {n} times on the way - giving up this walk"
 msgstr "touché {n} fois en chemin - abandon de cette marche"
@@ -8777,6 +8803,11 @@ msgid "no empty skill key for {skills}, so the bot can't use them"
 msgstr ""
 "aucune touche de sort libre pour {skills}, le bot ne peut donc pas les utiliser"
 
+msgid ""
+"no experience card started: the server restarts at {time}, which wipes it"
+msgstr ""
+"pas de carte d'expérience lancée : le serveur redémarre à {time}, ce qui l'efface"
+
 msgid "no farming map fits level {level}"
 msgstr "aucune carte de farming ne convient au niveau {level}"
 
@@ -8784,7 +8815,7 @@ msgid "no free rebirth left today"
 msgstr "plus de renaissance gratuite aujourd'hui"
 
 msgid "no gang named {gang} in the turret's list - {entry} skipped"
-msgstr ""
+msgstr "aucun gang nommé {gang} dans la liste de la tourelle - {entry} passé"
 
 msgid ""
 "no guard found here, at the spots where guards were seen, or in the nearest town"
@@ -8834,7 +8865,7 @@ msgid "no more lots on the list"
 msgstr "plus aucun lot dans la liste"
 
 msgid "no more {shard} came - stocking stops here"
-msgstr ""
+msgstr "plus aucun {shard} n'est arrivé - le stockage s'arrête là"
 
 msgid "no more {shard} came into the bag - the Gem Maker stops here"
 msgstr "plus aucun {shard} n'est arrivé dans le sac : le Gem Maker s'arrête ici"
@@ -8882,6 +8913,9 @@ msgstr "aucune salle avec une place libre pour ce niveau"
 
 msgid "no runs yet"
 msgstr "aucune partie pour l'instant"
+
+msgid "no saved account"
+msgstr "aucun compte enregistré"
 
 msgid "no search yet"
 msgstr "aucune recherche pour l'instant"
@@ -9825,10 +9859,10 @@ msgid "still waiting for the game: {why}"
 msgstr "toujours en attente du jeu : {why}"
 
 msgid "stocked {n} of the {want} {shard} in the storehouse"
-msgstr ""
+msgstr "{n} {shard} stockés au Storehouse sur les {want} demandés"
 
 msgid "stocking stopped after {n} rounds"
-msgstr ""
+msgstr "stockage arrêté après {n} tours"
 
 msgid "stop rule: {cond}"
 msgstr "règle d'arrêt : {cond}"
@@ -10017,11 +10051,12 @@ msgid "the Blacksmith's menu didn't open"
 msgstr "le menu du Blacksmith ne s'est pas ouvert"
 
 msgid "the Fire menu has no \"Aim at other highlands\""
-msgstr ""
+msgstr "le menu Fire n'a pas « Aim at other highlands »"
 
 msgid ""
 "the Fire menu has no \"Aim at the {area}\": our gang may not have that area"
 msgstr ""
+"le menu Fire n'a pas « Aim at the {area} » : notre gang n'a peut-être pas cette zone"
 
 msgid ""
 "the Forger asks for Level {lv} {kind} Enhance Crystals for {item}, not the ones the transfer makes - nothing was forged"
@@ -10391,7 +10426,7 @@ msgid "the chest was opened by someone else - back to farming"
 msgstr "le coffre a été ouvert par quelqu'un d'autre - retour au farming"
 
 msgid "the choice of turret or wall didn't open for {entry}"
-msgstr ""
+msgstr "le choix entre la tourelle et le mur ne s'est pas ouvert pour {entry}"
 
 msgid ""
 "the construction report was typed, but the game didn't confirm it - check before sending it again"
@@ -10459,7 +10494,7 @@ msgid "the game didn't ask to confirm"
 msgstr "le jeu n'a pas demandé de confirmation"
 
 msgid "the game didn't ask to confirm the shot"
-msgstr ""
+msgstr "le jeu n'a pas demandé de confirmer le tir"
 
 msgid "the game didn't ask to confirm the talent reset - nothing changed"
 msgstr ""
@@ -10530,6 +10565,9 @@ msgid ""
 msgstr ""
 "il ne reste au jeu que {left} Mo de mémoire - il risque de geler bientôt ; le redémarrer dès que possible"
 
+msgid "the game is connecting again by itself"
+msgstr "le jeu se reconnecte de lui-même"
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10591,6 +10629,9 @@ msgstr "le jeu dit que {boss} est mort : retour au farm sans attendre davantage"
 
 msgid "the game says {item} isn't for the payer's class"
 msgstr "le jeu dit que {item} n'est pas pour la classe du payeur"
+
+msgid "the game says: {line}"
+msgstr "le jeu dit : {line}"
 
 msgid "the game seems frozen: nothing in it has moved - it is opened again"
 msgstr "le jeu semble figé : rien n'y bouge plus - il est rouvert"
@@ -10926,11 +10967,65 @@ msgstr "le compte enregistré a été refusé : s'y connecter une fois à la mai
 msgid "the script is too long (over {max} characters)"
 msgstr "le script est trop long (plus de {max} caractères)"
 
+msgid "the server answers again: going on"
+msgstr "le serveur répond à nouveau : on continue"
+
+msgid "the server answers nothing, and the game couldn't be logged out: {why}"
+msgstr ""
+"le serveur ne répond plus à rien, et la déconnexion du jeu a échoué : {why}"
+
+msgid "the server didn't come back in {n} hours"
+msgstr "le serveur n'est pas revenu en {n} heures"
+
+msgid "the server didn't come back, and the day's farming is over"
+msgstr "le serveur n'est pas revenu, et le farming du jour est terminé"
+
+msgid "the server doesn't answer"
+msgstr "le serveur ne répond pas"
+
+msgid "the server doesn't answer: waiting for it to come back"
+msgstr "le serveur ne répond pas : attente de son retour"
+
 msgid "the server ended the connection: {why}"
 msgstr "le serveur a coupé la connexion : {why}"
 
+msgid ""
+"the server has answered nothing for {n} seconds: logging out of the dead game"
+msgstr ""
+"le serveur ne répond plus à rien depuis {n} secondes : déconnexion du jeu figé"
+
+msgid "the server has sent nothing for {n} seconds"
+msgstr "le serveur n'a rien envoyé depuis {n} secondes"
+
+msgid "the server is back after {n} minutes: going on"
+msgstr "le serveur est revenu après {n} minutes : la partie continue"
+
+msgid "the server is back, but logging in to it fails"
+msgstr "le serveur est revenu, mais la connexion échoue"
+
+msgid "the server is restarting, as announced: waiting for it to come back"
+msgstr "le serveur redémarre, comme annoncé : attente de son retour"
+
 msgid "the server refuses this PC"
 msgstr "le serveur refuse ce PC"
+
+msgid "the server restarts at {time} (in {left}): farming until then"
+msgstr ""
+"le serveur redémarre à {time} (dans {left}) : le farming continue jusque-là"
+
+msgid "the server restarts at {time} - not going into {cave} now"
+msgstr "le serveur redémarre à {time} : pas d'entrée dans {cave} maintenant"
+
+msgid "the server sent nothing"
+msgstr "le serveur n'a rien envoyé"
+
+msgid ""
+"the server was there after all: the bot won't log out for missing answers again in this run"
+msgstr ""
+"le serveur était bien là : le bot ne se déconnectera plus pour des réponses manquantes pendant cette partie"
+
+msgid "the server's restart is cancelled, its announcement says"
+msgstr "le redémarrage du serveur est annulé, d'après son annonce"
 
 msgid "the setting menu didn't open"
 msgstr "le menu des réglages ne s'est pas ouvert"
@@ -10998,11 +11093,12 @@ msgid "the storehouse menu has no item storage"
 msgstr "le menu du Storehouse n'a pas de stockage d'objets"
 
 msgid "the storehouse took {put} of the {got} {shard}: stocking stops here"
-msgstr ""
+msgstr "le Storehouse a pris {put} {shard} sur {got} : le stockage s'arrête là"
 
 msgid ""
 "the storehouse took {put} of the {n} {gem}: storing gems is off for the rest of this job"
 msgstr ""
+"le Storehouse a pris {put} {gem} sur {n} : plus aucun dépôt de gemmes jusqu'à la fin de ce travail"
 
 msgid "the storehouse's equipment storage is full: the pieces stay in the bag"
 msgstr ""
@@ -11051,6 +11147,7 @@ msgstr "la liste des gangs de la tourelle n'est pas apparue"
 msgid ""
 "the turret's menu didn't show what was expected and the game said nothing"
 msgstr ""
+"le menu de la tourelle n'a pas montré ce qui était attendu et le jeu n'a rien dit"
 
 msgid "the usual medals"
 msgstr "les médailles habituelles"
@@ -11109,7 +11206,7 @@ msgstr ""
 "{npc} ne m'a pas emmené gratuitement - vérifier que votre VIP est toujours actif. Trajets payants pour le reste de cette partie"
 
 msgid "the {npc} has no Fire entry"
-msgstr ""
+msgstr "{npc} n'a pas d'entrée Fire"
 
 msgid "the {npc} offers no way in ({about})"
 msgstr "le {npc} ne propose aucune entrée ({about})"
@@ -11236,6 +11333,9 @@ msgstr "{n} {item} jetés (selon le gestionnaire de sac)"
 msgid "tidying up after crafting failed: {why}"
 msgstr "le rangement après la fabrication a échoué : {why}"
 
+msgid "timed out waiting for character picker"
+msgstr "la liste des personnages n'est pas venue"
+
 msgid "to {name}"
 msgstr "à {name}"
 
@@ -11287,38 +11387,40 @@ msgid "trying the {tool} instead"
 msgstr "essai du {tool} à la place"
 
 msgid "turret firing"
-msgstr ""
+msgstr "tir des tourelles"
 
 msgid "turret {n}: already fired today"
-msgstr ""
+msgstr "tourelle {n} : a déjà tiré aujourd'hui"
 
 msgid "turret {n}: fired at {what}"
-msgstr ""
+msgstr "tourelle {n} : tir sur {what}"
 
 msgid "turret {n}: highland {n} isn't in our gang's list"
-msgstr ""
+msgstr "tourelle {n} : le highland {n} n'est pas dans la liste de notre gang"
 
 msgid "turret {n}: no highland in the lists can be hit today"
 msgstr ""
+"tourelle {n} : aucun highland des listes ne peut être touché aujourd'hui"
 
 msgid "turret {n}: nobody at the {area} can be shot now"
-msgstr ""
+msgstr "tourelle {n} : personne ne peut être visé en ce moment ({area})"
 
 msgid ""
 "turret {n}: shot at {what}, but the game didn't confirm it - tried again next time"
 msgstr ""
+"tourelle {n} : tir sur {what}, mais le jeu ne l'a pas confirmé - nouvel essai la prochaine fois"
 
 msgid "turret {n}: this character isn't its keeper"
-msgstr ""
+msgstr "tourelle {n} : ce personnage ne la gère pas"
 
 msgid "turret {n}: would hit {what}"
-msgstr ""
+msgstr "tourelle {n} : tirerait sur {what}"
 
 msgid "turret {n}: would shoot {what}"
-msgstr ""
+msgstr "tourelle {n} : viserait {what}"
 
 msgid "turret {n}: {why}"
-msgstr ""
+msgstr "tourelle {n} : {why}"
 
 msgid "unavailable"
 msgstr "indisponible"
@@ -11405,6 +11507,9 @@ msgstr "wait_until : timeout= va de 1 à {most} secondes, pas {value}"
 
 msgid "waiting for the game opened for {name} to start"
 msgstr "attente du démarrage du jeu ouvert pour {name}"
+
+msgid "waiting in the server's queue"
+msgstr "dans la file d'attente du serveur"
 
 msgid "walk to the enemy"
 msgstr "en marchant vers l'ennemi"
@@ -11512,6 +11617,7 @@ msgstr "écrivez : chores [check] [only=bank,donation]"
 msgid ""
 "write it as: construction_scan, construction_scan publish=broadcast or construction_scan auto=broadcast (announcement, broadcast or system), and for an announcement add lines=yes or lines=no to choose a line to each highland or one line; add taken=yes or taken=no to a scan to choose whether the highlands taken from other gangs are read too"
 msgstr ""
+"écrivez : construction_scan, construction_scan publish=broadcast ou construction_scan auto=broadcast (announcement, broadcast ou system) ; pour une annonce, ajoutez lines=yes ou lines=no pour choisir une ligne par highland ou une seule ligne ; ajoutez taken=yes ou taken=no à un scan pour choisir si les highlands pris à d'autres gangs sont lus aussi"
 
 msgid "write it as: hold key seconds"
 msgstr "écrivez : hold key seconds"
@@ -11686,19 +11792,19 @@ msgid ""
 msgstr "{elite} (une élite démoniaque) est à {n} pas - maintien à {keep} pas"
 
 msgid "{entry} ({part})"
-msgstr ""
+msgstr "{entry} ({part})"
 
 msgid "{entry} - fires even if occupied"
-msgstr ""
+msgstr "{entry} - tire même s'il est occupé"
 
 msgid "{entry} - paired with our turret in highland {turret}"
-msgstr ""
+msgstr "{entry} - associé à notre tourelle du highland {turret}"
 
 msgid "{entry} is at or below {limit}% - not fired at"
-msgstr ""
+msgstr "{entry} est à {limit} % ou en dessous - pas de tir"
 
 msgid "{entry} is in the list already."
-msgstr ""
+msgstr "{entry} est déjà dans la liste."
 
 msgid "{field}: enter a number from {lo} to {hi}"
 msgstr "{field} : entrez un nombre de {lo} à {hi}"
@@ -11719,7 +11825,7 @@ msgid "{games} games, {bots} bots running"
 msgstr "{games} jeux, {bots} bots en cours"
 
 msgid "{gang} highland {n}"
-msgstr ""
+msgstr "highland {n} de {gang}"
 
 msgid "{gang} is in the list already."
 msgstr "{gang} est déjà dans la liste."
@@ -11728,7 +11834,7 @@ msgid "{gang}'s list of highlands didn't show"
 msgstr "la liste des highlands de {gang} n'est pas apparue"
 
 msgid "{gang}, highland {n}"
-msgstr ""
+msgstr "{gang}, highland {n}"
 
 msgid "{gang}: already today ({note})"
 msgstr "{gang} : déjà fait aujourd'hui ({note})"
@@ -12285,6 +12391,9 @@ msgstr "{n} lots de suite n'ont pas pu être achetés"
 msgid "{n} made or received"
 msgstr "{n} fabriqués ou reçus"
 
+msgid "{n} min"
+msgstr "{n} min"
+
 msgid "{n} minutes"
 msgstr "{n} minutes"
 
@@ -12347,7 +12456,7 @@ msgid "{n} yards off"
 msgstr "à {n} yards"
 
 msgid "{n} {gem} went into the storehouse"
-msgstr ""
+msgstr "{n} {gem} déposés au Storehouse"
 
 msgid "{n} {item} (you had {have})"
 msgstr "{n} {item} (vous en aviez {have})"
@@ -12430,7 +12539,7 @@ msgid "{piece} has a bonus: {bonus}"
 msgstr "{piece} a un bonus : {bonus}"
 
 msgid "{player} at the {area}"
-msgstr ""
+msgstr "{player} ({area})"
 
 msgid "{potion} (you have {n}):"
 msgstr "{potion} (vous en avez {n}) :"

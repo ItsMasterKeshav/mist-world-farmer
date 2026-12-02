@@ -6558,6 +6558,9 @@ msgstr ""
 msgid "a death now costs less than {n} experience - stopped"
 msgstr ""
 
+msgid "a login by hand is under way"
+msgstr ""
+
 msgid "a monster"
 msgstr ""
 
@@ -6595,6 +6598,9 @@ msgid "a sub needs a name"
 msgstr ""
 
 msgid "a talent reset costs {cost} arnebia, there is {have} - nothing changed"
+msgstr ""
+
+msgid "a text box is open in the game"
 msgstr ""
 
 msgid ""
@@ -6670,6 +6676,9 @@ msgstr ""
 
 msgid ""
 "already on {map}, where this run farms first - the Before farming list is skipped"
+msgstr ""
+
+msgid "an announcement about the server wasn't understood: {line}"
 msgstr ""
 
 msgid "another character came in"
@@ -7280,6 +7289,10 @@ msgstr ""
 
 msgid ""
 "couldn't read the equipment in the bag before farming: none of it is thrown away for now"
+msgstr ""
+
+msgid ""
+"couldn't read the server's announcements (the notices menu): looking again at the next one"
 msgstr ""
 
 msgid "couldn't read the storehouse's list: only the bag counts"
@@ -8304,6 +8317,10 @@ msgstr ""
 msgid "no empty skill key for {skills}, so the bot can't use them"
 msgstr ""
 
+msgid ""
+"no experience card started: the server restarts at {time}, which wipes it"
+msgstr ""
+
 msgid "no farming map fits level {level}"
 msgstr ""
 
@@ -8400,6 +8417,9 @@ msgid "no room with a free place for this level"
 msgstr ""
 
 msgid "no runs yet"
+msgstr ""
+
+msgid "no saved account"
 msgstr ""
 
 msgid "no search yet"
@@ -9955,6 +9975,9 @@ msgid ""
 "the game has only {left} MB of memory left - it may freeze soon; restart it when you can"
 msgstr ""
 
+msgid "the game is connecting again by itself"
+msgstr ""
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10010,6 +10033,9 @@ msgid ""
 msgstr ""
 
 msgid "the game says {item} isn't for the payer's class"
+msgstr ""
+
+msgid "the game says: {line}"
 msgstr ""
 
 msgid "the game seems frozen: nothing in it has moved - it is opened again"
@@ -10319,10 +10345,60 @@ msgstr ""
 msgid "the script is too long (over {max} characters)"
 msgstr ""
 
+msgid "the server answers again: going on"
+msgstr ""
+
+msgid "the server answers nothing, and the game couldn't be logged out: {why}"
+msgstr ""
+
+msgid "the server didn't come back in {n} hours"
+msgstr ""
+
+msgid "the server didn't come back, and the day's farming is over"
+msgstr ""
+
+msgid "the server doesn't answer"
+msgstr ""
+
+msgid "the server doesn't answer: waiting for it to come back"
+msgstr ""
+
 msgid "the server ended the connection: {why}"
 msgstr ""
 
+msgid ""
+"the server has answered nothing for {n} seconds: logging out of the dead game"
+msgstr ""
+
+msgid "the server has sent nothing for {n} seconds"
+msgstr ""
+
+msgid "the server is back after {n} minutes: going on"
+msgstr ""
+
+msgid "the server is back, but logging in to it fails"
+msgstr ""
+
+msgid "the server is restarting, as announced: waiting for it to come back"
+msgstr ""
+
 msgid "the server refuses this PC"
+msgstr ""
+
+msgid "the server restarts at {time} (in {left}): farming until then"
+msgstr ""
+
+msgid "the server restarts at {time} - not going into {cave} now"
+msgstr ""
+
+msgid "the server sent nothing"
+msgstr ""
+
+msgid ""
+"the server was there after all: the bot won't log out for missing answers again in this run"
+msgstr ""
+
+msgid "the server's restart is cancelled, its announcement says"
 msgstr ""
 
 msgid "the setting menu didn't open"
@@ -10608,6 +10684,9 @@ msgstr ""
 msgid "tidying up after crafting failed: {why}"
 msgstr ""
 
+msgid "timed out waiting for character picker"
+msgstr ""
+
 msgid "to {name}"
 msgstr ""
 
@@ -10770,6 +10849,9 @@ msgid "wait_until: timeout= is from 1 to {most} seconds, not {value}"
 msgstr ""
 
 msgid "waiting for the game opened for {name} to start"
+msgstr ""
+
+msgid "waiting in the server's queue"
 msgstr ""
 
 msgid "walk to the enemy"
@@ -11604,6 +11686,9 @@ msgid "{n} lots in a row couldn't be bought"
 msgstr ""
 
 msgid "{n} made or received"
+msgstr ""
+
+msgid "{n} min"
 msgstr ""
 
 msgid "{n} minutes"

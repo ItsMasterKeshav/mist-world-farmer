@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+**French: what was still in English**
+
+- The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.
+- Turret firing, stocking shards, team monster hunting and the rest added since: every string is
+  translated again.
+
+**Server restarts: known in advance, and waited out**
+
+- The bot reads the server's announcements (the notices menu) when a new one comes, between fights,
+  and says when the server restarts: once when it knows, then 30 and 5 minutes before. It farms until
+  the restart, but starts no experience card and goes into no experience dungeon in the last 30
+  minutes: the restart wipes a card's bonus and would end the day's only visit.
+- When the server goes away - an announced restart, a crash, or your own internet - it is waited for
+  in the same game: every 10 seconds for five minutes, every minute up to half an hour, then every
+  five, until the farming day ends, for six hours at most. Then the run goes on where it was, and the
+  time away isn't counted in its results. A run gave up after some ten minutes before.
+- A game opened again for a lost run waits for the server the same way, instead of using up the day's
+  three openings in a few minutes. A game the server calls too old is opened again, to update itself.
+- Before each try the bot sees whether anything answers at the server's address: the game leaves
+  dozens of sockets behind for every connection it can't make. A login that got nothing from the
+  server, or stands in its queue, no longer passes for the character being back.
+- A server that died with the connection still open is recognised too: the world stays on the screen
+  and nothing in it works. When it answers no request for a minute and a half (three and a half in a
+  dungeon), the bot uses the setting menu's Switch account, as you would, and waits for the server. A
+  farm went on for half an hour before, then stopped. While you log in by hand, the bot starts no
+  login of its own.
+- An announcement the bot doesn't understand is read out for you, and changes nothing.
+- What the game itself says in the chat about the server goes to the log, and a farm without kills
+  says when the server has gone silent.
+- Needs the new agent: let Uncle Farmer reinstall it and restart the game.
+
 **A character logged in from somewhere else is taken back**
 
 - When someone logs in to the account of a character that is farming, the game puts ours out. The bot

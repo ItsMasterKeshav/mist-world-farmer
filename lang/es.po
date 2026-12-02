@@ -6795,6 +6795,9 @@ msgstr "falta una condición o un valor"
 msgid "a death now costs less than {n} experience - stopped"
 msgstr ""
 
+msgid "a login by hand is under way"
+msgstr "hay un inicio de sesión a mano en curso"
+
 msgid "a monster"
 msgstr "un monstruo"
 
@@ -6833,6 +6836,9 @@ msgstr "un sub necesita un nombre"
 
 msgid "a talent reset costs {cost} arnebia, there is {have} - nothing changed"
 msgstr ""
+
+msgid "a text box is open in the game"
+msgstr "hay un cuadro de texto abierto en el juego"
 
 msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
@@ -6911,6 +6917,9 @@ msgid ""
 "already on {map}, where this run farms first - the Before farming list is skipped"
 msgstr ""
 "ya estoy en {map}, donde esta ejecución farmea primero: se omite la lista de Antes de farmear"
+
+msgid "an announcement about the server wasn't understood: {line}"
+msgstr "no se entendió un anuncio sobre el servidor: {line}"
 
 msgid "another character came in"
 msgstr ""
@@ -7554,6 +7563,11 @@ msgid ""
 "couldn't read the equipment in the bag before farming: none of it is thrown away for now"
 msgstr ""
 "no pude leer el equipo de la bolsa antes de farmear: por ahora no se tira nada"
+
+msgid ""
+"couldn't read the server's announcements (the notices menu): looking again at the next one"
+msgstr ""
+"no se pudieron leer los anuncios del servidor (menú de avisos): se volverá a mirar con el próximo"
 
 msgid "couldn't read the storehouse's list: only the bag counts"
 msgstr ""
@@ -8615,6 +8629,11 @@ msgid "no empty skill key for {skills}, so the bot can't use them"
 msgstr ""
 "no hay tecla de habilidad vacía para {skills}, así que el bot no puede usarlas"
 
+msgid ""
+"no experience card started: the server restarts at {time}, which wipes it"
+msgstr ""
+"no se usa tarjeta de experiencia: el servidor se reinicia a las {time} y eso la borra"
+
 msgid "no farming map fits level {level}"
 msgstr ""
 
@@ -8719,6 +8738,9 @@ msgstr "ninguna sala tiene un hueco libre para este nivel"
 
 msgid "no runs yet"
 msgstr "aún no hay ejecuciones"
+
+msgid "no saved account"
+msgstr "no hay cuenta guardada"
 
 msgid "no search yet"
 msgstr ""
@@ -10334,6 +10356,9 @@ msgid ""
 msgstr ""
 "al juego solo le quedan {left} MB de memoria: puede congelarse pronto; reinícialo en cuanto puedas"
 
+msgid "the game is connecting again by itself"
+msgstr "el juego se está reconectando solo"
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10395,6 +10420,9 @@ msgstr ""
 
 msgid "the game says {item} isn't for the payer's class"
 msgstr ""
+
+msgid "the game says: {line}"
+msgstr "el juego dice: {line}"
 
 msgid "the game seems frozen: nothing in it has moved - it is opened again"
 msgstr ""
@@ -10718,11 +10746,66 @@ msgstr "la cuenta guardada fue rechazada: entra en ella a mano una vez"
 msgid "the script is too long (over {max} characters)"
 msgstr "el script es demasiado largo (más de {max} caracteres)"
 
+msgid "the server answers again: going on"
+msgstr "el servidor vuelve a responder: se continúa"
+
+msgid "the server answers nothing, and the game couldn't be logged out: {why}"
+msgstr ""
+"el servidor no responde a nada y no se pudo cerrar la sesión del juego: {why}"
+
+msgid "the server didn't come back in {n} hours"
+msgstr "el servidor no volvió en {n} horas"
+
+msgid "the server didn't come back, and the day's farming is over"
+msgstr "el servidor no volvió, y el farmeo del día ha terminado"
+
+msgid "the server doesn't answer"
+msgstr "el servidor no responde"
+
+msgid "the server doesn't answer: waiting for it to come back"
+msgstr "el servidor no responde: esperando a que vuelva"
+
 msgid "the server ended the connection: {why}"
 msgstr "el servidor cerró la conexión: {why}"
 
+msgid ""
+"the server has answered nothing for {n} seconds: logging out of the dead game"
+msgstr ""
+"el servidor no responde a nada desde hace {n} segundos: saliendo del juego muerto"
+
+msgid "the server has sent nothing for {n} seconds"
+msgstr "el servidor no ha enviado nada desde hace {n} segundos"
+
+msgid "the server is back after {n} minutes: going on"
+msgstr "el servidor volvió después de {n} minutos: se continúa"
+
+msgid "the server is back, but logging in to it fails"
+msgstr "el servidor volvió, pero la conexión falla"
+
+msgid "the server is restarting, as announced: waiting for it to come back"
+msgstr ""
+"el servidor se está reiniciando, como se anunció: esperando a que vuelva"
+
 msgid "the server refuses this PC"
 msgstr "el servidor rechaza este PC"
+
+msgid "the server restarts at {time} (in {left}): farming until then"
+msgstr ""
+"el servidor se reinicia a las {time} (en {left}): se sigue farmeando hasta entonces"
+
+msgid "the server restarts at {time} - not going into {cave} now"
+msgstr "el servidor se reinicia a las {time}: no se entra en {cave} ahora"
+
+msgid "the server sent nothing"
+msgstr "el servidor no envió nada"
+
+msgid ""
+"the server was there after all: the bot won't log out for missing answers again in this run"
+msgstr ""
+"el servidor sí estaba ahí: el bot no volverá a salir por falta de respuestas en esta partida"
+
+msgid "the server's restart is cancelled, its announcement says"
+msgstr "el reinicio del servidor se cancela, según su anuncio"
 
 msgid "the setting menu didn't open"
 msgstr ""
@@ -11022,6 +11105,9 @@ msgstr "tirando {n} {item} (lo dice el gestor de la bolsa)"
 msgid "tidying up after crafting failed: {why}"
 msgstr ""
 
+msgid "timed out waiting for character picker"
+msgstr "la lista de personajes no llegó"
+
 msgid "to {name}"
 msgstr "para {name}"
 
@@ -11188,6 +11274,9 @@ msgstr "wait_until: timeout= va de 1 a {most} segundos, no {value}"
 
 msgid "waiting for the game opened for {name} to start"
 msgstr ""
+
+msgid "waiting in the server's queue"
+msgstr "en la cola del servidor"
 
 msgid "walk to the enemy"
 msgstr "caminar hacia el enemigo"
@@ -12051,6 +12140,9 @@ msgstr "{n} lotes seguidos no se pudieron comprar"
 
 msgid "{n} made or received"
 msgstr "{n} fabricados o recibidos"
+
+msgid "{n} min"
+msgstr "{n} min"
 
 msgid "{n} minutes"
 msgstr "{n} minutos"

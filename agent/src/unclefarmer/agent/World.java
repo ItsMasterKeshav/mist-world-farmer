@@ -79,9 +79,30 @@ final class World {
         }
     }
 
+    private static volatile long heard;
+
+    /** Milliseconds since the server last sent anything, -1 before its first message. */
+    static long quiet(long now) {
+        return heard == 0L ? -1L : Math.max(0L, now - heard);
+    }
+
+    private static volatile long answeredAt;
+
+    /** Milliseconds since the server last answered a request for someone's HP and MP (IN op=51, which
+     *  only ever comes as that answer, and is numbers in every language), -1 before its first one. */
+    static long answered(long now) {
+        return answeredAt == 0L ? -1L : Math.max(0L, now - answeredAt);
+    }
+
+    /** A new connection: what the last one answered says nothing about it. */
+    static void forgetAnswers() {
+        answeredAt = 0L;
+    }
+
     /** Reads one message from the server. True when it is ours alone and the game must not see
      *  it: only the sheet that answers our own `ask sheet` (Sheet.inbound). */
     static boolean inbound(byte[] m) {
+        heard = System.currentTimeMillis();        // anything at all, its one-byte sign of life too
         if (m == null || m.length < 2) return false;
         try {
             int op = m[0] & 0xFF;
@@ -101,6 +122,7 @@ final class World {
             } else if (op == 62) {
                 return Sheet.inbound(m);
             } else if (op == 51) {
+                answeredAt = System.currentTimeMillis();
                 Vitals.inbound(m);
             } else if (op == 60) {
                 if (!Points.inbound(m)) {

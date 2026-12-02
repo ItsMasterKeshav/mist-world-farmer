@@ -121,6 +121,7 @@ class Bot(ReadingMixin, KeysMixin, HealthMixin, WalkingMixin, BagMixin, TravelMi
         self.end_place = ("start",)       # where any end of the run goes: script end_at / the plan
         self.walk_left = None             # steps still to walk on this map, on a trip (None: not known)
         self.walk_target = None           # (map, cell) of the walk under way, for walk_left
+        self.player_here = False          # this run is the walking assistant's: the player is at the keyboard
         self.walk_only = False            # the walking assistant (go): Swift beast all the way, no fights
         # Travel and supplies: what a trip and a restock know, created here in one place (master plan,
         # Phase 5). Readers that still pass getattr a default must pass these same values

@@ -43,6 +43,8 @@ public final class AgentTests {
         aTickToZeroIsADeath();
         aClosedConnectionMeansOurCharacterIsGone();
         theServersReasonForEndingTheConnectionIsKept();
+        theServersSilenceIsMeasured();
+        theServerIsAskedForBeforeTheGameConnects();
         aReconnectStartsFromTheSignInFormAndAlone();
         theDungeonReportIsReadAsTheGameReadsIt();
         professionRanksAreKeptFromTheLoginList();
@@ -1051,6 +1053,85 @@ public final class AgentTests {
         check(Kicked.json().startsWith("{\"ok\":true,\"code\":"), "the answer to `kicked`: " + Kicked.json());
     }
 
+    static final class Address {
+        final String a;
+        final int b;
+        Address(String host, int port) { a = host; b = port; }
+    }
+
+    static final class ServerList {
+        final java.util.ArrayList<Object> b = new java.util.ArrayList<Object>();
+        final java.util.HashMap<Object, Object> c = new java.util.HashMap<Object, Object>();
+        int d;
+    }
+
+    /** The chosen server's addresses, as the game takes them, and whether one answers. */
+    private static void theServerIsAskedForBeforeTheGameConnects() throws Exception {
+        java.net.ServerSocket open = new java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"));
+        java.net.InetSocketAddress there = java.net.InetSocketAddress.createUnresolved("127.0.0.1", open.getLocalPort());
+        check(AutomaticLogin.answers(there, 2000), "a server that listens");
+        open.close();
+        check(!AutomaticLogin.answers(there, 2000), "one that is away");
+        check(!AutomaticLogin.answers(java.net.InetSocketAddress.createUnresolved("no.such.host.invalid", 1), 500),
+                "no address for its name");
+        ServerList list = new ServerList();
+        for (int id = 1; id <= 2; id++) {
+            java.util.TreeMap<Object, Object> groups = new java.util.TreeMap<Object, Object>();
+            groups.put(1, new java.util.ArrayList<Object>(java.util.Arrays.asList(new Address("s" + id, 8760 + id))));
+            groups.put(2, new java.util.ArrayList<Object>(java.util.Arrays.asList(new Address("relay" + id, 9))));
+            list.c.put(id, groups);
+            list.b.add(new ServerRow(id, "server " + id));
+        }
+        list.d = 1;
+        eq(AutomaticLogin.addresses(list).toString().contains("s1") && AutomaticLogin.addresses(list).size() == 2, true,
+                "the chosen server's, the relays after it");
+        list.d = 99;
+        check(AutomaticLogin.addresses(list).get(0).getHostString().equals("s2"), "not chosen: the last one, as the game");
+        check(AutomaticLogin.addresses(null).isEmpty() && AutomaticLogin.addresses("x").isEmpty(), "unreadable: none");
+        check(!AutomaticLogin.isLeftBehind(null) && !AutomaticLogin.isLeftBehind("me"), "nobody left behind");
+    }
+
+    /** A connection, as DeadLinks asks it. */
+    public static final class Line {
+        boolean up = true;
+
+        public boolean isActive() {
+            return up;
+        }
+
+        public Object close() {
+            up = false;
+            return this;
+        }
+    }
+
+    /** How long since anything came from the server: its one-byte sign of life counts too. */
+    private static void theServersSilenceIsMeasured() throws Exception {
+        long before = System.currentTimeMillis();
+        World.inbound(new byte[] {101});
+        check(World.quiet(System.currentTimeMillis()) <= System.currentTimeMillis() - before, "just heard");
+        check(World.quiet(System.currentTimeMillis() + 90000L) >= 90000L, "then silent for a while");
+        check(World.quiet(before - 5000L) == 0L, "a clock set back is no negative silence");
+        World.inbound(new byte[] {101});
+        long unanswered = World.answered(System.currentTimeMillis() + 60000L);
+        check(unanswered == -1L || unanswered >= 60000L, "a sign of life is no answer");
+        World.inbound(new byte[] {51, 0, 0, 0, 9, 0, 0, 0, 9});
+        check(World.answered(System.currentTimeMillis()) < 5000L, "someone's HP and MP is one");
+        check(World.answered(System.currentTimeMillis() + 90000L) >= 90000L, "then none for a while");
+        eq(AutomaticLogin.endDead(), "refused: the server answers", "a live connection is never ended");
+        World.forgetAnswers();
+        eq(World.answered(System.currentTimeMillis()), -1L, "a new connection has answered nothing yet");
+        check(AutomaticLogin.endDead().startsWith("refused: the server hasn't"), "nor is that one ended");
+        Line mine = new Line(), forgotten = new Line(), shut = new Line();
+        shut.up = false;
+        java.util.List<Object> lines = new java.util.ArrayList<Object>(java.util.Arrays.asList(mine, forgotten, shut));
+        eq(ChannelHunter.closeForgotten(lines, mine), 1, "only the connection the game forgot");
+        check(mine.up && !forgotten.up, "never the one in use");
+        eq(AutomaticLogin.serverNumbered("s2") * 10 + AutomaticLogin.serverNumbered(""), 20, "the server by its name");
+        eq(Kicked.text("\001Server  is\r\nrestarting".getBytes("GBK")), "\"Server is restarting\"", "its own words");
+        check(Memory.notices().contains("error"), "no game: an error, never a throw");
+    }
+
     /** What `reconnect` does to the sign-in screen, and the game's own reconnect it keeps out of. */
     private static void aReconnectStartsFromTheSignInFormAndAlone() {
         int[] message = {2, 0, -1, -1};
@@ -1059,6 +1140,12 @@ public final class AgentTests {
         int[] playing = {3, 999, -1, -1};
         AutomaticLogin.signInForm(playing);
         check(playing[1] == -1 && playing[0] == 3, "or the dropped game left for the form");
+        StackTraceElement[] byHand = {new StackTraceElement("game.w", "<init>", null, 1),
+                new StackTraceElement("game.Win", "a", null, 1), new StackTraceElement("game.bU", "run", null, 1)};
+        check(AutomaticLogin.connecting("Thread-12", byHand), "the player's own login, the key thread waiting in it");
+        check(!AutomaticLogin.connecting("Uncle Farmer reconnect", byHand), "ours is none of theirs");
+        check(!AutomaticLogin.connecting("Thread-12", new StackTraceElement[] {
+                new StackTraceElement("game.w", "a", null, 1)}), "nor is anything else of that class");
         check(AutomaticLogin.reconnecting(new StackTraceElement[] {
                 new StackTraceElement("game.w", "<init>", null, 1),
                 new StackTraceElement("game.o", "exceptionCaught", null, 1)}), "the game connects by itself");
