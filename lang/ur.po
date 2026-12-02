@@ -6870,6 +6870,9 @@ msgstr "koi condition ya value missing hai"
 msgid "a death now costs less than {n} experience - stopped"
 msgstr "ab ek death {n} experience se kam leti hai - ruk gaye"
 
+msgid "a login by hand is under way"
+msgstr "haath se login ho raha hai"
+
 msgid "a monster"
 msgstr "ek monster"
 
@@ -10490,6 +10493,9 @@ msgid ""
 msgstr ""
 "game ki sirf {left} MB memory baqi hai - yeh jald ruk sakta hai; jab ho sake restart karein"
 
+msgid "the game is connecting again by itself"
+msgstr "game khud dobara connect ho raha hai"
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10897,6 +10903,9 @@ msgstr "server {n} ghanton mein wapas nahi aaya"
 msgid "the server didn't come back, and the day's farming is over"
 msgstr "server wapas nahi aaya, aur aaj ki farming khatam ho chuki hai"
 
+msgid "the server doesn't answer"
+msgstr "server jawab nahi de raha"
+
 msgid "the server doesn't answer: waiting for it to come back"
 msgstr "server jawab nahi de raha: uske wapas aane ka intezar hai"
 
@@ -10929,6 +10938,9 @@ msgstr "server {time} par restart hoga ({left} mein): tab tak farming jari hai"
 
 msgid "the server restarts at {time} - not going into {cave} now"
 msgstr "server {time} par restart hoga - abhi {cave} mein nahi jana"
+
+msgid "the server sent nothing"
+msgstr "server ne kuch nahi bheja"
 
 msgid ""
 "the server was there after all: the bot won't log out for missing answers again in this run"
@@ -11241,6 +11253,9 @@ msgstr "{n} {item} phenk rahe hain (bag manager kehta hai)"
 msgid "tidying up after crafting failed: {why}"
 msgstr "craft ke baad samaan samaitna nakaam: {why}"
 
+msgid "timed out waiting for character picker"
+msgstr "characters ki list nahi aayi"
+
 msgid "to {name}"
 msgstr "{name} ko"
 
@@ -11409,6 +11424,9 @@ msgstr "wait_until: timeout= 1 se {most} seconds tak hai, {value} nahin"
 
 msgid "waiting for the game opened for {name} to start"
 msgstr "{name} ke liye khole gaye game ke shuru hone ka intezar"
+
+msgid "waiting in the server's queue"
+msgstr "server ki queue mein intezar"
 
 msgid "walk to the enemy"
 msgstr "dushman tak chalo"

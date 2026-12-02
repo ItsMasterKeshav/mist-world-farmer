@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from typing import Any, TYPE_CHECKING
 
 from .. import gamekeys, jsonio, paths, settings
-from ..i18n import _
+from ..i18n import _, N_
 from ..link import GameLink, server_name
 from . import menus, restartnotice as notice, teamlead
 
@@ -386,8 +386,8 @@ def _text_of(b: Bot, cmd: list[int]) -> str | None:
 
 # ------------------------------------------------------------------ the server not there
 # the agent's own words (AutomaticLogin.status) for a login that failed because nobody was there
-DOWN = ("the server doesn't answer", "the server sent nothing", "waiting in the server's queue",
-        "timed out waiting for character picker")
+DOWN = (N_("the server doesn't answer"), N_("the server sent nothing"), N_("waiting in the server's queue"),
+        N_("timed out waiting for character picker"))
 
 
 def no_server(why: str) -> bool:
@@ -396,8 +396,13 @@ def no_server(why: str) -> bool:
 
 
 # ... and for one that wasn't tried, as another was under way: it tells nothing about the server
-UNDER_WAY = ("a login by hand is under way", "the game is connecting again by itself")
+UNDER_WAY = (N_("a login by hand is under way"), N_("the game is connecting again by itself"))
 UNDER_WAY_MOST = 600.0      # that other login is left to end this long where nothing else limits it
+
+
+def in_words(why: str) -> str:
+    """Why a login failed, for the log: in the player's language when it is one of these."""
+    return _(why) if why in DOWN or why in UNDER_WAY else why
 
 
 def undecided(why: str) -> bool:

@@ -6743,6 +6743,9 @@ msgstr "bir koşul veya değer eksik"
 msgid "a death now costs less than {n} experience - stopped"
 msgstr ""
 
+msgid "a login by hand is under way"
+msgstr "elle giriş yapılıyor"
+
 msgid "a monster"
 msgstr "bir canavar"
 
@@ -10269,6 +10272,9 @@ msgid ""
 msgstr ""
 "oyunun yalnızca {left} MB belleği kaldı - yakında donabilir; ilk fırsatta yeniden başlat"
 
+msgid "the game is connecting again by itself"
+msgstr "oyun kendiliğinden yeniden bağlanıyor"
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10665,6 +10671,9 @@ msgstr "sunucu {n} saatte geri gelmedi"
 msgid "the server didn't come back, and the day's farming is over"
 msgstr "sunucu geri gelmedi ve günün farmı bitti"
 
+msgid "the server doesn't answer"
+msgstr "sunucu yanıt vermiyor"
+
 msgid "the server doesn't answer: waiting for it to come back"
 msgstr "sunucu yanıt vermiyor: geri gelmesi bekleniyor"
 
@@ -10697,6 +10706,9 @@ msgstr ""
 
 msgid "the server restarts at {time} - not going into {cave} now"
 msgstr "sunucu {time} saatinde yeniden başlıyor - şimdi {cave} içine girilmiyor"
+
+msgid "the server sent nothing"
+msgstr "sunucu hiçbir şey göndermedi"
 
 msgid ""
 "the server was there after all: the bot won't log out for missing answers again in this run"
@@ -11000,6 +11012,9 @@ msgstr "{n} {item} atılıyor (çanta yöneticisi öyle diyor)"
 msgid "tidying up after crafting failed: {why}"
 msgstr ""
 
+msgid "timed out waiting for character picker"
+msgstr "karakter listesi gelmedi"
+
 msgid "to {name}"
 msgstr "{name} kişisine"
 
@@ -11167,6 +11182,9 @@ msgstr "wait_until: timeout= 1 ile {most} saniye arasıdır, {value} değil"
 
 msgid "waiting for the game opened for {name} to start"
 msgstr ""
+
+msgid "waiting in the server's queue"
+msgstr "sunucu kuyruğunda bekleniyor"
 
 msgid "walk to the enemy"
 msgstr "düşmana yürü"

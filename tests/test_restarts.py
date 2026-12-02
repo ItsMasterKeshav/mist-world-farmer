@@ -509,6 +509,45 @@ def test_an_announced_restart_is_called_one(clock: Clock) -> None:
     assert b.spoken[0] == "the server is restarting, as announced: waiting for it to come back"
 
 
+def window_open(b: Away) -> list[tuple[str, int | None]]:
+    """A window is up in the game while its connection is lost: the game's message, or the player's own menu.
+    The map can still be read all along."""
+    noted: list[tuple[str, int | None]] = []
+
+    def note(_d: object, why: str, on_map: int | None = None) -> None:
+        noted.append((why, on_map))
+        if on_map is None:
+            b.map_id()
+    b.note_dialog = note                             # type: ignore[method-assign]
+    b.link.answers["dialog"] = {"ok": True, "open": 1, "top": {"rows": [[{"text": "setting menu"}]], "row": 0, "col": 0}}
+    b.link.answers["mem map"] = {"id": 5361}
+    return noted
+
+
+def test_a_window_open_meanwhile_is_no_return(clock: Clock) -> None:
+    b = Away(clock, 1200)                            # (seen live: the player's F1 menu "brought the server back")
+    noted = window_open(b)
+    assert b._read("mem self", good) == HERE
+    assert noted and len(b.spoken) == 2 and b.paused_results == ["pause", "resume"] and len(b.tries) < 60
+
+
+def test_the_map_alone_is_no_return(clock: Clock) -> None:
+    b = Away(clock, 1200)
+    b.link.answers["mem map"] = {"id": 5361}
+    away = b.__dict__["outage"] = restarts.Outage(clock.now)
+    back = b.__dict__["take_back"] = takeback.TakeBack()
+    back.gone(clock.now)
+    assert b._map_now() == 5361
+    assert b.__dict__["outage"] is away and back.out and back.times == 0
+
+
+def test_the_reasons_are_said_in_the_players_language(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(restarts, "_", str.upper)
+    assert restarts.in_words("the server sent nothing") == "THE SERVER SENT NOTHING"
+    assert restarts.in_words("a login by hand is under way") == "A LOGIN BY HAND IS UNDER WAY"
+    assert restarts.in_words("noworld: gone") == "noworld: gone"
+
+
 def test_a_server_that_answers_while_the_login_fails_isnt_waited_for(clock: Clock) -> None:
     b = Away(clock, 9e6, down=False)
     start = clock.now

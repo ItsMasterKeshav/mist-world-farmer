@@ -366,7 +366,7 @@ class Run(threading.Thread):
                 if farms and day_end is not None and now + away.gap(now) >= day_end.timestamp():
                     self.login_refused = takeback.ELSEWHERE
                     raise Stopped(_("the server didn't come back, and the day's farming is over")) from e
-                self.log(_("logging back in didn't work: {why}", why=e))
+                self.log(_("logging back in didn't work: {why}", why=restarts.in_words(str(e))))
                 if restarts.sit(away.gap(now), self.stop_event.wait, link):
                     raise Stopped(_("stopped by you")) from e
             else:
@@ -516,7 +516,7 @@ class Run(threading.Thread):
                 why = str(started.get("error") or "?")
                 self._note_server(bot, restarts.no_server(why), why)
                 if "still connected" not in why:     # the server only took the character away a while
-                    self.log(_("logging back in didn't start: {why}", why=why))
+                    self.log(_("logging back in didn't start: {why}", why=restarts.in_words(why)))
                 return False
             looks = int(LOGIN_MOST / 0.25)
             while not self.stop_event.wait(0.25):
@@ -529,7 +529,7 @@ class Run(threading.Thread):
                 if state.get("status") != "ready":
                     # why this try failed (the connection refused again, the character never
                     # loaded...): what the next lost connection is understood from
-                    self.log(_("logging back in didn't work: {why}", why=state.get("status") or "?"))
+                    self.log(_("logging back in didn't work: {why}", why=restarts.in_words(str(state.get("status") or "?"))))
                     why = str(state.get("status"))
                     self._note_server(bot, looks <= 0 or restarts.no_server(why), why)
                     return False

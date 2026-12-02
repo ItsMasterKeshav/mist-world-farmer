@@ -6795,6 +6795,9 @@ msgstr "falta una condición o un valor"
 msgid "a death now costs less than {n} experience - stopped"
 msgstr ""
 
+msgid "a login by hand is under way"
+msgstr "hay un inicio de sesión a mano en curso"
+
 msgid "a monster"
 msgstr "un monstruo"
 
@@ -10353,6 +10356,9 @@ msgid ""
 msgstr ""
 "al juego solo le quedan {left} MB de memoria: puede congelarse pronto; reinícialo en cuanto puedas"
 
+msgid "the game is connecting again by itself"
+msgstr "el juego se está reconectando solo"
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10753,6 +10759,9 @@ msgstr "el servidor no volvió en {n} horas"
 msgid "the server didn't come back, and the day's farming is over"
 msgstr "el servidor no volvió, y el farmeo del día ha terminado"
 
+msgid "the server doesn't answer"
+msgstr "el servidor no responde"
+
 msgid "the server doesn't answer: waiting for it to come back"
 msgstr "el servidor no responde: esperando a que vuelva"
 
@@ -10786,6 +10795,9 @@ msgstr ""
 
 msgid "the server restarts at {time} - not going into {cave} now"
 msgstr "el servidor se reinicia a las {time}: no se entra en {cave} ahora"
+
+msgid "the server sent nothing"
+msgstr "el servidor no envió nada"
 
 msgid ""
 "the server was there after all: the bot won't log out for missing answers again in this run"
@@ -11093,6 +11105,9 @@ msgstr "tirando {n} {item} (lo dice el gestor de la bolsa)"
 msgid "tidying up after crafting failed: {why}"
 msgstr ""
 
+msgid "timed out waiting for character picker"
+msgstr "la lista de personajes no llegó"
+
 msgid "to {name}"
 msgstr "para {name}"
 
@@ -11259,6 +11274,9 @@ msgstr "wait_until: timeout= va de 1 a {most} segundos, no {value}"
 
 msgid "waiting for the game opened for {name} to start"
 msgstr ""
+
+msgid "waiting in the server's queue"
+msgstr "en la cola del servidor"
 
 msgid "walk to the enemy"
 msgstr "caminar hacia el enemigo"

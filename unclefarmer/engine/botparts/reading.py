@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 
 AGENT_HEALTH = 36       # from here the agent counts the game's out-of-memory errors (`health`)
 AGENT_ANSWERS = 84      # from here it knows when the server last answered a request (`notices`)
+MAP = "mem map"
 HEALTH_EVERY = 10.0     # seconds between health reads while running
 MEMORY_EVERY = 1800.0   # seconds between the game-memory lines in the log
 MEMORY_LOW_MB = 200     # address space left when the game is close to freezing: said once
@@ -410,9 +411,11 @@ class ReadingMixin(Parts):
             r = self._game.json(line)
             back: takeback.TakeBack | None = self.__dict__.get("take_back")
             if good(r):
-                if back is not None and back.out:
-                    back.done(self.clock.time())
-                self._server_back()
+                # (the map says nothing of our character: the game keeps it through a lost connection)
+                if line != MAP:
+                    if back is not None and back.out:
+                        back.done(self.clock.time())
+                    self._server_back()
                 return r
             why = (r.get("error") if jsonio.is_object(r) else None) or "?"
             if self._once == "pause" or (self._once and why.startswith(self.CONNECTION_GONE)):
@@ -511,7 +514,7 @@ class ReadingMixin(Parts):
             if texts:
                 note = getattr(self, "note_dialog", None)
                 if note is not None:
-                    note(d, "shown while the game's connection is lost")
+                    note(d, "shown while the game's connection is lost", self._snap_map_id or 0)
             if texts or lines:
                 self.log(_("the game shows: {shown}", shown=" / ".join((texts + lines[-3:])[:8])))
         except Exception as e:          # a note is a convenience; never stop a reconnect for it
@@ -570,7 +573,7 @@ class ReadingMixin(Parts):
 
     def _map_now(self) -> int:
         """What the game says this instant: 0 in the middle of a map change."""
-        return self._read("mem map", lambda m: "error" not in m)["id"]
+        return self._read(MAP, lambda m: "error" not in m)["id"]
 
     def settled_map(self, seconds: float = 15) -> int:
         """The map once a map change has finished. Mid-teleport the game reports map 0 and has no

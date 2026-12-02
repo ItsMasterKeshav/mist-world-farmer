@@ -6865,6 +6865,9 @@ msgstr "falta uma condição ou um valor"
 msgid "a death now costs less than {n} experience - stopped"
 msgstr "agora uma morte custa menos de {n} de experiência — parado"
 
+msgid "a login by hand is under way"
+msgstr "há um login manual em andamento"
+
 msgid "a monster"
 msgstr "um monstro"
 
@@ -10469,6 +10472,9 @@ msgid ""
 msgstr ""
 "restam apenas {left} MB de memória para o jogo — ele pode travar em breve; reinicie quando puder"
 
+msgid "the game is connecting again by itself"
+msgstr "o jogo está se reconectando sozinho"
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10874,6 +10880,9 @@ msgstr "o servidor não voltou em {n} horas"
 msgid "the server didn't come back, and the day's farming is over"
 msgstr "o servidor não voltou, e o farm do dia terminou"
 
+msgid "the server doesn't answer"
+msgstr "o servidor não responde"
+
 msgid "the server doesn't answer: waiting for it to come back"
 msgstr "o servidor não responde: esperando ele voltar"
 
@@ -10904,6 +10913,9 @@ msgstr "o servidor reinicia às {time} (em {left}): o farm continua até lá"
 
 msgid "the server restarts at {time} - not going into {cave} now"
 msgstr "o servidor reinicia às {time}: sem entrar em {cave} agora"
+
+msgid "the server sent nothing"
+msgstr "o servidor não enviou nada"
 
 msgid ""
 "the server was there after all: the bot won't log out for missing answers again in this run"
@@ -11216,6 +11228,9 @@ msgstr "descartando {n} {item} (conforme o gerenciador da bolsa)"
 msgid "tidying up after crafting failed: {why}"
 msgstr "a arrumação após a fabricação falhou: {why}"
 
+msgid "timed out waiting for character picker"
+msgstr "a lista de personagens não apareceu"
+
 msgid "to {name}"
 msgstr "para {name}"
 
@@ -11383,6 +11398,9 @@ msgstr "wait_until: timeout= vai de 1 a {most} segundos, não {value}"
 
 msgid "waiting for the game opened for {name} to start"
 msgstr "esperando o jogo aberto para {name} iniciar"
+
+msgid "waiting in the server's queue"
+msgstr "na fila do servidor"
 
 msgid "walk to the enemy"
 msgstr "aproximar-se do inimigo"

@@ -6558,6 +6558,9 @@ msgstr ""
 msgid "a death now costs less than {n} experience - stopped"
 msgstr ""
 
+msgid "a login by hand is under way"
+msgstr ""
+
 msgid "a monster"
 msgstr ""
 
@@ -9972,6 +9975,9 @@ msgid ""
 "the game has only {left} MB of memory left - it may freeze soon; restart it when you can"
 msgstr ""
 
+msgid "the game is connecting again by itself"
+msgstr ""
+
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
@@ -10351,6 +10357,9 @@ msgstr ""
 msgid "the server didn't come back, and the day's farming is over"
 msgstr ""
 
+msgid "the server doesn't answer"
+msgstr ""
+
 msgid "the server doesn't answer: waiting for it to come back"
 msgstr ""
 
@@ -10380,6 +10389,9 @@ msgid "the server restarts at {time} (in {left}): farming until then"
 msgstr ""
 
 msgid "the server restarts at {time} - not going into {cave} now"
+msgstr ""
+
+msgid "the server sent nothing"
 msgstr ""
 
 msgid ""
@@ -10672,6 +10684,9 @@ msgstr ""
 msgid "tidying up after crafting failed: {why}"
 msgstr ""
 
+msgid "timed out waiting for character picker"
+msgstr ""
+
 msgid "to {name}"
 msgstr ""
 
@@ -10834,6 +10849,9 @@ msgid "wait_until: timeout= is from 1 to {most} seconds, not {value}"
 msgstr ""
 
 msgid "waiting for the game opened for {name} to start"
+msgstr ""
+
+msgid "waiting in the server's queue"
 msgstr ""
 
 msgid "walk to the enemy"

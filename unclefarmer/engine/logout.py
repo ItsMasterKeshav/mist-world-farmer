@@ -176,7 +176,7 @@ def _back_in(bot: Bot, who: tuple[str, int, str]) -> None:
                     raise Stopped(_("stopped by you during the wait: the character stays logged out"), final=True)
                 continue
         attempt += 1
-        bot.log(_("logging back in didn't work ({n} of {most}): {why}", n=attempt, most=TRIES, why=why))
+        bot.log(_("logging back in didn't work ({n} of {most}): {why}", n=attempt, most=TRIES, why=restarts.in_words(why)))
         if attempt >= TRIES or bot.clock.wait(bot.stop_event, TRY_GAP):
             raise Stopped(_("Could not log back in after the wait, so the run is stopping."), final=True)
 
