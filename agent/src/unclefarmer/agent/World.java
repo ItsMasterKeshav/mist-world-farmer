@@ -79,9 +79,17 @@ final class World {
         }
     }
 
+    private static volatile long heard;
+
+    /** Milliseconds since the server last sent anything, -1 before its first message. */
+    static long quiet(long now) {
+        return heard == 0L ? -1L : Math.max(0L, now - heard);
+    }
+
     /** Reads one message from the server. True when it is ours alone and the game must not see
      *  it: only the sheet that answers our own `ask sheet` (Sheet.inbound). */
     static boolean inbound(byte[] m) {
+        heard = System.currentTimeMillis();        // anything at all, its one-byte sign of life too
         if (m == null || m.length < 2) return false;
         try {
             int op = m[0] & 0xFF;

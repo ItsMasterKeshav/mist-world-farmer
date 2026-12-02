@@ -7043,6 +7043,9 @@ msgid ""
 msgstr ""
 "déjà sur {map}, premier lieu de farm de cette partie - liste Avant le farming sautée"
 
+msgid "an announcement about the server wasn't understood: {line}"
+msgstr "une annonce sur le serveur n'a pas été comprise : {line}"
+
 msgid "another character came in"
 msgstr "un autre personnage est entré"
 
@@ -7698,6 +7701,11 @@ msgid ""
 "couldn't read the equipment in the bag before farming: none of it is thrown away for now"
 msgstr ""
 "impossible de lire l'équipement du sac avant le farming : rien n'est jeté pour l'instant"
+
+msgid ""
+"couldn't read the server's announcements (the notices menu): looking again at the next one"
+msgstr ""
+"impossible de lire les annonces du serveur (menu des annonces) : nouvel essai à la prochaine"
 
 msgid "couldn't read the storehouse's list: only the bag counts"
 msgstr "impossible de lire la liste du Storehouse : seul le sac compte"
@@ -8776,6 +8784,11 @@ msgstr "aucun emplacement de phrase libre pour {code} ({what})"
 msgid "no empty skill key for {skills}, so the bot can't use them"
 msgstr ""
 "aucune touche de sort libre pour {skills}, le bot ne peut donc pas les utiliser"
+
+msgid ""
+"no experience card started: the server restarts at {time}, which wipes it"
+msgstr ""
+"pas de carte d'expérience lancée : le serveur redémarre à {time}, ce qui l'efface"
 
 msgid "no farming map fits level {level}"
 msgstr "aucune carte de farming ne convient au niveau {level}"
@@ -10592,6 +10605,9 @@ msgstr "le jeu dit que {boss} est mort : retour au farm sans attendre davantage"
 msgid "the game says {item} isn't for the payer's class"
 msgstr "le jeu dit que {item} n'est pas pour la classe du payeur"
 
+msgid "the game says: {line}"
+msgstr "le jeu dit : {line}"
+
 msgid "the game seems frozen: nothing in it has moved - it is opened again"
 msgstr "le jeu semble figé : rien n'y bouge plus - il est rouvert"
 
@@ -10926,11 +10942,42 @@ msgstr "le compte enregistré a été refusé : s'y connecter une fois à la mai
 msgid "the script is too long (over {max} characters)"
 msgstr "le script est trop long (plus de {max} caractères)"
 
+msgid "the server didn't come back in {n} hours"
+msgstr "le serveur n'est pas revenu en {n} heures"
+
+msgid "the server didn't come back, and the day's farming is over"
+msgstr "le serveur n'est pas revenu, et le farming du jour est terminé"
+
+msgid "the server doesn't answer: waiting for it to come back"
+msgstr "le serveur ne répond pas : attente de son retour"
+
 msgid "the server ended the connection: {why}"
 msgstr "le serveur a coupé la connexion : {why}"
 
+msgid "the server has sent nothing for {n} seconds"
+msgstr "le serveur n'a rien envoyé depuis {n} secondes"
+
+msgid "the server is back after {n} minutes: going on"
+msgstr "le serveur est revenu après {n} minutes : la partie continue"
+
+msgid "the server is back, but logging in to it fails"
+msgstr "le serveur est revenu, mais la connexion échoue"
+
+msgid "the server is restarting, as announced: waiting for it to come back"
+msgstr "le serveur redémarre, comme annoncé : attente de son retour"
+
 msgid "the server refuses this PC"
 msgstr "le serveur refuse ce PC"
+
+msgid "the server restarts at {time} (in {left}): farming until then"
+msgstr ""
+"le serveur redémarre à {time} (dans {left}) : le farming continue jusque-là"
+
+msgid "the server restarts at {time} - not going into {cave} now"
+msgstr "le serveur redémarre à {time} : pas d'entrée dans {cave} maintenant"
+
+msgid "the server's restart is cancelled, its announcement says"
+msgstr "le redémarrage du serveur est annulé, d'après son annonce"
 
 msgid "the setting menu didn't open"
 msgstr "le menu des réglages ne s'est pas ouvert"
@@ -12284,6 +12331,9 @@ msgstr "{n} lots de suite n'ont pas pu être achetés"
 
 msgid "{n} made or received"
 msgstr "{n} fabriqués ou reçus"
+
+msgid "{n} min"
+msgstr "{n} min"
 
 msgid "{n} minutes"
 msgstr "{n} minutes"

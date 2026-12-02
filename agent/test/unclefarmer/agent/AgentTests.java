@@ -43,6 +43,8 @@ public final class AgentTests {
         aTickToZeroIsADeath();
         aClosedConnectionMeansOurCharacterIsGone();
         theServersReasonForEndingTheConnectionIsKept();
+        theServersSilenceIsMeasured();
+        theServerIsAskedForBeforeTheGameConnects();
         aReconnectStartsFromTheSignInFormAndAlone();
         theDungeonReportIsReadAsTheGameReadsIt();
         professionRanksAreKeptFromTheLoginList();
@@ -1049,6 +1051,55 @@ public final class AgentTests {
         World.inbound(new byte[] {6, 0, 1, 0, 1, 1, 1, 'M', 'a', 'p'});
         check(Kicked.reason(false) == 0, "in a world again: forgotten");
         check(Kicked.json().startsWith("{\"ok\":true,\"code\":"), "the answer to `kicked`: " + Kicked.json());
+    }
+
+    static final class Address {
+        final String a;
+        final int b;
+        Address(String host, int port) { a = host; b = port; }
+    }
+
+    static final class ServerList {
+        final java.util.ArrayList<Object> b = new java.util.ArrayList<Object>();
+        final java.util.HashMap<Object, Object> c = new java.util.HashMap<Object, Object>();
+        int d;
+    }
+
+    /** The chosen server's addresses, as the game takes them, and whether one answers. */
+    private static void theServerIsAskedForBeforeTheGameConnects() throws Exception {
+        java.net.ServerSocket open = new java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"));
+        java.net.InetSocketAddress there = java.net.InetSocketAddress.createUnresolved("127.0.0.1", open.getLocalPort());
+        check(AutomaticLogin.answers(there, 2000), "a server that listens");
+        open.close();
+        check(!AutomaticLogin.answers(there, 2000), "one that is away");
+        check(!AutomaticLogin.answers(java.net.InetSocketAddress.createUnresolved("no.such.host.invalid", 1), 500),
+                "no address for its name");
+        ServerList list = new ServerList();
+        for (int id = 1; id <= 2; id++) {
+            java.util.TreeMap<Object, Object> groups = new java.util.TreeMap<Object, Object>();
+            groups.put(1, new java.util.ArrayList<Object>(java.util.Arrays.asList(new Address("s" + id, 8760 + id))));
+            groups.put(2, new java.util.ArrayList<Object>(java.util.Arrays.asList(new Address("relay" + id, 9))));
+            list.c.put(id, groups);
+            list.b.add(new ServerRow(id, "server " + id));
+        }
+        list.d = 1;
+        eq(AutomaticLogin.addresses(list).toString().contains("s1") && AutomaticLogin.addresses(list).size() == 2, true,
+                "the chosen server's, the relays after it");
+        list.d = 99;
+        check(AutomaticLogin.addresses(list).get(0).getHostString().equals("s2"), "not chosen: the last one, as the game");
+        check(AutomaticLogin.addresses(null).isEmpty() && AutomaticLogin.addresses("x").isEmpty(), "unreadable: none");
+        check(!AutomaticLogin.isLeftBehind(null) && !AutomaticLogin.isLeftBehind("me"), "nobody left behind");
+    }
+
+    /** How long since anything came from the server: its one-byte sign of life counts too. */
+    private static void theServersSilenceIsMeasured() throws Exception {
+        long before = System.currentTimeMillis();
+        World.inbound(new byte[] {101});
+        check(World.quiet(System.currentTimeMillis()) <= System.currentTimeMillis() - before, "just heard");
+        check(World.quiet(System.currentTimeMillis() + 90000L) >= 90000L, "then silent for a while");
+        check(World.quiet(before - 5000L) == 0L, "a clock set back is no negative silence");
+        eq(Kicked.text("\001Server  is\r\nrestarting".getBytes("GBK")), "\"Server is restarting\"", "its own words");
+        check(Memory.notices().contains("error"), "no game: an error, never a throw");
     }
 
     /** What `reconnect` does to the sign-in screen, and the game's own reconnect it keeps out of. */

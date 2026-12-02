@@ -6860,6 +6860,9 @@ msgid ""
 msgstr ""
 "zaten bu çalışmanın ilk farm yaptığı {map} üzerinde - Farmdan önce listesi atlanıyor"
 
+msgid "an announcement about the server wasn't understood: {line}"
+msgstr "sunucuyla ilgili bir duyuru anlaşılamadı: {line}"
+
 msgid "another character came in"
 msgstr ""
 
@@ -7497,6 +7500,11 @@ msgstr ""
 msgid ""
 "couldn't read the equipment in the bag before farming: none of it is thrown away for now"
 msgstr "farm öncesi çantadaki ekipman okunamadı: şimdilik hiçbiri atılmıyor"
+
+msgid ""
+"couldn't read the server's announcements (the notices menu): looking again at the next one"
+msgstr ""
+"sunucunun duyuruları okunamadı (duyuru menüsü): bir sonrakinde yeniden bakılacak"
 
 msgid "couldn't read the storehouse's list: only the bag counts"
 msgstr ""
@@ -8546,6 +8554,11 @@ msgstr "{code} ({what}) için boş ifade yuvası yok"
 
 msgid "no empty skill key for {skills}, so the bot can't use them"
 msgstr "{skills} için boş beceri tuşu yok, bot bunları kullanamaz"
+
+msgid ""
+"no experience card started: the server restarts at {time}, which wipes it"
+msgstr ""
+"deneyim kartı başlatılmadı: sunucu {time} saatinde yeniden başlıyor ve kartı siliyor"
 
 msgid "no farming map fits level {level}"
 msgstr ""
@@ -10309,6 +10322,9 @@ msgstr ""
 msgid "the game says {item} isn't for the payer's class"
 msgstr ""
 
+msgid "the game says: {line}"
+msgstr "oyun diyor ki: {line}"
+
 msgid "the game seems frozen: nothing in it has moved - it is opened again"
 msgstr ""
 
@@ -10631,11 +10647,42 @@ msgstr "kayıtlı hesap reddedildi: bir kez elle giriş yapın"
 msgid "the script is too long (over {max} characters)"
 msgstr "betik çok uzun ({max} karakter üstü)"
 
+msgid "the server didn't come back in {n} hours"
+msgstr "sunucu {n} saatte geri gelmedi"
+
+msgid "the server didn't come back, and the day's farming is over"
+msgstr "sunucu geri gelmedi ve günün farmı bitti"
+
+msgid "the server doesn't answer: waiting for it to come back"
+msgstr "sunucu yanıt vermiyor: geri gelmesi bekleniyor"
+
 msgid "the server ended the connection: {why}"
 msgstr "sunucu bağlantıyı sonlandırdı: {why}"
 
+msgid "the server has sent nothing for {n} seconds"
+msgstr "sunucu {n} saniyedir hiçbir şey göndermedi"
+
+msgid "the server is back after {n} minutes: going on"
+msgstr "sunucu {n} dakika sonra geri geldi: devam ediliyor"
+
+msgid "the server is back, but logging in to it fails"
+msgstr "sunucu geri geldi, ama giriş yapılamıyor"
+
+msgid "the server is restarting, as announced: waiting for it to come back"
+msgstr "sunucu duyurulduğu gibi yeniden başlıyor: geri gelmesi bekleniyor"
+
 msgid "the server refuses this PC"
 msgstr "sunucu bu bilgisayarı reddediyor"
+
+msgid "the server restarts at {time} (in {left}): farming until then"
+msgstr ""
+"sunucu {time} saatinde yeniden başlıyor ({left} sonra): o zamana kadar farma devam"
+
+msgid "the server restarts at {time} - not going into {cave} now"
+msgstr "sunucu {time} saatinde yeniden başlıyor - şimdi {cave} içine girilmiyor"
+
+msgid "the server's restart is cancelled, its announcement says"
+msgstr "duyuruya göre sunucunun yeniden başlatılması iptal edildi"
 
 msgid "the setting menu didn't open"
 msgstr ""
@@ -11959,6 +12006,9 @@ msgstr "üst üste {n} parti alınamadı"
 
 msgid "{n} made or received"
 msgstr "{n} yapıldı veya alındı"
+
+msgid "{n} min"
+msgstr "{n} dk"
 
 msgid "{n} minutes"
 msgstr "{n} dakika"

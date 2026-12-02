@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 from .. import gamekeys, settings
 from ..i18n import _
+from . import restarts
 from .botparts.base import Stopped
 
 if TYPE_CHECKING:
@@ -174,12 +175,24 @@ def wait_out(bot: Bot, minutes: int, asked_by: str, tell: Tell) -> None:
     if not hold(bot, minutes, bot.log):
         raise Stopped(_("stopped by you during the wait: the character stays logged out"), final=True)
     bot.log(_("the wait is over: logging back in"), speak=True)
-    for attempt in range(1, TRIES + 1):
+    attempt = 0
+    away: restarts.Outage | None = None
+    while True:
         why = log_in(bot, who)
         if why is None:
             break
+        now = bot.clock.time()
+        if restarts.no_server(why):       # a server away meanwhile is waited for, as in a run
+            if away is None:
+                away = restarts.Outage(now)
+                bot.log(_("the server doesn't answer: waiting for it to come back"), speak=True)
+            if not away.over(now):
+                if restarts.sit(away.gap(now), lambda s: bot.clock.wait(bot.stop_event, s), bot.a):
+                    raise Stopped(_("stopped by you during the wait: the character stays logged out"), final=True)
+                continue
+        attempt += 1
         bot.log(_("logging back in didn't work ({n} of {most}): {why}", n=attempt, most=TRIES, why=why))
-        if attempt == TRIES or bot.clock.wait(bot.stop_event, TRY_GAP):
+        if attempt >= TRIES or bot.clock.wait(bot.stop_event, TRY_GAP):
             raise Stopped(_("Could not log back in after the wait, so the run is stopping."), final=True)
     after: Callable[[], None] | None = getattr(bot, "after_login", None)
     if after is not None:

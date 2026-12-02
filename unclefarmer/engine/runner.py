@@ -20,7 +20,7 @@ from ..clock import CLOCK, Clock, clock_for
 from ..errors import carry_on
 from ..i18n import _
 from ..link import agents, AgentError, AgentLink, server_name
-from . import chores, keyboard, keyslots, medals, resume, takeback, talents, teamlead, triggers, xpcard
+from . import chores, keyboard, keyslots, medals, restarts, resume, takeback, talents, teamlead, triggers, xpcard
 from .bot import Bot, Respawned, Stopped
 from .botparts.base import GameBroken, GameLost, WrongCharacter
 from .botparts.parts import Sighting, Where
@@ -334,7 +334,39 @@ class Run(threading.Thread):
         return triggers.farms_public(main + on_stop, subs)
 
     def _login_saved_character(self, link: AgentLink, agent: int) -> None:
-        """Use this plan's saved account, then wait for the requested character to be selected."""
+        """Use this plan's saved account, then wait for the requested character to be selected. A run
+        carried on in a game opened again waits for a server that doesn't answer, as it would have in
+        its own game: three games opened one after the other on a server that was down ended the run."""
+        away: restarts.Outage | None = None
+        farms = not self.walk and self._farms_in_public()      # (as _start: only those end with the day)
+        while True:
+            try:
+                self._login_once(link, agent)
+            except Stopped as e:
+                now = time.time()
+                if self.resume_row is None or self.login_refused or self.stop_event.is_set():
+                    raise
+                if away is None:
+                    if not restarts.no_server(str(e)):
+                        raise
+                    away = restarts.Outage(now)
+                    self.log(_("the server doesn't answer: waiting for it to come back"), speak=True)
+                day_end = daily.plan(settings.load_app())[0]
+                if away.stuck(now, restarts.no_server(str(e))):
+                    raise                      # it is back, and the login fails: the game is opened again
+                if away.over(now):
+                    self.login_refused = takeback.ELSEWHERE       # opening the game again is no use
+                    raise Stopped(_("the server didn't come back in {n} hours", n=round(away.MOST / 3600))) from e
+                if farms and day_end is not None and now + away.gap(now) >= day_end.timestamp():
+                    self.login_refused = takeback.ELSEWHERE
+                    raise Stopped(_("the server didn't come back, and the day's farming is over")) from e
+                self.log(_("logging back in didn't work: {why}", why=e))
+                if restarts.sit(away.gap(now), self.stop_event.wait, link):
+                    raise Stopped(_("stopped by you")) from e
+            else:
+                return
+
+    def _login_once(self, link: AgentLink, agent: int) -> None:
         if agent < AGENT_LOGIN:
             raise Stopped(_("the game is running an older Uncle Farmer agent - restart Mist World so it loads "
                             "the new one"))
@@ -473,6 +505,7 @@ class Run(threading.Thread):
             started = link.json("reconnect %s" % entity_id)
             if not started.get("ok"):
                 why = str(started.get("error") or "?")
+                bot.__dict__["server_down"] = restarts.no_server(why)
                 if "still connected" not in why:     # the server only took the character away a while
                     self.log(_("logging back in didn't start: {why}", why=why))
                 return False
@@ -488,7 +521,9 @@ class Run(threading.Thread):
                     # why this try failed (the connection refused again, the character never
                     # loaded...): what the next lost connection is understood from
                     self.log(_("logging back in didn't work: {why}", why=state.get("status") or "?"))
+                    bot.__dict__["server_down"] = looks <= 0 or restarts.no_server(str(state.get("status")))
                     return False
+                bot.__dict__["server_down"] = False
                 self._rearm(bot, agent)
                 self.log(_("automatic reconnection finished"), speak=True)
                 return True

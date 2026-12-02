@@ -5,9 +5,13 @@ import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -72,13 +76,11 @@ final class AutomaticLogin {
             }
             if (connected == null) {
                 String problem = selectSavedServer(server);
-                if (problem != null) return "{\"ok\":false,\"error\":\"" + Protocol.jsonEscape(problem) + "\"}";
-                pointAtLogin();
-                problem = startSavedAccount(email);
+                if (problem == null && !new File("user", email).isFile()) problem = "this is not a saved account";
                 if (problem != null) return "{\"ok\":false,\"error\":\"" + Protocol.jsonEscape(problem) + "\"}";
             }
             final int mine = begin("waiting for character picker");
-            if (!waitForPicker(id, mine)) return "{\"ok\":false,\"error\":\"automatic login could not start\"}";
+            if (!waitForPicker(id, connected == null ? email : null, mine)) return "{\"ok\":false,\"error\":\"automatic login could not start\"}";
         }
         return "{\"ok\":true,\"id\":" + id + ",\"state\":\"waiting for character picker\"}";
     }
@@ -146,7 +148,8 @@ final class AutomaticLogin {
             // connection up: a second login on top of it would open another connection beside the
             // live one. Only a dropped connection is logged in again.
             final boolean connectedYet = connectionAlive();
-            if (connectedYet && selfKnown()) return "{\"ok\":false,\"error\":\"the game is still connected\"}";
+            // (nor is one whose login is only in the server's queue: the old world is still up behind it)
+            if (connectedYet && selfKnown() && !isLeftBehind(Memory.selfObject())) return "{\"ok\":false,\"error\":\"the game is still connected\"}";
             // After a connection reset the game makes a new connection by itself (game.o): two at
             // once mix up their keys, or put each other out.
             if (!connectedYet && gameReconnecting()) {
@@ -158,9 +161,8 @@ final class AutomaticLogin {
                 try {
                     String problem = null;
                     if (!connectedYet) {
-                        backToSignIn();
-                        closeMenus();
-                        problem = startSavedAccount(email);
+                        leftBehind = left;
+                        problem = connect(email);
                     }
                     if (problem == null) enterWorld(id, left);
                     else status = problem;
@@ -180,6 +182,104 @@ final class AutomaticLogin {
      * the dropped world left behind), or the account's characters, where it is chosen. Ends at once
      * when the server refuses the login.
      */
+    /** The character a dropped connection left in the game's world, until another one is in. */
+    private static volatile Object leftBehind;
+
+    /** Is this our character as a dropped connection left it? A login that got no further than its
+     *  connection made that old world look alive again: the bot went on in it, with nobody there. */
+    static boolean isLeftBehind(Object me) {
+        return me != null && me == leftBehind;
+    }
+
+    /** The account's own login, from a clean sign-in form: null once its connection is up, else why not. */
+    private static String connect(String email) {
+        if (!serverAnswers()) return "the server doesn't answer";
+        backToSignIn();                 // (a login that failed before leaves its message over the form)
+        closeMenus();
+        return startSavedAccount(email);
+    }
+
+    static final int ANSWER_MILLIS = 4000;
+
+    /**
+     * Does anything answer at the addresses the game would try (game.w)? Asked with a plain socket
+     * first: each connection the game itself fails to make leaves a network group with a thread and
+     * dozens of sockets behind, and a server away for hours took every one the PC has. True when the
+     * addresses can't be read: the game then finds out itself.
+     */
+    private static boolean serverAnswers() {
+        List<InetSocketAddress> where;
+        try {
+            where = addresses(staticField(Class.forName("game.aJ"), "b"));
+        } catch (Throwable t) {
+            return true;
+        }
+        if (where.isEmpty()) return true;
+        for (InetSocketAddress address : where) {
+            if (answers(address, ANSWER_MILLIS)) return true;
+        }
+        return false;
+    }
+
+    static boolean answers(InetSocketAddress address, int millis) {
+        Socket socket = new Socket();
+        try {
+            // (by name each time: a server may come back at another address)
+            socket.connect(new InetSocketAddress(address.getHostString(), address.getPort()), millis);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            try {
+                socket.close();
+            } catch (java.io.IOException ignored) { }
+        }
+    }
+
+    /** The addresses of the chosen server (game.aT: c = {server id: {order: [game.aS a host, b port]}},
+     *  d = the chosen id, b = the servers; without the chosen one the game takes the last of them). */
+    static List<InetSocketAddress> addresses(Object serverList) {
+        List<InetSocketAddress> out = new ArrayList<InetSocketAddress>();
+        Object every = field(serverList, "c");
+        if (!(every instanceof Map)) return out;
+        Object groups = ((Map<?, ?>) every).get(field(serverList, "d"));
+        Object servers = field(serverList, "b");
+        if (groups == null && servers instanceof List && !((List<?>) servers).isEmpty()) {
+            List<?> rows = (List<?>) servers;
+            groups = ((Map<?, ?>) every).get(field(rows.get(rows.size() - 1), "a"));
+        }
+        if (!(groups instanceof Map)) return out;
+        for (Object group : ((Map<?, ?>) groups).values()) {
+            if (!(group instanceof Collection)) continue;
+            for (Object address : new ArrayList<Object>((Collection<?>) group)) {
+                Object host = field(address, "a"), port = field(address, "b");
+                if (host instanceof String && port instanceof Integer) {
+                    out.add(InetSocketAddress.createUnresolved((String) host, ((Integer) port).intValue()));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Ends a connection that nothing came from: a relay answers for a server that is away, and that
+     *  connection stays dead when the server is back. Not while a window is up (the server's queue). */
+    private static boolean endIfSilent() {
+        Frame window = Memory.window();
+        Object menus = field(window == null ? null : field(window, Memory.WIN_WORLD), "U");
+        if (menus instanceof Collection && !((Collection<?>) menus).isEmpty()) return false;
+        try {
+            Object channel = field(Class.forName("game.N").getMethod("a").invoke(null), "c");
+            if (channel == null) return false;
+            Method close = channel.getClass().getMethod("close");
+            close.setAccessible(true);
+            close.invoke(channel);
+            return true;
+        } catch (Throwable t) {
+            Log.error("ending a silent connection", t);
+            return false;
+        }
+    }
+
     /** Does the game know which character it plays? Not after a login elsewhere, nor at the list. */
     private static boolean selfKnown() {
         try {
@@ -259,7 +359,7 @@ final class AutomaticLogin {
             }
             Thread.sleep(50L);
         }
-        status = "timed out loading character";
+        status = endIfSilent() ? "the server sent nothing" : "waiting in the server's queue";
     }
 
     /** Chooses the character in the account's picker and waits for its world: the status it ends with. */
@@ -279,23 +379,36 @@ final class AutomaticLogin {
     /** The character is in: what ended the connection before is over. */
     private static String ready() {
         Kicked.forget();
+        leftBehind = null;
         return "ready";
     }
 
-    private static boolean waitForPicker(final int id, final int mine) {
+    /** email: the saved account to log in to first, null when the game is connecting to it already. */
+    private static boolean waitForPicker(final int id, final String email, final int mine) {
         return launch(new Runnable() {
             @Override public void run() {
-                long deadline = System.currentTimeMillis() + PICKER_TIMEOUT_MILLIS;
                 try {
+                    // (here, not in the request: an address that never answers takes the game 20 s)
+                    String problem = email == null ? null : connect(email);
+                    if (problem != null) {
+                        status = problem;
+                        return;
+                    }
+                    long deadline = System.currentTimeMillis() + PICKER_TIMEOUT_MILLIS;
                     while (System.currentTimeMillis() < deadline) {
                         Object menu = activeCharacterMenu();
                         if (menu != null) {
                             status = choose(menu, id, null);
                             return;
                         }
+                        if (email != null && Kicked.at() != 0L) {
+                            status = refusal();
+                            return;
+                        }
                         Thread.sleep(50L);
                     }
-                    status = "timed out waiting for character picker";
+                    status = email != null && endIfSilent() ? "the server sent nothing"
+                            : "timed out waiting for character picker";
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                     status = "cancelled";
