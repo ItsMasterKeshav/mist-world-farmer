@@ -528,6 +528,7 @@ def test_a_window_open_meanwhile_is_no_return(clock: Clock) -> None:
     b = Away(clock, 1200)                            # (seen live: the player's F1 menu "brought the server back")
     noted = window_open(b)
     assert b._read("mem self", good) == HERE
+    assert len([x for x in b.lines if x.startswith("the game shows")]) == 2      # before it is known to be away, then once
     assert noted and len(b.spoken) == 2 and b.paused_results == ["pause", "resume"] and len(b.tries) < 60
 
 

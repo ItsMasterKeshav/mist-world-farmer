@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**French: what was still in English**
+
+- The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.
+- Turret firing, stocking shards, team monster hunting and the rest added since: every string is
+  translated again.
+
 **Server restarts: known in advance, and waited out**
 
 - The bot reads the server's announcements (the notices menu) when a new one comes, between fights,

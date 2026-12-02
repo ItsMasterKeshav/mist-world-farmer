@@ -431,6 +431,7 @@ class Outage:
     def __init__(self, now: float) -> None:
         self.since = now
         self.answered: float | None = None
+        self.shown = ""                         # what the game had on the screen at the last try
 
     def gap(self, now: float) -> float:
         """Seconds to the next try: 10 for five minutes, a minute up to half an hour, then five."""

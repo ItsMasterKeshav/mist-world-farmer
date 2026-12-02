@@ -515,8 +515,12 @@ class ReadingMixin(Parts):
                 note = getattr(self, "note_dialog", None)
                 if note is not None:
                     note(d, "shown while the game's connection is lost", self._snap_map_id or 0)
-            if texts or lines:
-                self.log(_("the game shows: {shown}", shown=" / ".join((texts + lines[-3:])[:8])))
+            shown = " / ".join((texts + lines[-3:])[:8])
+            away: Any = self.__dict__.get("outage")
+            if shown and (away is None or shown != away.shown):       # (a long wait: once, not at every try)
+                self.log(_("the game shows: {shown}", shown=shown))
+            if away is not None:
+                away.shown = shown
         except Exception as e:          # a note is a convenience; never stop a reconnect for it
             carry_on(e, "noting what the game shows")
 
