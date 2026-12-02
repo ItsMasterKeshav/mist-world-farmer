@@ -557,6 +557,16 @@ class TransportsFile(Strict):
 class BossesFile(Strict):
     source: str
     bosses: dict[str, int]
+    deaths: dict[str, str] = {}      # each field boss's death line, the killer as {c}
+
+    @model_validator(mode="after")
+    def _deaths_are_the_bosses(self) -> BossesFile:
+        for name, line in self.deaths.items():
+            if name not in self.bosses:
+                raise ValueError("a death line for no boss: %s" % name)
+            if "{c}" not in line:
+                raise ValueError("a death line without its killer ({c}): %s" % name)
+        return self
 
 
 class IdName(Strict):

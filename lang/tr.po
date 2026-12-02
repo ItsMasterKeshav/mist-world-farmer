@@ -7770,6 +7770,9 @@ msgstr "{map} farmlanıyor"
 msgid "farming {map} meanwhile, near where we came in"
 msgstr "bu arada {map} farmlanıyor, girilen yerin yakınında"
 
+msgid "farming {map} meanwhile, up to {n} steps from where we came in"
+msgstr "bu arada {map} farmlanıyor, girilen yerden {n} adıma kadar"
+
 msgid "fed {beast}"
 msgstr "{beast} beslendi"
 
