@@ -8123,6 +8123,9 @@ msgstr "{who} adlı oyuncunun oyununda"
 msgid "it didn't start"
 msgstr "başlamadı"
 
+msgid "it never ended ({step})"
+msgstr "hiç bitmedi ({step})"
+
 msgid ""
 "it's {time} - the day's farming is over (the drop time resets at {reset})"
 msgstr ""
@@ -9560,6 +9563,9 @@ msgstr "stok yenilendikten sonra hâlâ eksik: {what}"
 msgid "still short of: {what}"
 msgstr ""
 
+msgid "still waiting for the game: {why}"
+msgstr "oyun hâlâ bekleniyor: {why}"
+
 msgid "stocked {n} of the {want} {shard} in the storehouse"
 msgstr ""
 
@@ -9854,6 +9860,9 @@ msgstr "İç salon başkanı bağış seçeneği sunmuyor"
 msgid "the Highland Entrance offers no Occupied Highlands"
 msgstr "Yayla Girişi İşgal Edilmiş Yaylalar sunmuyor"
 
+msgid "the PC's clock is wrong: set it, then start again"
+msgstr "bilgisayarın saati yanlış: ayarlayın, sonra yeniden başlatın"
+
 msgid "the PK mode can't be changed on {map} - looking for guards elsewhere"
 msgstr ""
 "PK modu {map} üzerinde değiştirilemiyor - muhafızlar başka yerde aranıyor"
@@ -9965,6 +9974,9 @@ msgstr ""
 msgid "the Soul Storehouse's menu didn't open"
 msgstr ""
 
+msgid "the account is banned or may not log in"
+msgstr "hesap yasaklı veya giriş yapamıyor"
+
 msgid "the agent can't read menus by layout (agent {n} or newer needed)"
 msgstr ""
 "ajan menüleri düzenine göre okuyamıyor (ajan {n} ya da daha yenisi gerekli)"
@@ -10070,6 +10082,9 @@ msgstr ""
 
 msgid "the cable car has arrived - out through its door"
 msgstr "teleferik vardı - kapısından çıkılıyor"
+
+msgid "the character"
+msgstr "karakter"
 
 msgid "the character didn't leave the game"
 msgstr ""
@@ -10239,6 +10254,9 @@ msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
 msgstr ""
 "oyun eski bir Uncle Farmer ajanı çalıştırıyor - yenisini yüklemesi için Mist World'ü yeniden başlat"
+
+msgid "the game is too old: update Mist World"
+msgstr "oyun çok eski: Mist World'ü güncelleyin"
 
 msgid "the game isn't running with the agent"
 msgstr "oyun ajanla çalışmıyor"
@@ -10607,8 +10625,17 @@ msgstr ""
 msgid "the run's place is kept: it can carry on from there"
 msgstr ""
 
+msgid "the saved account was refused: log in to it by hand once"
+msgstr "kayıtlı hesap reddedildi: bir kez elle giriş yapın"
+
 msgid "the script is too long (over {max} characters)"
 msgstr "betik çok uzun ({max} karakter üstü)"
+
+msgid "the server ended the connection: {why}"
+msgstr "sunucu bağlantıyı sonlandırdı: {why}"
+
+msgid "the server refuses this PC"
+msgstr "sunucu bu bilgisayarı reddediyor"
 
 msgid "the setting menu didn't open"
 msgstr ""
@@ -11742,11 +11769,25 @@ msgid "{name} was last seen on {map} at {x}, {y} - looking there"
 msgstr ""
 "{name} en son {map} üzerinde {x}, {y} konumunda görüldü - oraya bakılıyor"
 
+msgid ""
+"{name} was logged in from somewhere else again: trying to take it back in {n} minutes"
+msgstr ""
+"{name} yine başka bir yerden açıldı: {n} dakika sonra geri alınmaya çalışılacak"
+
+msgid "{name} was logged in from somewhere else, and the day's farming is over"
+msgstr "{name} başka bir yerden açıldı ve günün farmı bitti"
+
+msgid "{name} was logged in from somewhere else: taking it back"
+msgstr "{name} başka bir yerden açıldı: geri alınıyor"
+
 msgid "{name} was taken by someone else - next one"
 msgstr "{name} başkası tarafından alındı - sıradaki"
 
 msgid "{name} went to {map} - going too"
 msgstr "{name}, {map} haritasına gitti - ben de gidiyorum"
+
+msgid "{name}'s account is played in another game on this PC"
+msgstr "{name} adlı karakterin hesabı bu bilgisayardaki başka bir oyunda açık"
 
 msgid "{name}'s game is back on line by itself: carrying on in it"
 msgstr ""

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+**A character logged in from somewhere else is taken back**
+
+- When someone logs in to the account of a character that is farming, the game puts ours out. The bot
+  now says so and takes the character back at once, inside the same game, and the run goes on. If it
+  is taken again and again (three times in a row without staying ten minutes), it tries every five
+  minutes instead. A paused or stopped run
+  leaves the character to whoever has it, and one played in another game on this PC is never fought over.
+- Logging back in after a lost connection never chose the character when the server showed the
+  account's characters: it waited 30 seconds, failed, and the game was closed and opened again. It
+  chooses it now, and no longer takes the world left on the screen for the character being back.
+- When the server won't let the account in (banned, the game too old, the PC's clock wrong...), the
+  run ends with the reason, and the game isn't opened again for nothing.
+- Waiting for a lost game is never silent: the log has a line each minute, and why each try failed.
+- Pausing a run whose connection was gone opened one pause inside another, hundreds of times over, and
+  went on with as many lines at Resume.
+- Needs the new agent: let Uncle Farmer reinstall it and restart the game.
+
 **Bosses: back as soon as any field boss dies, and a long wait farms the whole map**
 
 - A wait away from a boss ended early only for the six bosses whose last words start with "Damn".

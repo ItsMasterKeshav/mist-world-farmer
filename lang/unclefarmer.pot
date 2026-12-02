@@ -7891,6 +7891,9 @@ msgstr ""
 msgid "it didn't start"
 msgstr ""
 
+msgid "it never ended ({step})"
+msgstr ""
+
 msgid ""
 "it's {time} - the day's farming is over (the drop time resets at {reset})"
 msgstr ""
@@ -9287,6 +9290,9 @@ msgstr ""
 msgid "still short of: {what}"
 msgstr ""
 
+msgid "still waiting for the game: {why}"
+msgstr ""
+
 msgid "stocked {n} of the {want} {shard} in the storehouse"
 msgstr ""
 
@@ -9576,6 +9582,9 @@ msgstr ""
 msgid "the Highland Entrance offers no Occupied Highlands"
 msgstr ""
 
+msgid "the PC's clock is wrong: set it, then start again"
+msgstr ""
+
 msgid "the PK mode can't be changed on {map} - looking for guards elsewhere"
 msgstr ""
 
@@ -9683,6 +9692,9 @@ msgstr ""
 msgid "the Soul Storehouse's menu didn't open"
 msgstr ""
 
+msgid "the account is banned or may not log in"
+msgstr ""
+
 msgid "the agent can't read menus by layout (agent {n} or newer needed)"
 msgstr ""
 
@@ -9782,6 +9794,9 @@ msgid "the best map for level {level}: {map}"
 msgstr ""
 
 msgid "the cable car has arrived - out through its door"
+msgstr ""
+
+msgid "the character"
 msgstr ""
 
 msgid "the character didn't leave the game"
@@ -9942,6 +9957,9 @@ msgstr ""
 
 msgid ""
 "the game is running an older Uncle Farmer agent - restart Mist World so it loads the new one"
+msgstr ""
+
+msgid "the game is too old: update Mist World"
 msgstr ""
 
 msgid "the game isn't running with the agent"
@@ -10295,7 +10313,16 @@ msgstr ""
 msgid "the run's place is kept: it can carry on from there"
 msgstr ""
 
+msgid "the saved account was refused: log in to it by hand once"
+msgstr ""
+
 msgid "the script is too long (over {max} characters)"
+msgstr ""
+
+msgid "the server ended the connection: {why}"
+msgstr ""
+
+msgid "the server refuses this PC"
 msgstr ""
 
 msgid "the setting menu didn't open"
@@ -11392,10 +11419,23 @@ msgstr ""
 msgid "{name} was last seen on {map} at {x}, {y} - looking there"
 msgstr ""
 
+msgid ""
+"{name} was logged in from somewhere else again: trying to take it back in {n} minutes"
+msgstr ""
+
+msgid "{name} was logged in from somewhere else, and the day's farming is over"
+msgstr ""
+
+msgid "{name} was logged in from somewhere else: taking it back"
+msgstr ""
+
 msgid "{name} was taken by someone else - next one"
 msgstr ""
 
 msgid "{name} went to {map} - going too"
+msgstr ""
+
+msgid "{name}'s account is played in another game on this PC"
 msgstr ""
 
 msgid "{name}'s game is back on line by itself: carrying on in it"

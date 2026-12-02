@@ -251,10 +251,13 @@ class FarmingMixin(Parts):
         the run's own last reading, which counts for the run only."""
         if tally is None:
             return
+        self.__dict__["_once"] = "end"       # a lost game isn't waited for, or logged in to, again
         try:
             tally.update(self, force=True)
         except Exception:  # noqa: BLE001 - never in the way of what ended the farm
             pass
+        finally:
+            self.__dict__["_once"] = ""
         tally.on_map(None)
 
     def _farm_loop(self, map_id: int, area: Sequence[float] | None, only: str, skip: str, avoid: list[tuple[float, float, float, float]], loop: list[tuple[int, int]] | None, chase: float | None, done: Callable[[], bool], sighted: Callable[[dict[str, Any]], bool], last_supply_check: float) -> None:
