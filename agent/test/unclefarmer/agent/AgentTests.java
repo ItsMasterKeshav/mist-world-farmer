@@ -1098,6 +1098,13 @@ public final class AgentTests {
         check(World.quiet(System.currentTimeMillis()) <= System.currentTimeMillis() - before, "just heard");
         check(World.quiet(System.currentTimeMillis() + 90000L) >= 90000L, "then silent for a while");
         check(World.quiet(before - 5000L) == 0L, "a clock set back is no negative silence");
+        World.inbound(new byte[] {101});
+        long unanswered = World.answered(System.currentTimeMillis() + 60000L);
+        check(unanswered == -1L || unanswered >= 60000L, "a sign of life is no answer");
+        World.inbound(new byte[] {51, 0, 0, 0, 9, 0, 0, 0, 9});
+        check(World.answered(System.currentTimeMillis()) < 5000L, "someone's HP and MP is one");
+        check(World.answered(System.currentTimeMillis() + 90000L) >= 90000L, "then none for a while");
+        eq(AutomaticLogin.endDead(), "refused: the server answers", "a live connection is never ended");
         eq(Kicked.text("\001Server  is\r\nrestarting".getBytes("GBK")), "\"Server is restarting\"", "its own words");
         check(Memory.notices().contains("error"), "no game: an error, never a throw");
     }
@@ -1110,6 +1117,12 @@ public final class AgentTests {
         int[] playing = {3, 999, -1, -1};
         AutomaticLogin.signInForm(playing);
         check(playing[1] == -1 && playing[0] == 3, "or the dropped game left for the form");
+        StackTraceElement[] byHand = {new StackTraceElement("game.w", "<init>", null, 1),
+                new StackTraceElement("game.Win", "keyPressed", null, 1)};
+        check(AutomaticLogin.connecting("AWT-EventQueue-0", byHand), "the player's own login, the window waiting in it");
+        check(!AutomaticLogin.connecting("Uncle Farmer reconnect", byHand), "ours is none of theirs");
+        check(!AutomaticLogin.connecting("AWT-EventQueue-0", new StackTraceElement[] {
+                new StackTraceElement("game.w", "a", null, 1)}), "nor is anything else of that class");
         check(AutomaticLogin.reconnecting(new StackTraceElement[] {
                 new StackTraceElement("game.w", "<init>", null, 1),
                 new StackTraceElement("game.o", "exceptionCaught", null, 1)}), "the game connects by itself");

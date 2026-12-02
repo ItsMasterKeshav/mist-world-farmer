@@ -17,6 +17,11 @@
 - Before each try the bot sees whether anything answers at the server's address: the game leaves
   dozens of sockets behind for every connection it can't make. A login that got nothing from the
   server, or stands in its queue, no longer passes for the character being back.
+- A server that died with the connection still open is recognised too: the world stays on the screen
+  and nothing in it works. When it answers no request for a minute and a half (three and a half in a
+  dungeon), the bot uses the setting menu's Switch account, as you would, and waits for the server. A
+  farm went on for half an hour before, then stopped. While you log in by hand, the bot starts no
+  login of its own.
 - An announcement the bot doesn't understand is read out for you, and changes nothing.
 - What the game itself says in the chat about the server goes to the log, and a farm without kills
   says when the server has gone silent.

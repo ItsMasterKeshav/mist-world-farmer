@@ -8733,6 +8733,9 @@ msgstr "ninguna sala tiene un hueco libre para este nivel"
 msgid "no runs yet"
 msgstr "aún no hay ejecuciones"
 
+msgid "no saved account"
+msgstr "no hay cuenta guardada"
+
 msgid "no search yet"
 msgstr ""
 
@@ -10734,6 +10737,10 @@ msgstr "la cuenta guardada fue rechazada: entra en ella a mano una vez"
 msgid "the script is too long (over {max} characters)"
 msgstr "el script es demasiado largo (más de {max} caracteres)"
 
+msgid "the server answers nothing, and the game couldn't be logged out: {why}"
+msgstr ""
+"el servidor no responde a nada y no se pudo cerrar la sesión del juego: {why}"
+
 msgid "the server didn't come back in {n} hours"
 msgstr "el servidor no volvió en {n} horas"
 
@@ -10745,6 +10752,11 @@ msgstr "el servidor no responde: esperando a que vuelva"
 
 msgid "the server ended the connection: {why}"
 msgstr "el servidor cerró la conexión: {why}"
+
+msgid ""
+"the server has answered nothing for {n} seconds: logging out of the dead game"
+msgstr ""
+"el servidor no responde a nada desde hace {n} segundos: saliendo del juego muerto"
 
 msgid "the server has sent nothing for {n} seconds"
 msgstr "el servidor no ha enviado nada desde hace {n} segundos"
@@ -10768,6 +10780,11 @@ msgstr ""
 
 msgid "the server restarts at {time} - not going into {cave} now"
 msgstr "el servidor se reinicia a las {time}: no se entra en {cave} ahora"
+
+msgid ""
+"the server was there after all: the bot won't log out for missing answers again in this run"
+msgstr ""
+"el servidor sí estaba ahí: el bot no volverá a salir por falta de respuestas en esta partida"
 
 msgid "the server's restart is cancelled, its announcement says"
 msgstr "el reinicio del servidor se cancela, según su anuncio"

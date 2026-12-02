@@ -8845,6 +8845,9 @@ msgstr "is level ke liye koi khali jagah wala kamra nahi"
 msgid "no runs yet"
 msgstr "abhi koi run nahi"
 
+msgid "no saved account"
+msgstr "koi saved account nahi hai"
+
 msgid "no search yet"
 msgstr "abhi koi talaash nahin hui"
 
@@ -10879,6 +10882,9 @@ msgstr "save kiya hua account qabool nahi hua: ek baar khud login karein"
 msgid "the script is too long (over {max} characters)"
 msgstr "script bohat lambi hai ({max} characters se zyada)"
 
+msgid "the server answers nothing, and the game couldn't be logged out: {why}"
+msgstr "server koi jawab nahi de raha, aur game se logout nahi ho saka: {why}"
+
 msgid "the server didn't come back in {n} hours"
 msgstr "server {n} ghanton mein wapas nahi aaya"
 
@@ -10890,6 +10896,11 @@ msgstr "server jawab nahi de raha: uske wapas aane ka intezar hai"
 
 msgid "the server ended the connection: {why}"
 msgstr "server ne connection khatam kar diya: {why}"
+
+msgid ""
+"the server has answered nothing for {n} seconds: logging out of the dead game"
+msgstr ""
+"server ne {n} second se koi jawab nahi diya: ruke hue game se logout ho raha hai"
 
 msgid "the server has sent nothing for {n} seconds"
 msgstr "server ne {n} seconds se kuch nahi bheja"
@@ -10912,6 +10923,11 @@ msgstr "server {time} par restart hoga ({left} mein): tab tak farming jari hai"
 
 msgid "the server restarts at {time} - not going into {cave} now"
 msgstr "server {time} par restart hoga - abhi {cave} mein nahi jana"
+
+msgid ""
+"the server was there after all: the bot won't log out for missing answers again in this run"
+msgstr ""
+"server asal mein mojood tha: is run mein bot jawab na milne par dobara logout nahi karega"
 
 msgid "the server's restart is cancelled, its announcement says"
 msgstr "server ka restart cancel ho gaya hai, uski announcement ke mutabiq"

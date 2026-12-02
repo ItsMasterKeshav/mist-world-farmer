@@ -788,13 +788,15 @@ final class Memory {
     static final String W_NOTICE_NEWEST = "A";
     static final String W_NOTICE_READ = "x";
 
-    /** The answer to `notices`: those two, and how long the server has sent nothing. */
+    /** The answer to `notices`: those two, how long the server has sent nothing, and how long it has
+     *  answered no request. */
     static String notices() {
         try {
             Object world = world();
+            long now = System.currentTimeMillis();
             return "{\"ok\":true,\"announcement\":" + intField(world, W_NOTICE_NEWEST)
                     + ",\"read\":" + intField(world, W_NOTICE_READ)
-                    + ",\"quiet_ms\":" + World.quiet(System.currentTimeMillis()) + "}";
+                    + ",\"quiet_ms\":" + World.quiet(now) + ",\"answered_ms\":" + World.answered(now) + "}";
         } catch (Unavailable u) {
             return error(u.getMessage());
         } catch (Throwable t) {

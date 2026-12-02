@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from ..bot import Bot
 
 AGENT_HEALTH = 36       # from here the agent counts the game's out-of-memory errors (`health`)
+AGENT_ANSWERS = 84      # from here it knows when the server last answered a request (`notices`)
 HEALTH_EVERY = 10.0     # seconds between health reads while running
 MEMORY_EVERY = 1800.0   # seconds between the game-memory lines in the log
 MEMORY_LOW_MB = 200     # address space left when the game is close to freezing: said once
@@ -103,6 +104,7 @@ class ReadingMixin(Parts):
             self.daily_done = True
             raise Stopped(_("it's {time} - the day's farming is over (the drop time resets at {reset})",
                             time=time.strftime("%H:%M"), reset=self.daily_reset))
+        self._check_server()
         if self._pause.is_set():
             walking = set(self.held)
             self.let_go()
@@ -252,6 +254,24 @@ class ReadingMixin(Parts):
             self.log(_("game memory: {used} of {limit} MB in use", used=used, limit=limit)
                      + (_(", {n} threads", n=threads) if threads else ""))
         self._memory_at = now
+
+    _server_at = 0.0
+
+    def _check_server(self) -> None:
+        """Every few seconds: does the server still answer? A dead one leaves the world on the screen
+        and often the connection open, with nothing in it working (deadserver)."""
+        now = self.clock.time()
+        if now < self._server_at or getattr(self, "agent_version", 0) < AGENT_ANSWERS:
+            return
+        from .. import deadserver              # here: it opens menus, which the Bot is part of
+        self._server_at = now + deadserver.look(as_bot(self))
+
+    def wait_for_server(self) -> None:
+        """Logged out of a server that is dead: back once it is there again. The wait is _read's, as for
+        a connection the server closed itself."""
+        self.__dict__["server_down"] = True
+        self._server_away()
+        self._read("mem self", lambda s: "error" not in s)
 
     def wait_keys_free(self) -> None:
         """While any of the game's text boxes is open (static Win.w != 0, e.g. mode 5 = a chat

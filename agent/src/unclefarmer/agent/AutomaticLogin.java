@@ -74,6 +74,9 @@ final class AutomaticLogin {
             if (connected != null && !connected.equalsIgnoreCase(email)) {
                 return "{\"ok\":false,\"error\":\"another saved account is already connecting\"}";
             }
+            if (connected == null && playerLoggingIn()) {
+                return "{\"ok\":false,\"error\":\"" + PLAYERS_LOGIN + "\"}";
+            }
             if (connected == null) {
                 String problem = selectSavedServer(server);
                 if (problem == null && !new File("user", email).isFile()) problem = "this is not a saved account";
@@ -136,11 +139,13 @@ final class AutomaticLogin {
      * Connected with no character yet (the list still up, or the server's queue before it), nothing
      * is logged in again: the character is only chosen.
      */
-    static String reconnect(final String idText) {
+    static String reconnect(final String idText, String account) {
         final int id;
         try { id = Integer.parseInt(idText); } catch (RuntimeException ignored) { return "{\"ok\":false,\"error\":\"invalid character id\"}"; }
         final String connected = connectedAccount();
-        final String email = connected == null ? selectedAccount() : connected;
+        // The account the bot names first: once a try has failed the game has forgotten which one it
+        // was on, and the sign-in screen may show another of the player's.
+        final String email = isSaved(account) ? account : connected == null ? selectedAccount() : connected;
         if (id <= 0 || email == null) return "{\"ok\":false,\"error\":\"no saved account selected\"}";
         synchronized (LOCK) {
             if (busy()) return "{\"ok\":false,\"error\":\"automatic login is already running\"}";
@@ -155,6 +160,7 @@ final class AutomaticLogin {
             if (!connectedYet && gameReconnecting()) {
                 return "{\"ok\":false,\"error\":\"the game is connecting again by itself\"}";
             }
+            if (!connectedYet && playerLoggingIn()) return "{\"ok\":false,\"error\":\"" + PLAYERS_LOGIN + "\"}";
             final Object left = Memory.selfObject();      // the character the dropped world still shows
             final int mine = begin("logging in");
             if (!launch(new Runnable() { @Override public void run() {
@@ -267,6 +273,24 @@ final class AutomaticLogin {
         Frame window = Memory.window();
         Object menus = field(window == null ? null : field(window, Memory.WIN_WORLD), "U");
         if (menus instanceof Collection && !((Collection<?>) menus).isEmpty()) return false;
+        return closeChannel();
+    }
+
+    /** A request answered this recently: the server is there. */
+    static final long ANSWERING_MILLIS = 30000L;
+
+    /** `endconnection`: a server that died may leave the connection open for hours (live 2026-12-01: an
+     *  hour and a half), with the world still up and nothing in it working. Ended, it can be logged in
+     *  to again. Refused while the server answers. */
+    static String endDead() {
+        long answered = World.answered(System.currentTimeMillis());
+        if (answered >= 0L && answered < ANSWERING_MILLIS) return "refused: the server answers";
+        if (!connectionAlive()) return "refused: the connection is closed already";
+        Log.info("ending the connection: the server answered nothing for " + answered + " ms");
+        return closeChannel() ? "ended" : "refused: the connection couldn't be ended";
+    }
+
+    private static boolean closeChannel() {
         try {
             Object channel = field(Class.forName("game.N").getMethod("a").invoke(null), "c");
             if (channel == null) return false;
@@ -295,6 +319,32 @@ final class AutomaticLogin {
             if (reconnecting(stack)) return true;
         }
         return false;
+    }
+
+    static final String PLAYERS_LOGIN = "a login by hand is under way";
+    private static final String OUR_THREADS = "Uncle Farmer";
+
+    /** Is the player's own Log in under way? The game's window hangs in it until the server answers or
+     *  isn't found, keeping every key pressed meanwhile for afterwards: ours would come on top of it. */
+    private static boolean playerLoggingIn() {
+        for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+            if (connecting(e.getKey().getName(), e.getValue())) return true;
+        }
+        return false;
+    }
+
+    /** Is this thread in the game's connecting (game.w's constructor), and not one of ours? */
+    static boolean connecting(String thread, StackTraceElement[] stack) {
+        if (thread.startsWith(OUR_THREADS)) return false;
+        for (StackTraceElement e : stack) {
+            if (e.getClassName().equals("game.w") && e.getMethodName().equals("<init>")) return true;
+        }
+        return false;
+    }
+
+    /** One of the game's saved accounts? */
+    private static boolean isSaved(String account) {
+        return account != null && EMAIL.matcher(account).matches() && new File("user", account).isFile();
     }
 
     static boolean reconnecting(StackTraceElement[] stack) {

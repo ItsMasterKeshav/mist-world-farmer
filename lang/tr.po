@@ -8663,6 +8663,9 @@ msgstr "bu seviye için boş yeri olan oda yok"
 msgid "no runs yet"
 msgstr "henüz çalışma yok"
 
+msgid "no saved account"
+msgstr "kayıtlı hesap yok"
+
 msgid "no search yet"
 msgstr ""
 
@@ -10647,6 +10650,9 @@ msgstr "kayıtlı hesap reddedildi: bir kez elle giriş yapın"
 msgid "the script is too long (over {max} characters)"
 msgstr "betik çok uzun ({max} karakter üstü)"
 
+msgid "the server answers nothing, and the game couldn't be logged out: {why}"
+msgstr "sunucu hiçbir şeye yanıt vermiyor ve oyundan çıkış yapılamadı: {why}"
+
 msgid "the server didn't come back in {n} hours"
 msgstr "sunucu {n} saatte geri gelmedi"
 
@@ -10658,6 +10664,11 @@ msgstr "sunucu yanıt vermiyor: geri gelmesi bekleniyor"
 
 msgid "the server ended the connection: {why}"
 msgstr "sunucu bağlantıyı sonlandırdı: {why}"
+
+msgid ""
+"the server has answered nothing for {n} seconds: logging out of the dead game"
+msgstr ""
+"sunucu {n} saniyedir hiçbir şeye yanıt vermiyor: donmuş oyundan çıkılıyor"
 
 msgid "the server has sent nothing for {n} seconds"
 msgstr "sunucu {n} saniyedir hiçbir şey göndermedi"
@@ -10680,6 +10691,11 @@ msgstr ""
 
 msgid "the server restarts at {time} - not going into {cave} now"
 msgstr "sunucu {time} saatinde yeniden başlıyor - şimdi {cave} içine girilmiyor"
+
+msgid ""
+"the server was there after all: the bot won't log out for missing answers again in this run"
+msgstr ""
+"sunucu aslında yerindeydi: bot bu çalışmada eksik yanıtlar yüzünden bir daha çıkış yapmayacak"
 
 msgid "the server's restart is cancelled, its announcement says"
 msgstr "duyuruya göre sunucunun yeniden başlatılması iptal edildi"

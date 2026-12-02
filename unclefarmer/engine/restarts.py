@@ -219,12 +219,13 @@ def _newest(b: Bot) -> int:
     return n if isinstance(n, int) and not isinstance(n, bool) else 0
 
 
-def quiet(b: Bot) -> float | None:
-    """Seconds since the server last sent anything, None when the agent can't tell."""
+def quiet(b: Bot, what: str = "quiet_ms") -> float | None:
+    """Seconds since the server last sent anything (or last answered a request: "answered_ms"), None
+    when the agent can't tell."""
     if int(getattr(b, "agent_version", 0) or 0) < AGENT:
         return None
     got = b.a.json("notices")
-    ms = got.get("quiet_ms") if jsonio.is_object(got) else None
+    ms = got.get(what) if jsonio.is_object(got) else None
     return ms / 1000.0 if isinstance(ms, (int, float)) and not isinstance(ms, bool) and ms >= 0 else None
 
 

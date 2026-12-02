@@ -502,7 +502,8 @@ class Run(threading.Thread):
         try:
             if link.send("arm") != "armed":
                 return False
-            started = link.json("reconnect %s" % entity_id)
+            email = settings.load_profile(self.profile or "").get("login_email")
+            started = link.json(("reconnect %s %s" % (entity_id, email if isinstance(email, str) else "")).rstrip())
             if not started.get("ok"):
                 why = str(started.get("error") or "?")
                 bot.__dict__["server_down"] = restarts.no_server(why)

@@ -8413,6 +8413,9 @@ msgstr ""
 msgid "no runs yet"
 msgstr ""
 
+msgid "no saved account"
+msgstr ""
+
 msgid "no search yet"
 msgstr ""
 
@@ -10333,6 +10336,9 @@ msgstr ""
 msgid "the script is too long (over {max} characters)"
 msgstr ""
 
+msgid "the server answers nothing, and the game couldn't be logged out: {why}"
+msgstr ""
+
 msgid "the server didn't come back in {n} hours"
 msgstr ""
 
@@ -10343,6 +10349,10 @@ msgid "the server doesn't answer: waiting for it to come back"
 msgstr ""
 
 msgid "the server ended the connection: {why}"
+msgstr ""
+
+msgid ""
+"the server has answered nothing for {n} seconds: logging out of the dead game"
 msgstr ""
 
 msgid "the server has sent nothing for {n} seconds"
@@ -10364,6 +10374,10 @@ msgid "the server restarts at {time} (in {left}): farming until then"
 msgstr ""
 
 msgid "the server restarts at {time} - not going into {cave} now"
+msgstr ""
+
+msgid ""
+"the server was there after all: the bot won't log out for missing answers again in this run"
 msgstr ""
 
 msgid "the server's restart is cancelled, its announcement says"
