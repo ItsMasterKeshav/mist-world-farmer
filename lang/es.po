@@ -6834,6 +6834,9 @@ msgstr "un sub necesita un nombre"
 msgid "a talent reset costs {cost} arnebia, there is {have} - nothing changed"
 msgstr ""
 
+msgid "a text box is open in the game"
+msgstr "hay un cuadro de texto abierto en el juego"
+
 msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
 msgstr ""
@@ -10736,6 +10739,9 @@ msgstr "la cuenta guardada fue rechazada: entra en ella a mano una vez"
 
 msgid "the script is too long (over {max} characters)"
 msgstr "el script es demasiado largo (más de {max} caracteres)"
+
+msgid "the server answers again: going on"
+msgstr "el servidor vuelve a responder: se continúa"
 
 msgid "the server answers nothing, and the game couldn't be logged out: {why}"
 msgstr ""

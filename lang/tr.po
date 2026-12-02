@@ -6782,6 +6782,9 @@ msgstr "bir sub için ad gerekli"
 msgid "a talent reset costs {cost} arnebia, there is {have} - nothing changed"
 msgstr ""
 
+msgid "a text box is open in the game"
+msgstr "oyunda bir metin kutusu açık"
+
 msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
 msgstr ""
@@ -10649,6 +10652,9 @@ msgstr "kayıtlı hesap reddedildi: bir kez elle giriş yapın"
 
 msgid "the script is too long (over {max} characters)"
 msgstr "betik çok uzun ({max} karakter üstü)"
+
+msgid "the server answers again: going on"
+msgstr "sunucu yeniden yanıt veriyor: devam ediliyor"
 
 msgid "the server answers nothing, and the game couldn't be logged out: {why}"
 msgstr "sunucu hiçbir şeye yanıt vermiyor ve oyundan çıkış yapılamadı: {why}"

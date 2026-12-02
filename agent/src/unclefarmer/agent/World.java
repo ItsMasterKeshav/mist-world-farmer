@@ -94,6 +94,11 @@ final class World {
         return answeredAt == 0L ? -1L : Math.max(0L, now - answeredAt);
     }
 
+    /** A new connection: what the last one answered says nothing about it. */
+    static void forgetAnswers() {
+        answeredAt = 0L;
+    }
+
     /** Reads one message from the server. True when it is ours alone and the game must not see
      *  it: only the sheet that answers our own `ask sheet` (Sheet.inbound). */
     static boolean inbound(byte[] m) {

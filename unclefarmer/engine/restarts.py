@@ -395,6 +395,16 @@ def no_server(why: str) -> bool:
     return why in DOWN
 
 
+# ... and for one that wasn't tried, as another was under way: it tells nothing about the server
+UNDER_WAY = ("a login by hand is under way", "the game is connecting again by itself")
+UNDER_WAY_MOST = 600.0      # that other login is left to end this long where nothing else limits it
+
+
+def undecided(why: str) -> bool:
+    """Was no login tried, because the player's (or the game's own) is under way?"""
+    return why in UNDER_WAY
+
+
 def sit(seconds: float, wait: Callable[[float], object], link: GameLink) -> bool:
     """Wait, asking the agent something now and then: it drops a link that asks nothing for two
     minutes. wait(seconds) is true when the run is stopped, which ends it: True then."""

@@ -6912,6 +6912,9 @@ msgid "a talent reset costs {cost} arnebia, there is {have} - nothing changed"
 msgstr ""
 "talent reset ki qeemat {cost} arnebia hai, paas {have} hain - kuch nahin badla"
 
+msgid "a text box is open in the game"
+msgstr "game mein ek text box khula hai"
+
 msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
 msgstr ""
@@ -10881,6 +10884,9 @@ msgstr "save kiya hua account qabool nahi hua: ek baar khud login karein"
 
 msgid "the script is too long (over {max} characters)"
 msgstr "script bohat lambi hai ({max} characters se zyada)"
+
+msgid "the server answers again: going on"
+msgstr "server dobara jawab de raha hai: kaam jari hai"
 
 msgid "the server answers nothing, and the game couldn't be logged out: {why}"
 msgstr "server koi jawab nahi de raha, aur game se logout nahi ho saka: {why}"

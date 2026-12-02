@@ -6963,6 +6963,9 @@ msgid "a talent reset costs {cost} arnebia, there is {have} - nothing changed"
 msgstr ""
 "un reset des talents coûte {cost} arnebia, il y en a {have} - rien n'a changé"
 
+msgid "a text box is open in the game"
+msgstr "une zone de saisie est ouverte dans le jeu"
+
 msgid ""
 "a text box is open in the game (chat?) - the game ignores keys until you close it with Escape"
 msgstr ""
@@ -10944,6 +10947,9 @@ msgstr "le compte enregistré a été refusé : s'y connecter une fois à la mai
 
 msgid "the script is too long (over {max} characters)"
 msgstr "le script est trop long (plus de {max} caractères)"
+
+msgid "the server answers again: going on"
+msgstr "le serveur répond à nouveau : on continue"
 
 msgid "the server answers nothing, and the game couldn't be logged out: {why}"
 msgstr ""

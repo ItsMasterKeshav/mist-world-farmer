@@ -1091,6 +1091,20 @@ public final class AgentTests {
         check(!AutomaticLogin.isLeftBehind(null) && !AutomaticLogin.isLeftBehind("me"), "nobody left behind");
     }
 
+    /** A connection, as DeadLinks asks it. */
+    public static final class Line {
+        boolean up = true;
+
+        public boolean isActive() {
+            return up;
+        }
+
+        public Object close() {
+            up = false;
+            return this;
+        }
+    }
+
     /** How long since anything came from the server: its one-byte sign of life counts too. */
     private static void theServersSilenceIsMeasured() throws Exception {
         long before = System.currentTimeMillis();
@@ -1105,6 +1119,15 @@ public final class AgentTests {
         check(World.answered(System.currentTimeMillis()) < 5000L, "someone's HP and MP is one");
         check(World.answered(System.currentTimeMillis() + 90000L) >= 90000L, "then none for a while");
         eq(AutomaticLogin.endDead(), "refused: the server answers", "a live connection is never ended");
+        World.forgetAnswers();
+        eq(World.answered(System.currentTimeMillis()), -1L, "a new connection has answered nothing yet");
+        check(AutomaticLogin.endDead().startsWith("refused: the server hasn't"), "nor is that one ended");
+        Line mine = new Line(), forgotten = new Line(), shut = new Line();
+        shut.up = false;
+        java.util.List<Object> lines = new java.util.ArrayList<Object>(java.util.Arrays.asList(mine, forgotten, shut));
+        eq(ChannelHunter.closeForgotten(lines, mine), 1, "only the connection the game forgot");
+        check(mine.up && !forgotten.up, "never the one in use");
+        eq(AutomaticLogin.serverNumbered("s2") * 10 + AutomaticLogin.serverNumbered(""), 20, "the server by its name");
         eq(Kicked.text("\001Server  is\r\nrestarting".getBytes("GBK")), "\"Server is restarting\"", "its own words");
         check(Memory.notices().contains("error"), "no game: an error, never a throw");
     }
@@ -1118,10 +1141,10 @@ public final class AgentTests {
         AutomaticLogin.signInForm(playing);
         check(playing[1] == -1 && playing[0] == 3, "or the dropped game left for the form");
         StackTraceElement[] byHand = {new StackTraceElement("game.w", "<init>", null, 1),
-                new StackTraceElement("game.Win", "keyPressed", null, 1)};
-        check(AutomaticLogin.connecting("AWT-EventQueue-0", byHand), "the player's own login, the window waiting in it");
+                new StackTraceElement("game.Win", "a", null, 1), new StackTraceElement("game.bU", "run", null, 1)};
+        check(AutomaticLogin.connecting("Thread-12", byHand), "the player's own login, the key thread waiting in it");
         check(!AutomaticLogin.connecting("Uncle Farmer reconnect", byHand), "ours is none of theirs");
-        check(!AutomaticLogin.connecting("AWT-EventQueue-0", new StackTraceElement[] {
+        check(!AutomaticLogin.connecting("Thread-12", new StackTraceElement[] {
                 new StackTraceElement("game.w", "a", null, 1)}), "nor is anything else of that class");
         check(AutomaticLogin.reconnecting(new StackTraceElement[] {
                 new StackTraceElement("game.w", "<init>", null, 1),

@@ -38,6 +38,9 @@ final class ChannelHunter implements Runnable {
     private static final long QUICK_IDLE_MS = 50L;
     private static final long QUICK_LIVE_MS = 1000L;
 
+    /** The channels tapped and open at the last look, for the threads that aren't this one's. */
+    private static volatile List<Object> open = Collections.emptyList();
+
     private final Instrumentation inst;
     private final Set<Object> tapped =
             Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
@@ -104,7 +107,28 @@ final class ChannelHunter implements Runnable {
             }
         }
         links.reap(tapped, now);
+        open = new ArrayList<Object>(tapped);
         return live;
+    }
+
+    /**
+     * Closes the server connections the game has forgotten: every tapped one but `current` (null: every
+     * one). Switch account tells the server and drops its Channel without closing it (game.N, command
+     * 1001); a server that is dead never does either, and when that old connection breaks at last, game.o
+     * wipes whatever world is up by then and logs in a second time. How many were closed.
+     */
+    static int closeForgotten(Object current) {
+        return closeForgotten(open, current);
+    }
+
+    static int closeForgotten(List<Object> channels, Object current) {
+        int closed = 0;
+        for (Object channel : channels) {
+            if (channel == current || DeadLinks.datagram(channel) || !DeadLinks.active(channel)) continue;
+            if (DeadLinks.call(channel, "close") != null) closed++;
+        }
+        if (closed > 0) Log.info("closed " + closed + " connection(s) the game had left open");
+        return closed;
     }
 
     /**

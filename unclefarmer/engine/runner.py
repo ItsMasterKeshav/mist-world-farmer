@@ -20,7 +20,8 @@ from ..clock import CLOCK, Clock, clock_for
 from ..errors import carry_on
 from ..i18n import _
 from ..link import agents, AgentError, AgentLink, server_name
-from . import chores, keyboard, keyslots, medals, restarts, resume, takeback, talents, teamlead, triggers, xpcard
+from . import (chores, deadserver, keyboard, keyslots, medals, restarts, resume, takeback, talents, teamlead, triggers,
+               xpcard)
 from .bot import Bot, Respawned, Stopped
 from .botparts.base import GameBroken, GameLost, WrongCharacter
 from .botparts.parts import Sighting, Where
@@ -338,6 +339,7 @@ class Run(threading.Thread):
         carried on in a game opened again waits for a server that doesn't answer, as it would have in
         its own game: three games opened one after the other on a server that was down ended the run."""
         away: restarts.Outage | None = None
+        began = time.time()
         farms = not self.walk and self._farms_in_public()      # (as _start: only those end with the day)
         while True:
             try:
@@ -346,6 +348,10 @@ class Run(threading.Thread):
                 now = time.time()
                 if self.resume_row is None or self.login_refused or self.stop_event.is_set():
                     raise
+                if restarts.undecided(str(e)) and now - began < restarts.UNDER_WAY_MOST:
+                    if restarts.sit(10.0, self.stop_event.wait, link):
+                        raise Stopped(_("stopped by you")) from e
+                    continue
                 if away is None:
                     if not restarts.no_server(str(e)):
                         raise
@@ -460,6 +466,7 @@ class Run(threading.Thread):
                   day_end: dt.datetime | None, app: dict[str, Any]) -> Bot:
         bot = Bot(link, profile, self.log, self.stop_event, clock=self.clock)
         bot.agent_version = agent
+        bot.player_here = self.walk
         bot.agent_state = agent >= AGENT_STATE
         bot.agent_keys = agent >= AGENT_KEYS
         bot.agent_ask = agent >= AGENT_ASK
@@ -503,10 +510,11 @@ class Run(threading.Thread):
             if link.send("arm") != "armed":
                 return False
             email = settings.load_profile(self.profile or "").get("login_email")
-            started = link.json(("reconnect %s %s" % (entity_id, email if isinstance(email, str) else "")).rstrip())
+            account = [email, settings.profile_server(self.profile or "") or ""] if isinstance(email, str) and email else []
+            started = link.json(" ".join(["reconnect", str(entity_id), *account]).rstrip())
             if not started.get("ok"):
                 why = str(started.get("error") or "?")
-                bot.__dict__["server_down"] = restarts.no_server(why)
+                self._note_server(bot, restarts.no_server(why), why)
                 if "still connected" not in why:     # the server only took the character away a while
                     self.log(_("logging back in didn't start: {why}", why=why))
                 return False
@@ -522,7 +530,8 @@ class Run(threading.Thread):
                     # why this try failed (the connection refused again, the character never
                     # loaded...): what the next lost connection is understood from
                     self.log(_("logging back in didn't work: {why}", why=state.get("status") or "?"))
-                    bot.__dict__["server_down"] = looks <= 0 or restarts.no_server(str(state.get("status")))
+                    why = str(state.get("status"))
+                    self._note_server(bot, looks <= 0 or restarts.no_server(why), why)
                     return False
                 bot.__dict__["server_down"] = False
                 self._rearm(bot, agent)
@@ -534,6 +543,12 @@ class Run(threading.Thread):
                 self.log(_("logging back in didn't work: {why}", why=e))
             return False
         return False
+
+    @staticmethod
+    def _note_server(bot: Bot, down: bool, why: str) -> None:
+        """What a failed login says about the server; nothing new while the player's own was under way."""
+        if not restarts.undecided(why):
+            bot.__dict__["server_down"] = down
 
     def _ours_has_it(self) -> bool:
         """Is this character's account played in another game on this PC? That login was ours (the
@@ -679,6 +694,8 @@ class Run(threading.Thread):
                 self.failed = self.game_lost = True      # opened again (the window's revive)
             except Exception:      # the game gone: guard finds that out itself
                 broken = False
+            if not broken and self._server_was_dead(bot, e):
+                return reason
             if not broken:
                 self.guard(bot, finish=not getattr(e, "stay", False))
                 # called away by a player (come, follow, home): not the end of farming, so no
@@ -688,6 +705,25 @@ class Run(threading.Thread):
                                         and not self.game_lost and not self.other_character
                                         and not getattr(bot, "held_inside", False))
         return reason
+
+    def _server_was_dead(self, bot: Bot, e: Stopped) -> bool:
+        """Did the run stop because the server is dead (no NPC answers, no door opens)? It gives up on
+        those sooner than a dead server is known by itself. Found out here, the server is waited for and
+        the run counts as lost with its game's connection: it is carried on where it was, rather than
+        ended as if the farming were done."""
+        if getattr(e, "stay", False) or getattr(e, "asked", False):
+            return False                # called away by a player
+        try:
+            if not deadserver.settle(bot):
+                return False
+            self.lost_connection = True
+        except GameLost as lost:
+            self.lost_connection, self.login_refused = lost.connection, lost.refused
+            self.log(str(lost), speak=True)
+        except Stopped:                 # stopped by the player, or another character is in: guard sees to it
+            return False
+        self.failed = self.game_lost = True
+        return True
 
     @staticmethod
     def _level_first(bot: Bot, main: list[Any], public: bool = True) -> None:

@@ -26,8 +26,8 @@ final class AutomaticLogin {
     private static final long PICKER_TIMEOUT_MILLIS = 30000L;
     private static final long WORLD_TIMEOUT_MILLIS = 30000L;
     private static final Object LOCK = new Object();
-    /** A login still going after this long hangs in the game's own connecting (game.w waits for the
-     *  server's key with no limit): another one may start. Its own steps end within about 60 s. */
+    /** A login still going after this long hangs in the game's own connecting (game.w, through a proxy,
+     *  waits for the server's key with no limit): another one may start. Its own steps end within about 60 s. */
     static final long HUNG_MILLIS = 180000L;
     private static volatile boolean running;
     private static long runningSince;
@@ -47,20 +47,14 @@ final class AutomaticLogin {
     /** Starts the native saved-account connection, then selects only when this ID is in its picker. */
     static String start(String email, String idText, String serverText) {
         final int id;
-        final int server;
+        final int server = serverNumbered(serverText);
         try {
             id = Integer.parseInt(idText);
         } catch (RuntimeException ignored) {
             return "{\"ok\":false,\"error\":\"invalid character id\"}";
         }
         if (id <= 0) return "{\"ok\":false,\"error\":\"invalid character id\"}";
-        if ("S1".equalsIgnoreCase(serverText)) {
-            server = 1;
-        } else if ("S2".equalsIgnoreCase(serverText)) {
-            server = 2;
-        } else {
-            return "{\"ok\":false,\"error\":\"invalid saved server\"}";
-        }
+        if (server == 0) return "{\"ok\":false,\"error\":\"invalid saved server\"}";
         if (email == null || !EMAIL.matcher(email).matches()) {
             return "{\"ok\":false,\"error\":\"invalid saved account\"}";
         }
@@ -139,7 +133,7 @@ final class AutomaticLogin {
      * Connected with no character yet (the list still up, or the server's queue before it), nothing
      * is logged in again: the character is only chosen.
      */
-    static String reconnect(final String idText, String account) {
+    static String reconnect(final String idText, String account, final String serverText) {
         final int id;
         try { id = Integer.parseInt(idText); } catch (RuntimeException ignored) { return "{\"ok\":false,\"error\":\"invalid character id\"}"; }
         final String connected = connectedAccount();
@@ -168,6 +162,10 @@ final class AutomaticLogin {
                     String problem = null;
                     if (!connectedYet) {
                         leftBehind = left;
+                        // (the player may have moved the sign-in screen's Server row during a long wait)
+                        int server = serverNumbered(serverText);
+                        String other = server == 0 ? null : selectSavedServer(server);
+                        if (other != null) Log.info("reconnect: " + other + ", using the one selected");
                         problem = connect(email);
                     }
                     if (problem == null) enterWorld(id, left);
@@ -200,6 +198,11 @@ final class AutomaticLogin {
     /** The account's own login, from a clean sign-in form: null once its connection is up, else why not. */
     private static String connect(String email) {
         if (!serverAnswers()) return "the server doesn't answer";
+        // Looking for it took seconds, in which the player may have logged in.
+        if (connectionAlive()) return null;
+        if (playerLoggingIn()) return PLAYERS_LOGIN;
+        ChannelHunter.closeForgotten(null);
+        World.forgetAnswers();
         backToSignIn();                 // (a login that failed before leaves its message over the form)
         closeMenus();
         return startSavedAccount(email);
@@ -283,11 +286,22 @@ final class AutomaticLogin {
      *  hour and a half), with the world still up and nothing in it working. Ended, it can be logged in
      *  to again. Refused while the server answers. */
     static String endDead() {
-        long answered = World.answered(System.currentTimeMillis());
-        if (answered >= 0L && answered < ANSWERING_MILLIS) return "refused: the server answers";
-        if (!connectionAlive()) return "refused: the connection is closed already";
-        Log.info("ending the connection: the server answered nothing for " + answered + " ms");
-        return closeChannel() ? "ended" : "refused: the connection couldn't be ended";
+        synchronized (LOCK) {
+            long answered = World.answered(System.currentTimeMillis());
+            if (answered < 0L) return "refused: the server hasn't answered anything yet";      // (a new connection)
+            if (answered < ANSWERING_MILLIS) return "refused: the server answers";
+            if (busy() || playerLoggingIn()) return "refused: a login is under way";
+            boolean up = connectionAlive();
+            Log.info("ending the connection: the server answered nothing for " + answered + " ms");
+            boolean closed = up && closeChannel();
+            if (ChannelHunter.closeForgotten(null) > 0 || closed) return "ended";
+            return up ? "refused: the connection couldn't be ended" : "refused: the connection is closed already";
+        }
+    }
+
+    /** 1 or 2 for "S1" or "S2", 0 for anything else. */
+    static int serverNumbered(String text) {
+        return "S1".equalsIgnoreCase(text) ? 1 : "S2".equalsIgnoreCase(text) ? 2 : 0;
     }
 
     private static boolean closeChannel() {
@@ -324,8 +338,9 @@ final class AutomaticLogin {
     static final String PLAYERS_LOGIN = "a login by hand is under way";
     private static final String OUR_THREADS = "Uncle Farmer";
 
-    /** Is the player's own Log in under way? The game's window hangs in it until the server answers or
-     *  isn't found, keeping every key pressed meanwhile for afterwards: ours would come on top of it. */
+    /** Is the player's own Log in under way? The game's key thread (game.bU) hangs in it until the server
+     *  answers or isn't found, keeping every key pressed meanwhile for afterwards: ours would come on top
+     *  of it. (Nor beside the game's own new connection: game.o's exceptionCaught is in there too.) */
     private static boolean playerLoggingIn() {
         for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
             if (connecting(e.getKey().getName(), e.getValue())) return true;
