@@ -7980,6 +7980,10 @@ msgstr "farming sur {map}"
 msgid "farming {map} meanwhile, near where we came in"
 msgstr "farming sur {map} en attendant, près de l'endroit où on est arrivé"
 
+msgid "farming {map} meanwhile, up to {n} steps from where we came in"
+msgstr ""
+"farming sur {map} en attendant, jusqu'à {n} pas de l'endroit où on est arrivé"
+
 msgid "fed {beast}"
 msgstr "{beast} nourri"
 

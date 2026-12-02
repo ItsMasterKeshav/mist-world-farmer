@@ -7918,6 +7918,9 @@ msgstr "coletando em {map}"
 msgid "farming {map} meanwhile, near where we came in"
 msgstr "coletando em {map} enquanto isso, perto de onde chegamos"
 
+msgid "farming {map} meanwhile, up to {n} steps from where we came in"
+msgstr "coletando em {map} enquanto isso, até {n} passos de onde chegamos"
+
 msgid "fed {beast}"
 msgstr "alimentou {beast}"
 

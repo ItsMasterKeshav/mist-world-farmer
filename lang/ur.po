@@ -7927,6 +7927,9 @@ msgstr "{map} par kheti"
 msgid "farming {map} meanwhile, near where we came in"
 msgstr "is dauran {map} par farming, jahan se aaye the us ke qareeb"
 
+msgid "farming {map} meanwhile, up to {n} steps from where we came in"
+msgstr "is dauran {map} par farming, jahan se aaye the us se {n} steps tak"
+
 msgid "fed {beast}"
 msgstr "{beast} ko khilaya"
 

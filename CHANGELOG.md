@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Bosses: back as soon as any field boss dies, and a long wait farms the whole map**
+
+- A wait away from a boss ended early only for the six bosses whose last words start with "Damn".
+  The bot now knows the death line of each of the 22 field bosses, from the game's own texts - even
+  where someone else speaks it (Doctor Meow Meow for Doctor's Super Robot, Blood Lord Dracula, Fallen
+  Pinocchio) or the game tells it as a story (Death Worm, Barbarian Tyrant) - and goes back to the
+  farm as soon as the news says the boss it left is dead. `python -m unclefarmer.engine.bosses` says
+  which bosses have no death line.
+- With "Fight on the way out and farm the map waited on", the wait farmed only 40 steps round where
+  it came in. It now goes further the longer the wait: 0.4 steps for each second (120 steps for 5
+  minutes, 480 for 20, most maps whole), so the walk back stays short next to the wait (two to
+  three minutes from the far end of a 20-minute wait). A short wait stays near the door as before;
+  the stronger monsters are still left alone, and the map's elite zones are now kept clear of too.
+
 **Tools, Craft equipment** (Ctrl+Shift+Q)
 
 - Crafts a list of equipment pieces, top to bottom, at your gang's Equipment Maker (another gang's
