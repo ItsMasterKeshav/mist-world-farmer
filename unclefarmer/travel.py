@@ -649,13 +649,23 @@ def ride_rules(p: Mapping[str, Any], level: int = 0) -> tuple[bool, set[int]]:
     return airships or others, off
 
 
+LEVEL_AGE = 120.0       # seconds a character sheet's level is taken as ours now
+
+
 def own_level(me: Mapping[str, Any]) -> int:
-    """Our level for ride_rules, from our own reading (`mem self`): the last character sheet's, 0
-    before one was read. The game holds it nowhere else. Not the profile's last scan: a level gained
-    since would keep us off a ride that takes us now."""
+    """Our level for ride_rules, from our own reading (`mem self`): the last character sheet's when
+    it is fresh, else 0, not known. The game holds it nowhere else, and the agent keeps the last
+    sheet as long as the game is open: from an old one, a level gained since would keep us off a
+    ride that takes us now (a "Walk to" reads no sheet of its own). Not known, the ride is tried and
+    the game says no itself."""
     sheet: object = me.get("sheet")
-    level: object = sheet.get("level") if json.is_object(sheet) else None
-    return level if isinstance(level, int) and level > 0 else 0
+    if not json.is_object(sheet):
+        return 0
+    level: object = sheet.get("level")
+    age: object = sheet.get("age")
+    if not isinstance(level, int) or not isinstance(age, (int, float)) or age > LEVEL_AGE:
+        return 0
+    return max(0, level)
 
 
 def ride_level(t: Row) -> int:

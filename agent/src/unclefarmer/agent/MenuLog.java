@@ -10,6 +10,7 @@ package unclefarmer.agent;
  *   message: op, sound (2), mode (1), npc id (4, game.y.a), window flags (1, y.b), service (1, y.c), text
  *   - mode bit 4: only shown when no menu is open
  *   - fewer than 12 bytes after the op: no menu, it closes the open ones
+ *   - what is left of the mode (less 4, and 8 for UTF-8 text) is 2: the open ones are closed first
  *   - the top menu has flag 8: only the same service, or a menu with flag 16, may open over it
  *   - the top menu has flag 16 and the one under it has flag 8 and another service: dropped
  *     (with nothing under it the client reads past the list's start, and loses the menu to that)
@@ -62,6 +63,7 @@ final class MenuLog {
     static String fate(int mode, int flags, int service, int payload, int[][] open) {
         if ((mode & 4) != 0 && open.length > 0) return "dropped: only shown with no menu open";
         if (payload < 12) return CLOSES;
+        if ((mode & ~12) == 2) return SHOWN;
         if (open.length > 0) {
             int[] top = open[open.length - 1];
             if ((top[0] & 8) != 0 && top[1] != service && (flags & 16) == 0) {

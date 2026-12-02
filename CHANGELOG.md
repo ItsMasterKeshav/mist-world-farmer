@@ -7,7 +7,7 @@
 - A piece of equipment lying on the ground in sight no longer makes the bot's whole reading of the
   game fail.
 - Trips take your character's level into account from the start: the level was never read there, so a
-  ride above it was planned, tried and only then left out.
+  ride above it was planned, tried and only then left out. The bot says which ride it leaves out.
 - A monster whose death the game tells by its short message counts as a kill too, and a death told
   twice counts once.
 - Two different skills are pressed at least 0.15 s apart (0.12 s before, the game's own limit: one

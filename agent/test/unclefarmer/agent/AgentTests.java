@@ -41,12 +41,13 @@ public final class AgentTests {
         theExperienceCardIsReadAndToggledOnlyFromAFreshSheet();
         everyCastSaysWhomItStruck(contract);
         aTickToZeroIsADeath();
-        theShortFormIsADeathAndOneDeathCountsOnce();
+        theShortFormIsADeath();
         onlyTheFirstSectionOfACastSaysWhoDied();
         theServersOwnNamesAreKept();
         onlyPlayersAreLearntForPrivateMessages();
         aNameColourIsTheOneTheGameSays();
         whatLiesOnTheGroundIsReadLikeItsBagRow();
+        ourSpeedAndWalkAreRead();
         theMenusTheClientDropsAreTold();
         aClosedConnectionMeansOurCharacterIsGone();
         theServersReasonForEndingTheConnectionIsKept();
@@ -243,8 +244,10 @@ public final class AgentTests {
 
     /** A pet's id is positive like a player's: its name must not become someone to write to. */
     private static void onlyPlayersAreLearntForPrivateMessages() {
-        World.inbound(appears(9001, 610, 0, "Toadstool"));
-        eq(PrivateChat.idOf("Toadstool"), "0", "a pet or a summon");
+        World.inbound(appears(9001, 610, 0, "Frog>><< Toadstool||| belongs to Writer"));
+        eq(PrivateChat.idOf("Frog Toadstool belongs to Writer"), "0", "a pet");
+        World.inbound(appears(9003, 610, 0, "Fuser,Knight,,"));
+        eq(PrivateChat.idOf("Fuser"), "9003", "a player who looks like a beast");
         World.inbound(appears(9002, 4, 0, "Writer,,"));
         eq(PrivateChat.idOf("Writer"), "9002", "a player");
     }
@@ -315,6 +318,7 @@ public final class AgentTests {
         beast.w = 0;
         player = read(beast, 610, "Hero", 1234567);
         check(!player.contains("class") && player.endsWith("\"team\":77}"), "fused, or a pet: no class to tell: " + player);
+        check(read(new Living(), 610, "Frog belongs to Hero", 77).endsWith("\"team\":77}"), "a pet has no name colour");
         Living npc = new Living();
         npc.A = -1;
         World.inbound(appears(-40, 312, 0, "Shard Marketplace"));
@@ -322,6 +326,47 @@ public final class AgentTests {
         check(broker.contains("\"kind\":\"npc\"") && broker.contains("\"server_name\":\"Shard Marketplace\"")
                 && !broker.contains("team"), "an NPC the pack renames: " + broker);
         Names.forget();
+    }
+
+    static final class Me extends LivingBase {
+        int C = 4;
+        int L = 8;
+    }
+
+    static class LivingBase extends Being {
+        int r = 900;
+        int s = 1000;
+        int v;
+        int w;
+        short A;
+    }
+
+    /** What `mem self` reads of game.i. */
+    static class World85 {
+        int E = 1234567;
+        java.util.HashMap<Object, Object> i = new java.util.HashMap<Object, Object>();
+    }
+
+    static final class Walking extends World85 {
+        int T = 5830;
+    }
+
+    private static void ourSpeedAndWalkAreRead() throws Exception {
+        Memory.resetConnection();
+        Me me = new Me();
+        me.g = 5;
+        me.h = "Hero";
+        Walking world = new Walking();
+        world.i.put(Integer.valueOf(1234567), me);
+        StringBuilder sb = new StringBuilder();
+        Memory.self(world, sb);
+        check(sb.toString().contains(",\"compass\":4,\"speed\":5830,\"moves\":8") && sb.charAt(sb.length() - 1) == '}',
+                "our speed and what the walk is doing: " + sb);
+        World85 patched = new World85();              // a game update took the speed away
+        patched.i.put(Integer.valueOf(1234567), me);
+        sb = new StringBuilder();
+        Memory.self(patched, sb);
+        check(sb.toString().contains(",\"compass\":4,\"moves\":8") && !sb.toString().contains("speed"), "the rest still comes: " + sb);
     }
 
     private static int deaths(String casts, int id) {
@@ -332,13 +377,10 @@ public final class AgentTests {
     }
 
     /** game.i.b(int, short): an id and a sound alone set the being's HP to 0. */
-    private static void theShortFormIsADeathAndOneDeathCountsOnce() {
+    private static void theShortFormIsADeath() {
         long before = System.currentTimeMillis() - 1;
         World.inbound(new byte[] {42, -1, -1, -1, (byte) -71, 0, 9});
         eq(String.valueOf(deaths(World.casts(before), -71)), "1", "the short form is a death");
-        World.inbound(op42(-71, 0, -10, 1, 0));
-        World.inbound(op41("4152,11,Mind Whip\n4152,64200\n-71,0\r\n0,0,0,0\r\n"));
-        eq(String.valueOf(deaths(World.casts(before), -71)), "1", "told three ways, it died once");
         World.inbound(new byte[] {42, 0, 0, 0, 71, 0, 9});
         eq(String.valueOf(deaths(World.casts(before), 71)), "0", "a player comes back: no kill");
         World.inbound(new byte[] {42, -1, -1, -1, (byte) -72, 0});
@@ -377,6 +419,9 @@ public final class AgentTests {
         check(MenuLog.fate(12, 0, 21, 40, plain).startsWith("dropped"), "mode 4: only with nothing open");
         eq(MenuLog.fate(12, 0, 21, 40, none), MenuLog.SHOWN, "and nothing is");
         int[][] held = {{8, 21}};
+        eq(MenuLog.fate(10, 0, 13, 40, held), MenuLog.SHOWN, "mode 2 closes what is open first, then nothing holds it");
+        eq(MenuLog.fate(2, 0, 13, 40, new int[][] {{16, 13}}), MenuLog.SHOWN, "with the older text coding too");
+        check(MenuLog.fate(14, 0, 13, 40, held).startsWith("dropped"), "mode 4 comes before");
         check(MenuLog.fate(8, 0, 13, 40, held).startsWith("dropped"), "flag 8 lets no other service over it");
         eq(MenuLog.fate(8, 0, 21, 40, held), MenuLog.SHOWN, "its own service it does");
         eq(MenuLog.fate(8, 16, 13, 40, held), MenuLog.SHOWN, "and a passing menu");

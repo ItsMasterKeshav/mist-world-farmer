@@ -91,12 +91,17 @@ class Traveller:
     def __init__(self, level: int) -> None:
         self.p: dict[str, Any] = {"use_transport": True}
         self.level = level
+        self.age = 5
+        self.lines: list[str] = []
         port = travel._ports(TULIP)[0]
         self.at = (float(port["x"]), float(port["y"]))
 
     def me(self) -> dict[str, Any]:
         # as the agent gives it: the level is on the last character sheet read, if any
-        return {"x": self.at[0], "y": self.at[1], **({"sheet": {"level": self.level, "age": 5}} if self.level else {})}
+        return {"x": self.at[0], "y": self.at[1], **({"sheet": {"level": self.level, "age": self.age}} if self.level else {})}
+
+    def log(self, line: str, speak: bool = False) -> None:
+        self.lines.append(line)
 
     def bag_rows(self) -> list[dict[str, Any]]:
         return [{"name": "Arnebia", "count": 100000}]
@@ -114,10 +119,32 @@ def test_the_bot_plans_the_violet_city_airship_only_from_its_level(level: int, f
     assert (airship(TULIP, VIOLET)["id"] in ride_ids(legs)) is flies
 
 
+def test_a_ride_above_our_level_is_said_once_and_open_again_after_a_level_up() -> None:
+    who = Traveller(75)
+    plan_legs: Any = TravelMixin._plan_legs
+    for _again in range(2):
+        legs: list[dict[str, Any]] = plan_legs(as_bot(who), TULIP, VIOLET, None, set())
+        assert airship(TULIP, VIOLET)["id"] not in ride_ids(legs)
+    assert len([line for line in who.lines if "takes only level 76 and above" in line]) == 1
+    who.level = 76
+    legs = plan_legs(as_bot(who), TULIP, VIOLET, None, set())
+    assert airship(TULIP, VIOLET)["id"] in ride_ids(legs)
+
+
+def test_an_old_sheet_keeps_nobody_off_a_ride() -> None:
+    who = Traveller(75)             # read at 75 in the morning; 76 by hand since, then "Walk to"
+    who.age = 7200
+    plan_legs: Any = TravelMixin._plan_legs
+    legs: list[dict[str, Any]] = plan_legs(as_bot(who), TULIP, VIOLET, None, set())
+    assert airship(TULIP, VIOLET)["id"] in ride_ids(legs) and who.lines == []
+
+
 @pytest.mark.parametrize("me, level", [
-    ({"sheet": {"level": 75}}, 75), ({}, 0), ({"sheet": None}, 0), ({"sheet": {}}, 0), ({"sheet": {"level": 0}}, 0),
-    ({"sheet": {"level": "75"}}, 0), ({"level": 75}, 0)])              # the agent never gave a level there
-def test_our_level_is_the_last_sheets(me: dict[str, Any], level: int) -> None:
+    ({"sheet": {"level": 75, "age": 0}}, 75), ({"sheet": {"level": 75, "age": 120}}, 75),
+    ({"sheet": {"level": 75, "age": 121}}, 0), ({"sheet": {"level": 75}}, 0),
+    ({}, 0), ({"sheet": None}, 0), ({"sheet": {}}, 0), ({"sheet": {"level": 0, "age": 1}}, 0),
+    ({"sheet": {"level": "75", "age": 1}}, 0), ({"level": 75}, 0)])    # the agent never gave a level there
+def test_our_level_is_a_fresh_sheets(me: dict[str, Any], level: int) -> None:
     assert travel.own_level(me) == level
 
 

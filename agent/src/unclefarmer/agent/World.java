@@ -204,9 +204,9 @@ final class World {
 
         Entity e = entity(id);
         if (name != null) e.name = name;
-        if (name != null && id > 0 && Protocol.model(m) <= Protocol.PLAYER_MODEL) {
-            PrivateChat.learn(id, name);     // a player (a pet's id is positive too): for private messages
-        }
+        // a player, fused or not, for private messages (a pet's id is positive too: learn leaves out
+        // a name that says whose it is, whole since agent 85)
+        if (name != null && id > 0) PrivateChat.learn(id, name);
         if (pos != null) {
             e.x = Protocol.tiles100(pos[0]);
             e.y = Protocol.tiles100(pos[1]);
@@ -227,13 +227,11 @@ final class World {
     private static final int CASTS_KEPT = 256;
 
     /** Monster deaths seen in op=41 ("id,0" lines) and op=42 (HP set to 0, see {@link #hpSet}):
-     *  [id, ms], newest last, each death once though both may tell it. With our casts' hits
+     *  [id, ms], newest last; both may tell one death (kills.py counts it once). With our casts' hits
      *  they tell the bot which monsters it killed or helped kill, whoever struck last - and the
      *  ones its area skills killed that it never selected. */
     private static final java.util.ArrayDeque<long[]> DEATHS = new java.util.ArrayDeque<long[]>();
     private static final int DEATHS_KEPT = 256;
-    /** Two reports of one death come together; a monster's number is never free again this soon. */
-    private static final long SAME_DEATH_MS = 1000L;
 
     /** {"now":ms,"casts":[{"t":ms,"caster":id,"seq":n,"skill":"...","hits":[[target,result,amount]],
      *  "targets":[[id,hp]]}],"deaths":[[id,ms]]} newer than since (ms); "hits" and "targets" only
@@ -266,14 +264,8 @@ final class World {
 
     private static void died(int id) {
         if (id >= 0) return;          // players come back; only monsters are kills
-        long now = System.currentTimeMillis();
         synchronized (DEATHS) {
-            for (java.util.Iterator<long[]> it = DEATHS.descendingIterator(); it.hasNext();) {
-                long[] d = it.next();
-                if (now - d[1] > SAME_DEATH_MS) break;
-                if (d[0] == id) return;
-            }
-            DEATHS.addLast(new long[] {id, now});
+            DEATHS.addLast(new long[] {id, System.currentTimeMillis()});
             while (DEATHS.size() > DEATHS_KEPT) DEATHS.removeFirst();
         }
     }

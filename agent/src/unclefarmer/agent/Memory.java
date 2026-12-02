@@ -410,7 +410,7 @@ final class Memory {
         sb.append('}');
     }
 
-    private static void self(Object world, StringBuilder sb) throws Unavailable {
+    static void self(Object world, StringBuilder sb) throws Unavailable {
         int id = intField(world, W_SELF_ID);
         Object me = selfEntity(world);
         entity(me, id, sb);
@@ -903,7 +903,7 @@ final class Memory {
     private static void player(Object e, int model, StringBuilder sb) {
         if (model >= 1 && model <= CLASSES_END) sb.append(",\"class\":").append((model - 1) / 2);
         number(sb, "team", e, E_TEAM);
-        Integer color = number(e, E_COLOR);
+        Integer color = model <= Protocol.PLAYER_MODEL ? number(e, E_COLOR) : null;      // as game.ak.k()
         String said = color == null ? null : nameColor(color.intValue());
         if (said != null) sb.append(",\"name_color\":\"").append(said).append('"');
     }
