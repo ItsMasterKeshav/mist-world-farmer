@@ -108,11 +108,17 @@ final class World {
             int op = m[0] & 0xFF;
             if (op == 6) {
                 Kicked.forget();
+                Names.forget();
                 changeMap(m);
             } else if (op == 1) {
                 Kicked.inbound(m);
             } else if (op == 32) {
+                Names.appeared(m);
                 appeared(m);
+            } else if (op == 33) {
+                Names.gone(m);
+            } else if (op == 34) {
+                Names.changed(m);
             } else if (op == 36 || op == 37) {
                 position(m);
             } else if (op == 41) {
@@ -120,7 +126,8 @@ final class World {
             } else if (op == 42) {
                 hpSet(m);
             } else if (op == 62) {
-                return Sheet.inbound(m);
+                if (Sheet.inbound(m)) return true;
+                MenuLog.inbound(m);
             } else if (op == 51) {
                 answeredAt = System.currentTimeMillis();
                 Vitals.inbound(m);
@@ -197,7 +204,9 @@ final class World {
 
         Entity e = entity(id);
         if (name != null) e.name = name;
-        if (name != null && id > 0) PrivateChat.learn(id, name);     // a player: its name, for private messages
+        if (name != null && id > 0 && Protocol.model(m) <= Protocol.PLAYER_MODEL) {
+            PrivateChat.learn(id, name);     // a player (a pet's id is positive too): for private messages
+        }
         if (pos != null) {
             e.x = Protocol.tiles100(pos[0]);
             e.y = Protocol.tiles100(pos[1]);
@@ -217,12 +226,14 @@ final class World {
      *  bot's reads, and with them our own casts and the hits that make a kill ours. */
     private static final int CASTS_KEPT = 256;
 
-    /** Monster deaths seen in op=41 ("id,0" lines) and op=42 (HP set to 0 by a tick, see
-     *  {@link #hpSet}): [id, ms], newest last. With our casts' hits
+    /** Monster deaths seen in op=41 ("id,0" lines) and op=42 (HP set to 0, see {@link #hpSet}):
+     *  [id, ms], newest last, each death once though both may tell it. With our casts' hits
      *  they tell the bot which monsters it killed or helped kill, whoever struck last - and the
      *  ones its area skills killed that it never selected. */
     private static final java.util.ArrayDeque<long[]> DEATHS = new java.util.ArrayDeque<long[]>();
     private static final int DEATHS_KEPT = 256;
+    /** Two reports of one death come together; a monster's number is never free again this soon. */
+    private static final long SAME_DEATH_MS = 1000L;
 
     /** {"now":ms,"casts":[{"t":ms,"caster":id,"seq":n,"skill":"...","hits":[[target,result,amount]],
      *  "targets":[[id,hp]]}],"deaths":[[id,ms]]} newer than since (ms); "hits" and "targets" only
@@ -255,8 +266,14 @@ final class World {
 
     private static void died(int id) {
         if (id >= 0) return;          // players come back; only monsters are kills
+        long now = System.currentTimeMillis();
         synchronized (DEATHS) {
-            DEATHS.addLast(new long[] {id, System.currentTimeMillis()});
+            for (java.util.Iterator<long[]> it = DEATHS.descendingIterator(); it.hasNext();) {
+                long[] d = it.next();
+                if (now - d[1] > SAME_DEATH_MS) break;
+                if (d[0] == id) return;
+            }
+            DEATHS.addLast(new long[] {id, now});
             while (DEATHS.size() > DEATHS_KEPT) DEATHS.removeFirst();
         }
     }
@@ -399,12 +416,18 @@ final class World {
         return n == 0 ? null : sb.append(']').toString();
     }
 
+    /**
+     * IN op=41, a cast and what it did, as the client reads it (game.N.I): the first CRLF section is
+     * the cast line and then "id,hp" lines, the only ones that say HP. The later sections hold sounds,
+     * forced moves and results, and rows there start with an id too: a target with no sound is
+     * "id,0", which is no death.
+     */
     private static void combat(byte[] m) {
         String text = new String(m, 1, m.length - 1, Protocol.UTF8);
         String[] sections = text.split("\r\n");
         String hits = hits(sections);             // they belong to the packet's own cast line
         String targets = targets(sections);
-        for (String line : text.split("[\r\n]+")) {
+        for (String line : sections[0].split("\n")) {
             int comma = line.indexOf(',');
             if (comma <= 0) continue;
             int comma2 = line.indexOf(',', comma + 1);
@@ -452,13 +475,15 @@ final class World {
      * the entity dead at 0 HP). Damage over time and other ticks arrive here, and a monster that
      * dies to one gets no "id,0" line in op=41: until this was read, such a death was nobody's
      * kill. In one night of a character with damage over time, 119 monsters died this way, 117 of
-     * them after a hit of its own, and not one was counted. The 6-byte form (id and a short) is
-     * another message (game.i.b) and says nothing about HP.
+     * them after a hit of its own, and not one was counted. The short form, an id and a sound alone,
+     * is a death outright: game.i.b(int, short) sets the being's HP to 0 and stops it (until agent 85
+     * it was taken to say nothing about HP, and dropped).
      */
     private static void hpSet(byte[] m) {
-        if (m.length < 9) return;
+        boolean death = m.length == 7;
+        if (!death && m.length < 9) return;
         int id = Protocol.readInt(m, 1);
-        if (id >= 0 || Protocol.readInt(m, 5) > 0) return;
+        if (id >= 0 || (!death && Protocol.readInt(m, 5) > 0)) return;
         ENTITIES.remove(Integer.valueOf(id));
         died(id);
     }

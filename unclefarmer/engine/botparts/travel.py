@@ -327,7 +327,7 @@ class TravelMixin(Parts):
             legs = travel.plan(mid, (me["x"], me["y"]), dst, goal_cell, transport=False, avoid=avoid,
                                bag=[], items=False)
         if legs is None:
-            rides, off = travel.ride_rules(self.p, int(me.get("level") or 0))
+            rides, off = travel.ride_rules(self.p, travel.own_level(me))
             legs = travel.plan(mid, (me["x"], me["y"]), dst, goal_cell,
                            transport=rides, avoid=avoid | off | set(rides_too_high(self)),
                            vip=rides_free(self), bag=bag,

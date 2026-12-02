@@ -649,6 +649,15 @@ def ride_rules(p: Mapping[str, Any], level: int = 0) -> tuple[bool, set[int]]:
     return airships or others, off
 
 
+def own_level(me: Mapping[str, Any]) -> int:
+    """Our level for ride_rules, from our own reading (`mem self`): the last character sheet's, 0
+    before one was read. The game holds it nowhere else. Not the profile's last scan: a level gained
+    since would keep us off a ride that takes us now."""
+    sheet: object = me.get("sheet")
+    level: object = sheet.get("level") if json.is_object(sheet) else None
+    return level if isinstance(level, int) and level > 0 else 0
+
+
 def ride_level(t: Row) -> int:
     """The level a ride needs (its row's "level"), 0 when none is known."""
     n = t.get("level")

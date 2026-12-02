@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+**The bot learns more from the game, and asks the server nothing for it**
+
+- A piece of equipment lying on the ground in sight no longer makes the bot's whole reading of the
+  game fail.
+- Trips take your character's level into account from the start: the level was never read there, so a
+  ride above it was planned, tried and only then left out.
+- A monster whose death the game tells by its short message counts as a kill too, and a death told
+  twice counts once.
+- Two different skills are pressed at least 0.15 s apart (0.12 s before, the game's own limit: one
+  pressed a touch early was reported to the server as too fast).
+- With the game in another language, what the game says to you is read as the server sent it.
+- For what comes next, the agent also gives: the name the server sent for a being when the language
+  pack shows another, players' class, team and name colour, what lies on the ground, how fast the game
+  would walk you, which NPC and service a menu belongs to, and the menus the game drops without a word.
+- Needs the new agent: let Uncle Farmer reinstall it and restart the game.
+
 **French: what was still in English**
 
 - The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.

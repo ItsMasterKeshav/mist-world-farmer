@@ -13,6 +13,7 @@ import pytest
 
 from conftest import as_bot
 from unclefarmer import travel
+from unclefarmer.engine import town
 from unclefarmer.engine.botparts import travel as bottravel
 from unclefarmer.engine.botparts.travel import TravelMixin
 
@@ -94,7 +95,8 @@ class Traveller:
         self.at = (float(port["x"]), float(port["y"]))
 
     def me(self) -> dict[str, Any]:
-        return {"x": self.at[0], "y": self.at[1], "level": self.level}
+        # as the agent gives it: the level is on the last character sheet read, if any
+        return {"x": self.at[0], "y": self.at[1], **({"sheet": {"level": self.level, "age": 5}} if self.level else {})}
 
     def bag_rows(self) -> list[dict[str, Any]]:
         return [{"name": "Arnebia", "count": 100000}]
@@ -110,6 +112,30 @@ def test_the_bot_plans_the_violet_city_airship_only_from_its_level(level: int, f
     legs: list[dict[str, Any]] = plan_legs(as_bot(Traveller(level)), TULIP, VIOLET, None, set())
     assert legs                                                   # a way there either way
     assert (airship(TULIP, VIOLET)["id"] in ride_ids(legs)) is flies
+
+
+@pytest.mark.parametrize("me, level", [
+    ({"sheet": {"level": 75}}, 75), ({}, 0), ({"sheet": None}, 0), ({"sheet": {}}, 0), ({"sheet": {"level": 0}}, 0),
+    ({"sheet": {"level": "75"}}, 0), ({"level": 75}, 0)])              # the agent never gave a level there
+def test_our_level_is_the_last_sheets(me: dict[str, Any], level: int) -> None:
+    assert travel.own_level(me) == level
+
+
+@pytest.mark.parametrize("level, flies", [(50, False), (80, True), (0, True)])
+def test_the_nearest_npcs_way_is_planned_with_our_level(level: int, flies: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[set[int]] = []
+
+    def plan(*_a: Any, **kw: Any) -> tuple[None, None]:
+        asked.append(set(kw["avoid"]))
+        return None, None
+
+    def no_spells(_b: object) -> list[Any]:
+        return []
+    monkeypatch.setattr(travel, "plan", plan)
+    monkeypatch.setattr(town.teleskill, "options", no_spells)
+    planner: Any = town._planner
+    planner(as_bot(Traveller(level)))(TULIP, (0.0, 0.0), VIOLET, None)
+    assert (airship(TULIP, VIOLET)["id"] not in asked[0]) is flies
 
 
 class Agent:
