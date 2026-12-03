@@ -1,4 +1,4 @@
-"""Tools, Multi Gathering: run Fishing, Mining or Collect Herbs across up to 8 accounts."""
+"""Tools, Multi Gathering: run Fishing, Mining or Collect Herbs across multiple accounts."""
 
 from __future__ import annotations
 
@@ -11,10 +11,9 @@ import wx
 from .. import jsonio, paths, settings
 from ..engine import gathering
 from ..i18n import _
-from .common import error, group
+from .common import ContextAction, Dialog, buttons, error, group, labeled, ok_cancel, opens, popup_actions
 
 
-MAX_ACCOUNTS = 8
 SKILL_KEYS = ("auto", "Fishing", "Mining", "Collect Herbs")
 
 
@@ -47,10 +46,14 @@ def load_config() -> dict[str, Any]:
     if not isinstance(accounts, list):
         accounts = []
     norm_accounts: list[dict[str, Any]] = []
-    for i in range(MAX_ACCOUNTS):
-        row = accounts[i] if i < len(accounts) and isinstance(accounts[i], dict) else {}
+    for row in accounts:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("name") or "").strip()
+        if not name:
+            continue
         norm_accounts.append({
-            "name": str(row.get("name") or ""),
+            "name": name,
             "skill": str(row.get("skill") or "auto"),
             "own_gang": bool(row.get("own_gang", raw.get("own_gang", True))),
             "allied_gang": bool(row.get("allied_gang", False)),
@@ -173,18 +176,145 @@ def _zones_for_map(skill: str, place_key: str, zones_data: dict[str, Any]) -> tu
     return keys, labels
 
 
+def _default_account() -> dict[str, Any]:
+    return {
+        "name": "",
+        "skill": "auto",
+        "own_gang": True,
+        "allied_gang": False,
+        "allied_name": "",
+        "other_gang": False,
+        "other_name": "",
+        "place": "",
+        "zone": "",
+        "x": 0,
+        "y": 0,
+    }
+
+
+def _skill_labels() -> list[str]:
+    return [
+        _("Auto (Character's own)"),
+        _("Fishing"),
+        _("Mining"),
+        _("Collect Herbs"),
+    ]
+
+
+class AccountEditor(Dialog):
+    """Modal dialog to add or edit a single Multi Gathering account."""
+
+    def __init__(self, parent: wx.Window | None, zones_data: dict[str, Any],
+                 row: dict[str, Any] | None = None) -> None:
+        super().__init__(parent, title=_("Account Settings"))
+        self.zones_data = zones_data
+        acc = dict(_default_account(), **(row or {}))
+        self.fields: dict[str, Any] = {}
+
+        box = wx.BoxSizer(wx.VERTICAL)
+        f = group(self, box, _("Account Settings"))
+
+        self.name_ctrl = f.text(_("&Character name:"), acc["name"])
+        sk = acc["skill"] if acc["skill"] in SKILL_KEYS else "auto"
+        self.skill_ctrl = f.choice(_("&Skill:"), _skill_labels(), SKILL_KEYS.index(sk))
+
+        self.own_ctrl = f.check(_("&Own gang"), bool(acc["own_gang"]))
+        self.allied_ctrl = f.check(_("&Allied gang"), bool(acc["allied_gang"]))
+        self.allied_name_ctrl = f.text(_("Allied gang &name:"), str(acc["allied_name"]))
+        self.other_ctrl = f.check(_("O&ther gang"), bool(acc["other_gang"]))
+        self.other_name_ctrl = f.text(_("Other &gang name:"), str(acc["other_name"]))
+
+        self.map_keys, map_labels = _maps_for_skill(sk, self.zones_data)
+        self.map_ctrl = f.choice(_("Outside &map:"), map_labels,
+                                 self.map_keys.index(acc["place"]) if acc["place"] in self.map_keys else 0)
+        chosen_map_key = self.map_keys[self.map_ctrl.GetSelection()] if self.map_ctrl.GetSelection() >= 0 else ""
+
+        self.zone_keys, zone_labels = _zones_for_map(sk, chosen_map_key, self.zones_data)
+        self.zone_ctrl = f.choice(_("&Zone:"), zone_labels,
+                                  self.zone_keys.index(acc["zone"]) if acc["zone"] in self.zone_keys else 0)
+
+        self.x_ctrl = f.number(_("&X coordinate (0 = auto):"), int(acc.get("x") or 0), 0, 9999)
+        self.y_ctrl = f.number(_("&Y coordinate (0 = auto):"), int(acc.get("y") or 0), 0, 9999)
+
+        self.allied_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
+        self.other_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
+        self.skill_ctrl.Bind(wx.EVT_CHOICE, lambda e: self._on_skill_changed())
+        self.map_ctrl.Bind(wx.EVT_CHOICE, lambda e: self._on_map_changed())
+        self._sync_gang()
+
+        ok_cancel(self, box)
+        self.SetSizerAndFit(box)
+        self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
+        self.name_ctrl.SetFocus()
+
+    def _sync_gang(self) -> None:
+        self.allied_name_ctrl.Enable(self.allied_ctrl.GetValue())
+        self.other_name_ctrl.Enable(self.other_ctrl.GetValue())
+
+    def _on_skill_changed(self) -> None:
+        sk_idx = self.skill_ctrl.GetSelection()
+        sk = SKILL_KEYS[sk_idx] if 0 <= sk_idx < len(SKILL_KEYS) else "auto"
+        old_map_idx = self.map_ctrl.GetSelection()
+        old_map = self.map_keys[old_map_idx] if 0 <= old_map_idx < len(self.map_keys) else ""
+        new_keys, new_labels = _maps_for_skill(sk, self.zones_data)
+        self.map_keys = new_keys
+        self.map_ctrl.Set(new_labels)
+        self.map_ctrl.SetSelection(new_keys.index(old_map) if old_map in new_keys else 0)
+        self._on_map_changed()
+
+    def _on_map_changed(self) -> None:
+        sk_idx = self.skill_ctrl.GetSelection()
+        sk = SKILL_KEYS[sk_idx] if 0 <= sk_idx < len(SKILL_KEYS) else "auto"
+        map_idx = self.map_ctrl.GetSelection()
+        map_key = self.map_keys[map_idx] if 0 <= map_idx < len(self.map_keys) else ""
+        old_z_idx = self.zone_ctrl.GetSelection()
+        old_z = self.zone_keys[old_z_idx] if 0 <= old_z_idx < len(self.zone_keys) else ""
+        z_keys, z_labels = _zones_for_map(sk, map_key, self.zones_data)
+        self.zone_keys = z_keys
+        self.zone_ctrl.Set(z_labels)
+        self.zone_ctrl.SetSelection(z_keys.index(old_z) if old_z in z_keys else 0)
+
+    def on_ok(self, _evt: wx.Event) -> None:
+        name = self.name_ctrl.GetValue().strip()
+        if not name:
+            error(self, _("Please enter a character name."))
+            self.name_ctrl.SetFocus()
+            return
+        sk_idx = self.skill_ctrl.GetSelection()
+        sk = SKILL_KEYS[sk_idx] if 0 <= sk_idx < len(SKILL_KEYS) else "auto"
+        m_idx = self.map_ctrl.GetSelection()
+        place = self.map_keys[m_idx] if 0 <= m_idx < len(self.map_keys) else ""
+        z_idx = self.zone_ctrl.GetSelection()
+        zone = self.zone_keys[z_idx] if 0 <= z_idx < len(self.zone_keys) else ""
+        self.fields = {
+            "name": name,
+            "skill": sk,
+            "own_gang": self.own_ctrl.GetValue(),
+            "allied_gang": self.allied_ctrl.GetValue(),
+            "allied_name": self.allied_name_ctrl.GetValue().strip(),
+            "other_gang": self.other_ctrl.GetValue(),
+            "other_name": self.other_name_ctrl.GetValue().strip(),
+            "place": place,
+            "zone": zone,
+            "x": int(self.x_ctrl.GetValue()),
+            "y": int(self.y_ctrl.GetValue()),
+        }
+        self.EndModal(wx.ID_OK)
+
+
 class MultiGatheringDialog(wx.Dialog):
-    """Configure and start Multi Gathering across up to 8 accounts (General + 8 account tabs)."""
+    """Configure and start Multi Gathering across multiple accounts (General + Accounts tabs)."""
 
     def __init__(self, parent: wx.Window) -> None:
         super().__init__(parent, title=_("Multi Gathering"))
         self.cfg = load_config()
         self.zones_data = _load_zones_data()
+        self.accounts: list[dict[str, Any]] = [dict(a) for a in self.cfg["accounts"]]
         root = wx.BoxSizer(wx.VERTICAL)
-        nb = wx.Notebook(self)
+        self.nb = wx.Notebook(self)
 
         # --- Tab 1: General (Email, Server, Line, Global Options) ---
-        tab_gen = wx.Panel(nb)
+        tab_gen = wx.Panel(self.nb)
         g_box = wx.BoxSizer(wx.VERTICAL)
 
         f_acc = group(tab_gen, g_box, _("Account and Connection"))
@@ -207,71 +337,27 @@ class MultiGatheringDialog(wx.Dialog):
                                     self.cfg["minutes"], 0, 1440)
 
         tab_gen.SetSizer(g_box)
-        nb.AddPage(tab_gen, _("General"))
+        self.nb.AddPage(tab_gen, _("General"))
 
-        # --- Tabs 2..9: Account 1 .. Account 8 ---
-        skill_labels = [
-            _("Auto (Character's own)"),
-            _("Fishing"),
-            _("Mining"),
-            _("Collect Herbs"),
-        ]
-        self.acc_tabs: list[dict[str, Any]] = []
-        for i in range(MAX_ACCOUNTS):
-            acc = self.cfg["accounts"][i]
-            panel = wx.Panel(nb)
-            p_box = wx.BoxSizer(wx.VERTICAL)
-            f = group(panel, p_box, _("Account {n} Settings", n=i + 1))
+        # --- Tab 2: Accounts (Add / Edit / Remove / Reorder) ---
+        tab_acc = wx.Panel(self.nb)
+        a_box = wx.BoxSizer(wx.VERTICAL)
+        self.acc_list = labeled(tab_acc, a_box, _("A&ccounts in execution order:"),
+                                lambda w: wx.ListBox(w, size=wx.Size(-1, 220)), 1)
+        buttons(tab_acc, a_box,
+                (opens(_("&Add")), lambda e: self.edit_account()),
+                (opens(_("&Edit")), lambda e: self.edit_account(self.acc_list.GetSelection())),
+                (_("&Remove"), lambda e: self.remove_account()))
+        buttons(tab_acc, a_box,
+                (_("Move &up"), lambda e: self.move_account(-1)),
+                (_("Move &down"), lambda e: self.move_account(1)))
+        self.acc_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self.edit_account(self.acc_list.GetSelection()))
+        self.acc_list.Bind(wx.EVT_CONTEXT_MENU, self.context_menu)
+        tab_acc.SetSizer(a_box)
+        self.nb.AddPage(tab_acc, _("Accounts"))
+        self._fill_accounts()
 
-            name_ctrl = f.text(_("&Character name:"), acc["name"])
-            sk = acc["skill"] if acc["skill"] in SKILL_KEYS else "auto"
-            skill_ctrl = f.choice(_("&Skill:"), skill_labels, SKILL_KEYS.index(sk))
-
-            own_ctrl = f.check(_("&Own gang"), acc["own_gang"])
-            allied_ctrl = f.check(_("&Allied gang"), acc["allied_gang"])
-            allied_name_ctrl = f.text(_("Allied gang &name:"), acc["allied_name"])
-            other_ctrl = f.check(_("O&ther gang"), acc["other_gang"])
-            other_name_ctrl = f.text(_("Other &gang name:"), acc["other_name"])
-
-            map_keys, map_labels = _maps_for_skill(sk, self.zones_data)
-            map_ctrl = f.choice(_("Outside &map:"), map_labels,
-                                map_keys.index(acc["place"]) if acc["place"] in map_keys else 0)
-            chosen_map_key = map_keys[map_ctrl.GetSelection()] if map_ctrl.GetSelection() >= 0 else ""
-
-            zone_keys, zone_labels = _zones_for_map(sk, chosen_map_key, self.zones_data)
-            zone_ctrl = f.choice(_("&Zone:"), zone_labels,
-                                 zone_keys.index(acc["zone"]) if acc["zone"] in zone_keys else 0)
-
-            x_ctrl = f.number(_("&X coordinate (0 = auto):"), int(acc.get("x") or 0), 0, 9999)
-            y_ctrl = f.number(_("&Y coordinate (0 = auto):"), int(acc.get("y") or 0), 0, 9999)
-
-            tab_state: dict[str, Any] = {
-                "name": name_ctrl,
-                "skill": skill_ctrl,
-                "own_gang": own_ctrl,
-                "allied_gang": allied_ctrl,
-                "allied_name": allied_name_ctrl,
-                "other_gang": other_ctrl,
-                "other_name": other_name_ctrl,
-                "map": map_ctrl,
-                "map_keys": map_keys,
-                "zone": zone_ctrl,
-                "zone_keys": zone_keys,
-                "x": x_ctrl,
-                "y": y_ctrl,
-            }
-            self.acc_tabs.append(tab_state)
-
-            allied_ctrl.Bind(wx.EVT_CHECKBOX, lambda e, idx=i: self._sync_gang(idx))
-            other_ctrl.Bind(wx.EVT_CHECKBOX, lambda e, idx=i: self._sync_gang(idx))
-            skill_ctrl.Bind(wx.EVT_CHOICE, lambda e, idx=i: self._on_skill_changed(idx))
-            map_ctrl.Bind(wx.EVT_CHOICE, lambda e, idx=i: self._on_map_changed(idx))
-            self._sync_gang(i)
-
-            panel.SetSizer(p_box)
-            nb.AddPage(panel, _("Account {n}", n=i + 1))
-
-        root.Add(nb, 1, wx.EXPAND | wx.ALL, 8)
+        root.Add(self.nb, 1, wx.EXPAND | wx.ALL, 8)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
         start_btn = wx.Button(self, label=_("&Start"))
@@ -288,76 +374,79 @@ class MultiGatheringDialog(wx.Dialog):
         self.SetMinSize(wx.Size(640, 560))
         self.email.SetFocus()
 
-    def _sync_gang(self, idx: int) -> None:
-        st = self.acc_tabs[idx]
-        st["allied_name"].Enable(st["allied_gang"].GetValue())
-        st["other_name"].Enable(st["other_gang"].GetValue())
+    def _format_account(self, idx: int, acc: dict[str, Any]) -> str:
+        sk = acc.get("skill") or "auto"
+        sk_label = _skill_labels()[SKILL_KEYS.index(sk)] if sk in SKILL_KEYS else sk
+        place = acc.get("place") or ""
+        if place:
+            map_keys, map_labels = _maps_for_skill(sk if sk in SKILL_KEYS else "auto", self.zones_data)
+            place_label = map_labels[map_keys.index(place)] if place in map_keys else place
+        else:
+            place_label = _("Auto map")
+        zone = acc.get("zone") or ""
+        loc = f"{place_label} / {zone}" if zone else place_label
+        return f"{idx + 1}. {acc.get('name', '')} — {sk_label}; {loc}"
 
-    def _on_skill_changed(self, idx: int) -> None:
-        st = self.acc_tabs[idx]
-        sk_idx = st["skill"].GetSelection()
-        sk = SKILL_KEYS[sk_idx] if 0 <= sk_idx < len(SKILL_KEYS) else "auto"
-        old_map_idx = st["map"].GetSelection()
-        old_map = st["map_keys"][old_map_idx] if 0 <= old_map_idx < len(st["map_keys"]) else ""
-        new_keys, new_labels = _maps_for_skill(sk, self.zones_data)
-        st["map_keys"] = new_keys
-        st["map"].Set(new_labels)
-        st["map"].SetSelection(new_keys.index(old_map) if old_map in new_keys else 0)
-        self._on_map_changed(idx)
+    def _fill_accounts(self, select: int = 0) -> None:
+        self.acc_list.Set([self._format_account(i, acc) for i, acc in enumerate(self.accounts)])
+        if self.accounts:
+            self.acc_list.SetSelection(max(0, min(select, len(self.accounts) - 1)))
 
-    def _on_map_changed(self, idx: int) -> None:
-        st = self.acc_tabs[idx]
-        sk_idx = st["skill"].GetSelection()
-        sk = SKILL_KEYS[sk_idx] if 0 <= sk_idx < len(SKILL_KEYS) else "auto"
-        map_idx = st["map"].GetSelection()
-        map_key = st["map_keys"][map_idx] if 0 <= map_idx < len(st["map_keys"]) else ""
-        old_z_idx = st["zone"].GetSelection()
-        old_z = st["zone_keys"][old_z_idx] if 0 <= old_z_idx < len(st["zone_keys"]) else ""
-        z_keys, z_labels = _zones_for_map(sk, map_key, self.zones_data)
-        st["zone_keys"] = z_keys
-        st["zone"].Set(z_labels)
-        st["zone"].SetSelection(z_keys.index(old_z) if old_z in z_keys else 0)
+    def context_menu(self, event: wx.ContextMenuEvent) -> None:
+        pos = event.GetPosition()
+        if pos != wx.DefaultPosition:
+            index = self.acc_list.HitTest(self.acc_list.ScreenToClient(pos))
+            self.acc_list.SetSelection(index)
+        selected = 0 <= self.acc_list.GetSelection() < len(self.accounts)
+        entries: list[ContextAction] = [
+            (opens(_("&Edit")), lambda e: self.edit_account(self.acc_list.GetSelection()), selected),
+            (_("&Remove"), lambda e: self.remove_account(), selected),
+        ]
+        popup_actions(self.acc_list, entries)
+
+    def edit_account(self, index: int | None = None) -> None:
+        if index is not None and not 0 <= index < len(self.accounts):
+            return
+        with AccountEditor(self, self.zones_data, self.accounts[index] if index is not None else None) as d:
+            if d.ShowModal() != wx.ID_OK:
+                return
+            if index is None:
+                self.accounts.append(d.fields)
+                index = len(self.accounts) - 1
+            else:
+                self.accounts[index] = d.fields
+            self._fill_accounts(index)
+
+    def remove_account(self) -> None:
+        i = self.acc_list.GetSelection()
+        if 0 <= i < len(self.accounts):
+            self.accounts.pop(i)
+            self._fill_accounts(i)
+
+    def move_account(self, direction: int) -> None:
+        i = self.acc_list.GetSelection()
+        target = i + direction
+        if 0 <= i < len(self.accounts) and 0 <= target < len(self.accounts):
+            self.accounts[i], self.accounts[target] = self.accounts[target], self.accounts[i]
+            self._fill_accounts(target)
 
     def _collect_and_save(self, require_accounts: bool) -> dict[str, Any] | None:
         email = self.email.GetValue().strip()
         if require_accounts and not email:
             error(self, _("Please enter the Account / Email."))
+            self.nb.SetSelection(0)
             self.email.SetFocus()
             return None
-        accounts: list[dict[str, Any]] = []
-        has_any = False
-        for st in self.acc_tabs:
-            name = st["name"].GetValue().strip()
-            if name:
-                has_any = True
-            sk_idx = st["skill"].GetSelection()
-            sk = SKILL_KEYS[sk_idx] if 0 <= sk_idx < len(SKILL_KEYS) else "auto"
-            m_idx = st["map"].GetSelection()
-            place = st["map_keys"][m_idx] if 0 <= m_idx < len(st["map_keys"]) else ""
-            z_idx = st["zone"].GetSelection()
-            zone = st["zone_keys"][z_idx] if 0 <= z_idx < len(st["zone_keys"]) else ""
-            accounts.append({
-                "name": name,
-                "skill": sk,
-                "own_gang": st["own_gang"].GetValue(),
-                "allied_gang": st["allied_gang"].GetValue(),
-                "allied_name": st["allied_name"].GetValue().strip(),
-                "other_gang": st["other_gang"].GetValue(),
-                "other_name": st["other_name"].GetValue().strip(),
-                "place": place,
-                "zone": zone,
-                "x": int(st["x"].GetValue()),
-                "y": int(st["y"].GetValue()),
-            })
-        if require_accounts and not has_any:
-            error(self, _("Please enter at least one character name in Account 1."))
-            self.acc_tabs[0]["name"].SetFocus()
+        if require_accounts and not self.accounts:
+            error(self, _("Please add at least one account."))
+            self.nb.SetSelection(1)
+            self.acc_list.SetFocus()
             return None
         cfg: dict[str, Any] = {
             "email": email,
             "server": "S1" if self.server.GetSelection() == 1 else "S2",
             "relay": "relay" if self.relay.GetSelection() == 1 else "direct",
-            "accounts": accounts,
+            "accounts": [dict(a) for a in self.accounts],
             "outside": self.outside.GetValue(),
             "stop_vitality": self.stop_vitality.GetValue(),
             "sell": self.sell.GetValue(),
