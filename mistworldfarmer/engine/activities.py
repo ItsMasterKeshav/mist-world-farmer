@@ -90,6 +90,7 @@ def _multi_gather_config(b: Bot, slot_raw: object, base_cfg: dict[str, Any]) -> 
     cfg["stop_vitality"] = int(data.get("stop_vitality") or 0)
     cfg["sell"] = bool(data.get("sell", True))
     cfg["minutes"] = int(data.get("minutes") or 0)
+    cfg["free_load"] = min(int(cfg.get("free_load", 1000)), 200)
     b.p["use_black_gold"] = bool(data.get("use_black_gold", True))
     try:
         idx = int(str(slot_raw))
@@ -160,9 +161,16 @@ def _multi_gather_config(b: Bot, slot_raw: object, base_cfg: dict[str, Any]) -> 
 def _gather(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
     from . import gathering
     cfg = gathering.config(b.p)
-    if o.get("multi_gather_slot") is not None:
+    is_multi = o.get("multi_gather_slot") is not None
+    if is_multi:
         cfg = _multi_gather_config(b, o.get("multi_gather_slot"), cfg)
-    return gathering.run(b, cfg, check)
+    try:
+        return gathering.run(b, cfg, check)
+    except Stopped as e:
+        if not is_multi or b.stop_event.is_set() or getattr(e, "final", False):
+            raise
+        b.log(_("Skipping {name}: {why}", name=b.character or _("account"), why=e), speak=True)
+        return []
 
 
 def _lose_xp(b: Bot, check: bool, _o: Mapping[str, Any]) -> object:

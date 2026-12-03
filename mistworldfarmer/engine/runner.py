@@ -629,6 +629,43 @@ class Run(threading.Thread):
         self.character = snap["self"]["name"]
         bot.character = self.character
         bot.profile_key = self.profile
+        bot.skillbook = None
+        bot.modes_done = False
+        bot.last_sheet = 0.0
+        bot.load_share = None
+        bot.load_seen = []
+        bot.maxmp = 0
+        bot.mp_peak = 0
+        bot.mp_share = None
+        bot.mp_seen = 0.0
+        bot.last_vitals_key = 0.0
+        bot.last_points_key = 0.0
+        bot.last_hp_key = 0.0
+        bot.last_mp_key = 0.0
+        bot._potions_had.clear()
+        bot._potions_out.clear()
+        bot._potions_warned.clear()
+        bot._potions_warned_out.clear()
+        bot._potions_stopped = False
+        bot.beasts_refused.clear()
+        bot.pets_refused.clear()
+        bot.skip.clear()
+        bot.skip_names.clear()
+        bot.killed_kinds.clear()
+        bot.stuck_in_a_row = 0
+        bot.last_me = None
+        bot.last_hp = None
+        bot.hp_seen = None
+        bot.in_fight = False
+        bot.last_combat = 0.0
+        bot.last_attacked = 0.0
+        bot.last_death = 0.0
+        bot.restocked_once = False
+        bot.gather_casts = 0
+        bot.bag_start = None
+        bot.said_no_vitality = False
+        bot.home_after_gathering = None
+        bot.walk_only = False
 
         profile_data, found = self._profile(active_link, self.profile)
         bot.p = profile_data

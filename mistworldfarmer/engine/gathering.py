@@ -549,13 +549,25 @@ def gang_area(b: Bot, cfg: dict[str, Any], skill: str, check_only: bool = False,
 def _sell(b: Bot, cfg: dict[str, Any], skill: str) -> int:
     if not cfg.get("sell", True):
         return 0
-    try:
-        return town.sell_collection(b, (kind_of(skill),))
-    except Stopped as e:
-        if b.stop_event.is_set() or getattr(e, "final", False):
-            raise
-        b.log(_("couldn't sell the collection: {why}", why=e), speak=True)
-        return 0
+    for attempt in range(2):
+        try:
+            if b.map_id() in GANG_AREAS:
+                b.leave_instance()
+            return town.sell_collection(b, (kind_of(skill),))
+        except Respawned:
+            if attempt == 0:
+                b.close_dialogs()
+                continue
+            return 0
+        except Stopped as e:
+            if b.stop_event.is_set() or getattr(e, "final", False):
+                raise
+            if attempt == 0:
+                b.close_dialogs()
+                continue
+            b.log(_("couldn't sell the collection: {why}", why=e), speak=True)
+            return 0
+    return 0
 
 
 def _holding(b: Bot, skill: str) -> bool:
@@ -617,6 +629,8 @@ def run(b: Bot, cfg: dict[str, Any], check_only: bool = False) -> list[str]:
         b.log(_("gathering check: {notes}", notes="; ".join(notes)), speak=True)
         return notes
     b.log(_("gathering with {skill} ({rank})", skill=_(skill), rank=rank_name(rank)), speak=True)
+    b.gather_casts = 0
+    b.said_no_vitality = False
     if getattr(b, "bag_start", None) is None:
         b.bag_start = town.counts(b)
     minutes = int(cfg.get("minutes") or 0)
