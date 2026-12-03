@@ -15,6 +15,36 @@ from .common import ContextAction, Dialog, buttons, error, group, labeled, ok_ca
 
 
 SKILL_KEYS = ("auto", "Fishing", "Mining", "Collect Herbs")
+DONATION_VALUES = ("off", "10000", "20000", "diamonds")
+
+
+def _donation_labels() -> list[str]:
+    return [
+        _("Off"),
+        _("10000 Arnebia"),
+        _("20000 Arnebia"),
+        _("20 Diamonds"),
+    ]
+
+
+def _known_pets() -> list[str]:
+    pets: list[str] = [""]
+    seen: set[str] = set()
+    for prof in settings.profiles():
+        data = settings.load_profile(prof)
+        scan = data.get("scan") or {}
+        for name in list(scan.get("pets") or []):
+            s = str(name).strip()
+            if s and s.casefold() not in seen:
+                seen.add(s.casefold())
+                pets.append(s)
+        for row in list(data.get("pets") or []):
+            if isinstance(row, dict):
+                s = str(row.get("name") or "").strip()
+                if s and s.casefold() not in seen:
+                    seen.add(s.casefold())
+                    pets.append(s)
+    return pets
 
 
 def _config_path() -> str:
@@ -52,6 +82,9 @@ def load_config() -> dict[str, Any]:
         name = str(row.get("name") or "").strip()
         if not name:
             continue
+        don = str(row.get("donation") or "off")
+        if don not in DONATION_VALUES:
+            don = "off"
         norm_accounts.append({
             "name": name,
             "skill": str(row.get("skill") or "auto"),
@@ -64,6 +97,14 @@ def load_config() -> dict[str, Any]:
             "zone": str(row.get("zone") or ""),
             "x": int(row.get("x") or 0),
             "y": int(row.get("y") or 0),
+            "daily_chores": bool(row.get("daily_chores", False)),
+            "bank": bool(row.get("bank", False)),
+            "pet_rebirth": bool(row.get("pet_rebirth", False)),
+            "pet": str(row.get("pet") or ""),
+            "donation": don,
+            "construction": bool(row.get("construction", False)),
+            "build_highlands": bool(row.get("build_highlands", True)),
+            "feed": bool(row.get("feed", False)),
         })
     return {
         "email": str(raw.get("email") or ""),
@@ -106,6 +147,10 @@ def write_script(cfg: dict[str, Any]) -> str:
             f'set multi_gather_slot = "{idx}"',
             f'switch_character "{name}"',
             f'say Starting gathering for {name}',
+        ])
+        if acc.get("daily_chores"):
+            lines.append("chores")
+        lines.extend([
             "gather",
             f'say Finished gathering for {name}',
             "",
@@ -189,6 +234,14 @@ def _default_account() -> dict[str, Any]:
         "zone": "",
         "x": 0,
         "y": 0,
+        "daily_chores": False,
+        "bank": False,
+        "pet_rebirth": False,
+        "pet": "",
+        "donation": "off",
+        "construction": False,
+        "build_highlands": True,
+        "feed": False,
     }
 
 
@@ -235,12 +288,36 @@ class AccountEditor(Dialog):
 
         self.x_ctrl = f.number(_("&X coordinate (0 = auto):"), int(acc.get("x") or 0), 0, 9999)
         self.y_ctrl = f.number(_("&Y coordinate (0 = auto):"), int(acc.get("y") or 0), 0, 9999)
+        self.daily_chores_ctrl = f.check(_("&Daily chores before gathering"), bool(acc.get("daily_chores", False)))
+
+        self.chores_panel = wx.Panel(self)
+        c_box = wx.BoxSizer(wx.VERTICAL)
+        fc = group(self.chores_panel, c_box, _("Daily Chores Options"))
+        self.bank_ctrl = fc.check(_("&Claim Bank diamonds"), bool(acc.get("bank", False)))
+        self.pet_rebirth_ctrl = fc.check(_("&Pet rebirth (2 free times)"), bool(acc.get("pet_rebirth", False)))
+        pets = _known_pets()
+        pet_val = str(acc.get("pet") or "")
+        if pet_val and pet_val not in pets:
+            pets.append(pet_val)
+        self.pet_ctrl = fc.combo(_("Pe&t name (blank = auto):"), pet_val, pets)
+        don = str(acc.get("donation") or "off")
+        don_idx = DONATION_VALUES.index(don) if don in DONATION_VALUES else 0
+        self.donation_ctrl = fc.choice(_("Gang &donation:"), _donation_labels(), don_idx)
+        self.construction_ctrl = fc.check(_("Gang &construction"), bool(acc.get("construction", False)))
+        self.highlands_ctrl = fc.check(_("Build gang &highlands"), bool(acc.get("build_highlands", True)))
+        self.feed_ctrl = fc.check(_("Feed Animal &Shed (breed beast)"), bool(acc.get("feed", False)))
+        self.chores_panel.SetSizer(c_box)
+        box.Add(self.chores_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
         self.allied_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
         self.other_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
         self.skill_ctrl.Bind(wx.EVT_CHOICE, lambda e: self._on_skill_changed())
         self.map_ctrl.Bind(wx.EVT_CHOICE, lambda e: self._on_map_changed())
+        self.daily_chores_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_chores())
+        self.pet_rebirth_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_chores())
+        self.construction_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_chores())
         self._sync_gang()
+        self._sync_chores()
 
         ok_cancel(self, box)
         self.SetSizerAndFit(box)
@@ -250,6 +327,15 @@ class AccountEditor(Dialog):
     def _sync_gang(self) -> None:
         self.allied_name_ctrl.Enable(self.allied_ctrl.GetValue())
         self.other_name_ctrl.Enable(self.other_ctrl.GetValue())
+
+    def _sync_chores(self) -> None:
+        show = self.daily_chores_ctrl.GetValue()
+        self.chores_panel.Show(show)
+        self.pet_ctrl.Enable(show and self.pet_rebirth_ctrl.GetValue())
+        self.highlands_ctrl.Enable(show and self.construction_ctrl.GetValue())
+        if self.GetSizer() is not None:
+            self.Layout()
+            self.Fit()
 
     def _on_skill_changed(self) -> None:
         sk_idx = self.skill_ctrl.GetSelection()
@@ -286,6 +372,8 @@ class AccountEditor(Dialog):
         place = self.map_keys[m_idx] if 0 <= m_idx < len(self.map_keys) else ""
         z_idx = self.zone_ctrl.GetSelection()
         zone = self.zone_keys[z_idx] if 0 <= z_idx < len(self.zone_keys) else ""
+        don_idx = self.donation_ctrl.GetSelection()
+        don = DONATION_VALUES[don_idx] if 0 <= don_idx < len(DONATION_VALUES) else "off"
         self.fields = {
             "name": name,
             "skill": sk,
@@ -298,6 +386,14 @@ class AccountEditor(Dialog):
             "zone": zone,
             "x": int(self.x_ctrl.GetValue()),
             "y": int(self.y_ctrl.GetValue()),
+            "daily_chores": self.daily_chores_ctrl.GetValue(),
+            "bank": self.bank_ctrl.GetValue(),
+            "pet_rebirth": self.pet_rebirth_ctrl.GetValue(),
+            "pet": self.pet_ctrl.GetValue().strip(),
+            "donation": don,
+            "construction": self.construction_ctrl.GetValue(),
+            "build_highlands": self.highlands_ctrl.GetValue(),
+            "feed": self.feed_ctrl.GetValue(),
         }
         self.EndModal(wx.ID_OK)
 
@@ -385,7 +481,8 @@ class MultiGatheringDialog(wx.Dialog):
             place_label = _("Auto map")
         zone = acc.get("zone") or ""
         loc = f"{place_label} / {zone}" if zone else place_label
-        return f"{idx + 1}. {acc.get('name', '')} — {sk_label}; {loc}"
+        chores_tag = _("; Chores") if acc.get("daily_chores") else ""
+        return f"{idx + 1}. {acc.get('name', '')} — {sk_label}; {loc}{chores_tag}"
 
     def _fill_accounts(self, select: int = 0) -> None:
         self.acc_list.Set([self._format_account(i, acc) for i, acc in enumerate(self.accounts)])

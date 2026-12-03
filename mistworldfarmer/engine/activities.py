@@ -178,9 +178,76 @@ def _lose_xp(b: Bot, check: bool, _o: Mapping[str, Any]) -> object:
     return xploss.run(b, xploss.config(b.p), check)
 
 
+def _multi_chores_config(b: Bot, slot_raw: object, base_cfg: dict[str, Any]) -> dict[str, Any]:
+    import os
+    from .. import jsonio, paths
+    path = os.path.join(paths.APP, "multi_gathering.json")
+    try:
+        with open(path, "rb") as f:
+            data = jsonio.load(f)
+    except Exception:
+        data = {}
+    if not isinstance(data, dict):
+        return base_cfg
+    try:
+        idx = int(str(slot_raw))
+    except (TypeError, ValueError):
+        return base_cfg
+    accounts = data.get("accounts") or []
+    if not (0 <= idx < len(accounts) and isinstance(accounts[idx], dict)):
+        return base_cfg
+    slot = accounts[idx]
+    cfg = dict(base_cfg)
+    cfg["bank"] = bool(slot.get("bank", False))
+    cfg["pet_rebirth"] = bool(slot.get("pet_rebirth", False))
+    cfg["rebirths"] = 2
+    pet_name = str(slot.get("pet") or "").strip()
+    if cfg["pet_rebirth"] and not pet_name:
+        scan_pets = (b.p.get("scan") or {}).get("pets") or []
+        if scan_pets:
+            pet_name = str(scan_pets[0]).strip()
+        if not pet_name:
+            for row in b.p.get("pets") or []:
+                if isinstance(row, dict) and row.get("name"):
+                    pet_name = str(row["name"]).strip()
+                    break
+        if not pet_name:
+            try:
+                live_pets = b.a.json("mem pets")
+                if isinstance(live_pets, list):
+                    for row in live_pets:
+                        if isinstance(row, dict) and row.get("name"):
+                            pet_name = str(row["name"]).strip()
+                            break
+            except Exception:
+                pass
+    cfg["pet"] = pet_name
+    don = str(slot.get("donation") or "off")
+    cfg["donation"] = don if don in ("off", "10000", "20000", "diamonds") else "off"
+    cfg["construction"] = 1 if slot.get("construction", False) else 0
+    cfg["build_highlands"] = bool(slot.get("build_highlands", True))
+    cfg["feed"] = bool(slot.get("feed", False))
+    cfg["contribution_chests"] = False
+    cfg["secret_room"] = False
+    cfg["wanted"] = False
+    cfg["world_boss"] = False
+    cfg["bounties"] = False
+    return cfg
+
+
 def _chores(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
     from . import chores
-    return chores.run(b, chores.config(b.p), check, o.get("only") or None)
+    cfg = chores.config(b.p)
+    is_multi = o.get("multi_gather_slot") is not None
+    if is_multi:
+        cfg = _multi_chores_config(b, o.get("multi_gather_slot"), cfg)
+    try:
+        return chores.run(b, cfg, check, o.get("only") or None)
+    except Stopped as e:
+        if not is_multi or b.stop_event.is_set() or getattr(e, "final", False):
+            raise
+        b.log(_("Skipping daily chores for {name}: {why}", name=b.character or _("account"), why=e), speak=True)
+        return []
 
 
 def _events(b: Bot, check: bool, _o: Mapping[str, Any]) -> object:
