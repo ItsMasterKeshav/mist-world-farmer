@@ -148,7 +148,12 @@ def write_script(cfg: dict[str, Any]) -> str:
             f'switch_character "{name}"',
             f'say Starting gathering for {name}',
         ])
-        if acc.get("daily_chores"):
+        has_gang_chores = bool(acc.get("own_gang")) and (
+            (acc.get("donation") or "off") != "off"
+            or bool(acc.get("construction"))
+            or bool(acc.get("feed"))
+        )
+        if acc.get("daily_chores") or has_gang_chores:
             lines.append("chores")
         lines.extend([
             "gather",
@@ -265,30 +270,9 @@ class AccountEditor(Dialog):
         self.fields: dict[str, Any] = {}
 
         box = wx.BoxSizer(wx.VERTICAL)
-        f = group(self, box, _("Account Settings"))
-
-        self.name_ctrl = f.text(_("&Character name:"), acc["name"])
-        sk = acc["skill"] if acc["skill"] in SKILL_KEYS else "auto"
-        self.skill_ctrl = f.choice(_("&Skill:"), _skill_labels(), SKILL_KEYS.index(sk))
-
-        self.own_ctrl = f.check(_("&Own gang"), bool(acc["own_gang"]))
-        self.allied_ctrl = f.check(_("&Allied gang"), bool(acc["allied_gang"]))
-        self.allied_name_ctrl = f.text(_("Allied gang &name:"), str(acc["allied_name"]))
-        self.other_ctrl = f.check(_("O&ther gang"), bool(acc["other_gang"]))
-        self.other_name_ctrl = f.text(_("Other &gang name:"), str(acc["other_name"]))
-
-        self.map_keys, map_labels = _maps_for_skill(sk, self.zones_data)
-        self.map_ctrl = f.choice(_("Outside &map:"), map_labels,
-                                 self.map_keys.index(acc["place"]) if acc["place"] in self.map_keys else 0)
-        chosen_map_key = self.map_keys[self.map_ctrl.GetSelection()] if self.map_ctrl.GetSelection() >= 0 else ""
-
-        self.zone_keys, zone_labels = _zones_for_map(sk, chosen_map_key, self.zones_data)
-        self.zone_ctrl = f.choice(_("&Zone:"), zone_labels,
-                                  self.zone_keys.index(acc["zone"]) if acc["zone"] in self.zone_keys else 0)
-
-        self.x_ctrl = f.number(_("&X coordinate (0 = auto):"), int(acc.get("x") or 0), 0, 9999)
-        self.y_ctrl = f.number(_("&Y coordinate (0 = auto):"), int(acc.get("y") or 0), 0, 9999)
-        self.daily_chores_ctrl = f.check(_("&Daily chores before gathering"), bool(acc.get("daily_chores", False)))
+        f_top = group(self, box, _("Account and Daily Chores"))
+        self.name_ctrl = f_top.text(_("&Character name:"), acc["name"])
+        self.daily_chores_ctrl = f_top.check(_("&Daily chores before gathering"), bool(acc.get("daily_chores", False)))
 
         self.chores_panel = wx.Panel(self)
         c_box = wx.BoxSizer(wx.VERTICAL)
@@ -300,22 +284,65 @@ class AccountEditor(Dialog):
         if pet_val and pet_val not in pets:
             pets.append(pet_val)
         self.pet_ctrl = fc.combo(_("Pe&t name (blank = auto):"), pet_val, pets)
-        don = str(acc.get("donation") or "off")
-        don_idx = DONATION_VALUES.index(don) if don in DONATION_VALUES else 0
-        self.donation_ctrl = fc.choice(_("Gang &donation:"), _donation_labels(), don_idx)
-        self.construction_ctrl = fc.check(_("Gang &construction"), bool(acc.get("construction", False)))
-        self.highlands_ctrl = fc.check(_("Build gang &highlands"), bool(acc.get("build_highlands", True)))
-        self.feed_ctrl = fc.check(_("Feed Animal &Shed (breed beast)"), bool(acc.get("feed", False)))
         self.chores_panel.SetSizer(c_box)
         box.Add(self.chores_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
+        f = group(self, box, _("Gathering and Gangs"))
+        sk = acc["skill"] if acc["skill"] in SKILL_KEYS else "auto"
+        self.skill_ctrl = f.choice(_("&Skill:"), _skill_labels(), SKILL_KEYS.index(sk))
+
+        self.own_ctrl = f.check(_("&Own gang"), bool(acc["own_gang"]))
+        self.own_gang_panel = wx.Panel(self)
+        og_box = wx.BoxSizer(wx.VERTICAL)
+        fog = group(self.own_gang_panel, og_box, _("Own Gang Chores"))
+        don = str(acc.get("donation") or "off")
+        don_idx = DONATION_VALUES.index(don) if don in DONATION_VALUES else 0
+        self.donation_ctrl = fog.choice(_("Gang &donation:"), _donation_labels(), don_idx)
+        self.construction_ctrl = fog.check(_("Gang &construction"), bool(acc.get("construction", False)))
+        self.highlands_ctrl = fog.check(_("Build gang &highlands"), bool(acc.get("build_highlands", True)))
+        self.feed_ctrl = fog.check(_("Feed Animal &Shed (breed beast)"), bool(acc.get("feed", False)))
+        self.own_gang_panel.SetSizer(og_box)
+        box.Add(self.own_gang_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
+
+        f_other_gangs = group(self, box, _("Other Gangs"))
+        self.allied_ctrl = f_other_gangs.check(_("&Allied gang"), bool(acc["allied_gang"]))
+        self.allied_panel = wx.Panel(self)
+        ap_box = wx.BoxSizer(wx.VERTICAL)
+        f_allied = group(self.allied_panel, ap_box, _("Allied Gang"))
+        self.allied_name_ctrl = f_allied.text(_("Allied gang &name:"), str(acc["allied_name"]))
+        self.allied_panel.SetSizer(ap_box)
+        box.Add(self.allied_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
+
+        f_other_hdr = group(self, box, _("Other Gang and Outside Place"))
+        self.other_ctrl = f_other_hdr.check(_("O&ther gang"), bool(acc["other_gang"]))
+        self.other_panel = wx.Panel(self)
+        op_box = wx.BoxSizer(wx.VERTICAL)
+        f_other = group(self.other_panel, op_box, _("Other Gang"))
+        self.other_name_ctrl = f_other.text(_("Other &gang name:"), str(acc["other_name"]))
+        self.other_panel.SetSizer(op_box)
+        box.Add(self.other_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
+
+        f_out = group(self, box, _("Outside Place"))
+        self.map_keys, map_labels = _maps_for_skill(sk, self.zones_data)
+        self.map_ctrl = f_out.choice(_("Outside &map:"), map_labels,
+                                     self.map_keys.index(acc["place"]) if acc["place"] in self.map_keys else 0)
+        chosen_map_key = self.map_keys[self.map_ctrl.GetSelection()] if self.map_ctrl.GetSelection() >= 0 else ""
+
+        self.zone_keys, zone_labels = _zones_for_map(sk, chosen_map_key, self.zones_data)
+        self.zone_ctrl = f_out.choice(_("&Zone:"), zone_labels,
+                                      self.zone_keys.index(acc["zone"]) if acc["zone"] in self.zone_keys else 0)
+
+        self.x_ctrl = f_out.number(_("&X coordinate (0 = auto):"), int(acc.get("x") or 0), 0, 9999)
+        self.y_ctrl = f_out.number(_("&Y coordinate (0 = auto):"), int(acc.get("y") or 0), 0, 9999)
+
+        self.own_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
         self.allied_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
         self.other_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
         self.skill_ctrl.Bind(wx.EVT_CHOICE, lambda e: self._on_skill_changed())
         self.map_ctrl.Bind(wx.EVT_CHOICE, lambda e: self._on_map_changed())
         self.daily_chores_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_chores())
         self.pet_rebirth_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_chores())
-        self.construction_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_chores())
+        self.construction_ctrl.Bind(wx.EVT_CHECKBOX, lambda e: self._sync_gang())
         self._sync_gang()
         self._sync_chores()
 
@@ -325,14 +352,23 @@ class AccountEditor(Dialog):
         self.name_ctrl.SetFocus()
 
     def _sync_gang(self) -> None:
-        self.allied_name_ctrl.Enable(self.allied_ctrl.GetValue())
-        self.other_name_ctrl.Enable(self.other_ctrl.GetValue())
+        show_own = self.own_ctrl.GetValue()
+        show_allied = self.allied_ctrl.GetValue()
+        show_other = self.other_ctrl.GetValue()
+        self.own_gang_panel.Show(show_own)
+        self.highlands_ctrl.Enable(show_own and self.construction_ctrl.GetValue())
+        self.allied_panel.Show(show_allied)
+        self.allied_name_ctrl.Enable(show_allied)
+        self.other_panel.Show(show_other)
+        self.other_name_ctrl.Enable(show_other)
+        if self.GetSizer() is not None:
+            self.Layout()
+            self.Fit()
 
     def _sync_chores(self) -> None:
         show = self.daily_chores_ctrl.GetValue()
         self.chores_panel.Show(show)
         self.pet_ctrl.Enable(show and self.pet_rebirth_ctrl.GetValue())
-        self.highlands_ctrl.Enable(show and self.construction_ctrl.GetValue())
         if self.GetSizer() is not None:
             self.Layout()
             self.Fit()

@@ -198,8 +198,10 @@ def _multi_chores_config(b: Bot, slot_raw: object, base_cfg: dict[str, Any]) -> 
         return base_cfg
     slot = accounts[idx]
     cfg = dict(base_cfg)
-    cfg["bank"] = bool(slot.get("bank", False))
-    cfg["pet_rebirth"] = bool(slot.get("pet_rebirth", False))
+    do_daily = bool(slot.get("daily_chores", False))
+    do_gang = bool(slot.get("own_gang", False))
+    cfg["bank"] = do_daily and bool(slot.get("bank", False))
+    cfg["pet_rebirth"] = do_daily and bool(slot.get("pet_rebirth", False))
     cfg["rebirths"] = 2
     pet_name = str(slot.get("pet") or "").strip()
     if cfg["pet_rebirth"] and not pet_name:
@@ -223,10 +225,10 @@ def _multi_chores_config(b: Bot, slot_raw: object, base_cfg: dict[str, Any]) -> 
                 pass
     cfg["pet"] = pet_name
     don = str(slot.get("donation") or "off")
-    cfg["donation"] = don if don in ("off", "10000", "20000", "diamonds") else "off"
-    cfg["construction"] = 1 if slot.get("construction", False) else 0
+    cfg["donation"] = don if (do_gang and don in ("off", "10000", "20000", "diamonds")) else "off"
+    cfg["construction"] = 2 if (do_gang and slot.get("construction", False)) else 0
     cfg["build_highlands"] = bool(slot.get("build_highlands", True))
-    cfg["feed"] = bool(slot.get("feed", False))
+    cfg["feed"] = do_gang and bool(slot.get("feed", False))
     cfg["contribution_chests"] = False
     cfg["secret_room"] = False
     cfg["wanted"] = False
