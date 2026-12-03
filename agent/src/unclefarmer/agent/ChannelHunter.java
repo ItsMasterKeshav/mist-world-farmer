@@ -38,12 +38,14 @@ final class ChannelHunter implements Runnable {
     private static final long QUICK_IDLE_MS = 50L;
     private static final long QUICK_LIVE_MS = 1000L;
 
-    /** Where the client keeps its connection: the one game.N, in its static field j, has it in a field
-     *  (javap of 2026-12-02). Known from the start, the first login of a game is joined as fast as the
-     *  later ones. Found by the full scan alone it was joined up to FULL_SCAN_IDLE_MS late, and what the
-     *  server had sent by then was missed: the names of everyone in sight (Names, live 2026-12-02). */
-    static final String NET_CLASS = "game.N";
-    static final String NET_SELF = "j";
+    /** Where the client keeps its connection to the server and its voice socket: the one game.N, in its
+     *  static field j, and the one game.x, in its static field a, have them in a field (javap of
+     *  2026-12-02). Known from the start, the first login of a game is joined as fast as the later ones.
+     *  Found by the full scan alone it was joined 2 s late, and what the server had sent by then was
+     *  missed: the names of everyone in sight (Names, live 2026-12-02). */
+    static final String[][] KNOWN = {{"game.N", "j"}, {"game.x", "a"}};
+    /** A full scan slower than this is told in the log: nothing is joined while it runs. */
+    private static final long SLOW_SCAN_MS = 200L;
 
     /** The channels tapped and open at the last look, for the threads that aren't this one's. */
     private static volatile List<Object> open = Collections.emptyList();
@@ -66,6 +68,7 @@ final class ChannelHunter implements Runnable {
     @Override
     public void run() {
         boolean announced = false;
+        boolean looked = false;
         long lastFull = 0;
         while (true) {
             boolean live = false;
@@ -76,15 +79,24 @@ final class ChannelHunter implements Runnable {
                         Log.info("netty is loaded, scanning for the Channel");
                         announced = true;
                     }
-                    if (roots.isEmpty()) {
-                        Field known = knownRoot(channelClass.getClassLoader(), NET_CLASS, NET_SELF);
-                        if (known != null) roots.add(known);
+                    if (!looked) {
+                        looked = true;
+                        for (String[] k : KNOWN) {
+                            Field known = knownRoot(channelClass.getClassLoader(), k[0], k[1]);
+                            if (known != null) roots.add(known);
+                        }
+                        // The first full scan waits its turn: netty is loaded as the first login begins, and
+                        // this thread can't look at the known fields while it goes through every class.
+                        if (!roots.isEmpty()) lastFull = System.currentTimeMillis();
+                        Log.info("known places of the connection: " + roots.size() + " of " + KNOWN.length);
                     }
                     if (!roots.isEmpty()) quickScan();
                     live = pruneAndCheckLive();
                     long now = System.currentTimeMillis();
                     if (now - lastFull >= (live ? FULL_SCAN_LIVE_MS : FULL_SCAN_IDLE_MS)) {
                         scan();
+                        long took = System.currentTimeMillis() - now;
+                        if (took >= SLOW_SCAN_MS) Log.info("full scan took " + took + " ms");
                         lastFull = now;
                         live = pruneAndCheckLive();
                     }
