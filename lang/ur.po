@@ -9872,9 +9872,9 @@ msgid "supplies for the dungeon: {what}"
 msgstr "dungeon ke liye saamaan: {what}"
 
 msgid ""
-"survey cities, survey all, survey everything, survey here, or survey <map>"
+"survey cities, survey all, survey everything, survey here, or survey <map>, each with brief after it or not"
 msgstr ""
-"survey cities, survey all, survey everything, survey here, ya survey <map>"
+"survey cities, survey all, survey everything, survey here, ya survey <map>, har ek ke baad brief ho ya na ho"
 
 msgid "survey finished"
 msgstr "survey mukammal"
@@ -12835,6 +12835,11 @@ msgstr "{w} bar {h} tiles, {n} exits."
 
 #~ msgid "shortcuts.txt line {n}: {where} isn't global or inapp."
 #~ msgstr "shortcuts.txt line {n}: {where} na global hai na inapp."
+
+#~ msgid ""
+#~ "survey cities, survey all, survey everything, survey here, or survey <map>"
+#~ msgstr ""
+#~ "survey cities, survey all, survey everything, survey here, ya survey <map>"
 
 #~ msgid "the Potion Maker is done{fused}"
 #~ msgstr "Potion Maker mukammal{fused}"

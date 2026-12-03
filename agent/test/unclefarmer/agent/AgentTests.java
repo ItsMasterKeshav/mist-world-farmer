@@ -49,6 +49,7 @@ public final class AgentTests {
         whatLiesOnTheGroundIsReadLikeItsBagRow();
         ourSpeedAndWalkAreRead();
         theMenusTheClientDropsAreTold();
+        theConnectionIsLookedForWhereItIsKept();
         aClosedConnectionMeansOurCharacterIsGone();
         theServersReasonForEndingTheConnectionIsKept();
         theServersSilenceIsMeasured();
@@ -407,6 +408,22 @@ public final class AgentTests {
         java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(10 + t.length);
         b.put((byte) 62).putShort((short) 0).put((byte) mode).putInt(npc).put((byte) flags).put((byte) service).put(t);
         return b.array();
+    }
+
+    static final class Net {
+        static Net j;
+        static Object other;
+        Net own;
+    }
+
+    private static void theConnectionIsLookedForWhereItIsKept() {
+        ClassLoader here = AgentTests.class.getClassLoader();
+        String net = Net.class.getName();
+        check(ChannelHunter.knownRoot(here, net, "j") != null, "the class's own instance, static");
+        check(ChannelHunter.knownRoot(here, net, "other") == null, "another type: not it");
+        check(ChannelHunter.knownRoot(here, net, "own") == null, "not static");
+        check(ChannelHunter.knownRoot(here, net, "gone") == null, "no such field: a patched client");
+        check(ChannelHunter.knownRoot(here, "game.None", "j") == null, "no such class");
     }
 
     /** The client's own rules for a menu that arrives (game.N.U and game.i.a(game.y, short)). */

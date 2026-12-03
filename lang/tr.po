@@ -9669,9 +9669,9 @@ msgid "supplies for the dungeon: {what}"
 msgstr "zindan için sarf malzemeleri: {what}"
 
 msgid ""
-"survey cities, survey all, survey everything, survey here, or survey <map>"
+"survey cities, survey all, survey everything, survey here, or survey <map>, each with brief after it or not"
 msgstr ""
-"survey cities, survey all, survey everything, survey here ya da survey <harita>"
+"survey cities, survey all, survey everything, survey here ya da survey <harita>, her birinin ardından brief ile ya da brief olmadan"
 
 msgid "survey finished"
 msgstr "keşif bitti"
@@ -12545,6 +12545,11 @@ msgstr "{w} x {h} kare, {n} çıkış."
 
 #~ msgid "shortcuts.txt line {n}: {where} isn't global or inapp."
 #~ msgstr "shortcuts.txt satır {n}: {where} global veya inapp değil."
+
+#~ msgid ""
+#~ "survey cities, survey all, survey everything, survey here, or survey <map>"
+#~ msgstr ""
+#~ "survey cities, survey all, survey everything, survey here ya da survey <harita>"
 
 #~ msgid "the game said nothing about {item} - look in the bag"
 #~ msgstr "oyun {item} için hiçbir şey demedi - çantaya bak"

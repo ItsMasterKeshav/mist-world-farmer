@@ -10,6 +10,7 @@ there and ask - which is what this does:
   2. talk    walk up to each NPC, open its menu, and explore the menu tree, pressing ONLY entries
              that just show more information (see safe()); never anything that buys, sells, takes,
              confirms, teleports or asks for a number. Every menu page is recorded as it is.
+             A brief survey opens each NPC's first menu alone and presses nothing in it
   3. save    survey/<map id>.json beside the app, after every NPC, so a stopped survey resumes
 
 From agent 85 each NPC also has its model number and, when the language pack shows another name, the
@@ -56,7 +57,7 @@ SAFE_FLAGS = (8, 12)
 # with a word end after them as well, "synthesize 30 Pet Pizza" was pressed (2026-10-11).
 _WORDS = (r"enter|go to|leave|return|join|quit|invite|apply|accept|refuse|agree|buy|sell|take|use|"
           r"insert|remove|break|learn|forget|reset|summon|confirm|yes|no|ok|start|auction|issue|"
-          r"kill|open the|get|change|draw|share|send|chat|private|block|ride|fly|board|fuse|merge")
+          r"kill|open the|get|change|draw|share|send|chat|private|block|ride|fly|board|fuse|merge|hold|explore")
 _STEMS = (r"delet|disband|transfer|donat|renam|recharg|top-?up|purchas|deposit|withdraw|exchang|"
           r"synthes|forg|enhanc|repair|cultivat|respawn|resurrect|register|marr[yi]|divorc|claim|"
           r"refresh|matchmak|teleport|depress|receiv|collect|redeem|upgrad|income|smelt|elevat|"
@@ -413,9 +414,9 @@ def acted(b: Bot, n: Npc, path: list[str], said: list[str]) -> bool:
     return True
 
 
-def explore(b: Bot, rec: Record, n: Npc) -> list[dict[str, Any]]:
+def explore(b: Bot, rec: Record, n: Npc, brief: bool = False) -> list[dict[str, Any]]:
     """Record the NPC's menu tree, breadth first, pressing only safe() entries, and what the game
-    says aloud along the way."""
+    says aloud along the way. brief: its first menu, and nothing pressed."""
     pages: list[dict[str, Any]] = []
     todo: list[list[str]] = [[]]
     seen: set[str] = set()
@@ -450,7 +451,7 @@ def explore(b: Bot, rec: Record, n: Npc) -> list[dict[str, Any]]:
         seen.add(sig)
         p["path"] = path
         pages.append(p)
-        if len(path) < MAX_DEPTH:
+        if len(path) < MAX_DEPTH and not brief:
             for e in p["entries"]:
                 if safe(e) and e["text"].strip() and e["text"] not in path:
                     todo.append(path + [e["text"]])
@@ -460,7 +461,7 @@ def explore(b: Bot, rec: Record, n: Npc) -> list[dict[str, Any]]:
 
 # ------------------------------------------------------------------------------------ the survey
 def survey_map(b: Bot, mid: int, talk: bool = True, rect: Rect | None = None, redo: bool = False,
-               go: bool = True) -> dict[str, Any]:
+               go: bool = True, brief: bool = False) -> dict[str, Any]:
     """Survey one map (go=False: the one we stand on, wherever that is). Returns its record."""
     mid = int(mid)
     rec = Record(mid)
@@ -485,7 +486,7 @@ def survey_map(b: Bot, mid: int, talk: bool = True, rect: Rect | None = None, re
         rec.save()
     b.log(_("{map}: {n} NPCs", map=atlas.label(mid), n=len(rec.data["npcs"])))
     npcs: dict[str, Npc] = rec.data["npcs"]
-    if talk and any(n.get("menus") is None or redo or retry(n) for n in npcs.values()):
+    if talk and any(redo or unread(n, brief) for n in npcs.values()):
         # Off the beast while reading menus: standing at NPCs for many minutes would only burn
         # fusion power (about 3 a minute fused, 6 a minute back unfused), which the next sweep
         # needs. On foot, whatever attacks us here is fought back as usual.
@@ -493,7 +494,7 @@ def survey_map(b: Bot, mid: int, talk: bool = True, rect: Rect | None = None, re
         b.walk_only = False
         try:
             beasts.off(b)
-            read_menus(b, rec, redo)
+            read_menus(b, rec, redo, brief)
         finally:
             b.walk_only = was
     return rec.data
@@ -514,13 +515,23 @@ def retry(n: Npc) -> bool:
             and all(p.get("error") in ("out of reach", "not found", "didn't open") for p in m))
 
 
-def read_menus(b: Bot, rec: Record, redo: bool = False) -> None:
+def unread(n: Npc, brief: bool = False) -> bool:
+    """Its menus are still to be read: never opened, missed on the way, or only its first one read by
+    a brief survey when this one reads them all."""
+    return n.get("menus") is None or retry(n) or (bool(n.get("brief")) and not brief)
+
+
+def read_menus(b: Bot, rec: Record, redo: bool = False, brief: bool = False) -> None:
+    """Each NPC's menus, always going on to the nearest one left. They were read in the order of their
+    names: four to five times the steps in a city, a quarter of an hour of walking up and down it."""
     b.set_target_mode(3)
     npcs: dict[str, Npc] = rec.data["npcs"]
-    for _k, n in sorted(npcs.items()):
-        if n.get("menus") is not None and not redo and not retry(n):
-            continue
-        if n.get("menus") is not None and not redo:
+    left = [n for _k, n in sorted(npcs.items()) if redo or unread(n, brief)]
+    while left:
+        me = b.me()
+        n = min(left, key=lambda o: max(abs(o["x"] - me["x"]), abs(o["y"] - me["y"])))
+        left.remove(n)
+        if n.get("menus") is not None and not redo and retry(n):
             n["tries"] = n.get("tries", 1) + 1
         if critter(n):
             n["menus"], n["critter"] = [], True
@@ -536,13 +547,14 @@ def read_menus(b: Bot, rec: Record, redo: bool = False) -> None:
             continue
         b.log(_("reading {npc}'s menus", npc=n["name"]))
         try:
-            n["menus"] = explore(b, rec, n)
+            n["menus"] = explore(b, rec, n, brief)
         except Stopped:
             raise
         except Exception as e:      # one odd NPC must not end the survey
             carry_on(e, "reading an NPC's menus")
             n["menus"] = [{"error": str(e)}]
         n["read"] = time.strftime("%Y-%m-%d %H:%M")
+        n["brief"] = brief
         rec.save()
     b.set_target_mode(b.p.get("target_mode", 2))
 
@@ -657,15 +669,14 @@ def tour(start: int, targets: Sequence[int]) -> list[int]:
     return order + sorted(left)
 
 
-def done(mid: int, talk: bool = True) -> bool:
+def done(mid: int, talk: bool = True, brief: bool = False) -> bool:
     """A map whose record is complete: swept, and (talk) every NPC's menus read."""
     data = Record(int(mid)).data
     npcs: dict[str, Npc] = data["npcs"]
-    return bool(data.get("swept")) and (not talk or all(n.get("menus") is not None and not retry(n)
-                                                         for n in npcs.values()))
+    return bool(data.get("swept")) and (not talk or not any(unread(n, brief) for n in npcs.values()))
 
 
-def survey(b: Bot, scope: Scope = "cities", talk: bool = True, redo: bool = False) -> None:
+def survey(b: Bot, scope: Scope = "cities", talk: bool = True, redo: bool = False, brief: bool = False) -> None:
     """Survey the maps in scope, riding the Swift fusion beast the whole way as the walking
     assistant does: a survey only looks, so it never stops to fight - it outruns what attacks it,
     and potions keep its HP up."""
@@ -674,14 +685,14 @@ def survey(b: Bot, scope: Scope = "cities", talk: bool = True, redo: bool = Fals
     try:
         if not [r for r in beasts.owned(b) if r.get("kind") == "swift"]:
             b.log(_("no Swift fusion beast on this character - walking on foot"), speak=True)
-        _survey(b, scope, talk, redo)
+        _survey(b, scope, talk, redo, brief)
     finally:
         b.walk_only = was
 
 
-def _survey(b: Bot, scope: Scope, talk: bool, redo: bool) -> None:
+def _survey(b: Bot, scope: Scope, talk: bool, redo: bool, brief: bool = False) -> None:
     if scope == "here":
-        survey_map(b, b.map_id(), talk=talk, redo=redo, go=False)
+        survey_map(b, b.map_id(), talk=talk, redo=redo, go=False, brief=brief)
         b.log(_("survey finished"), speak=True)
         return
     try:
@@ -700,12 +711,12 @@ def _survey(b: Bot, scope: Scope, talk: bool, redo: bool) -> None:
     day_end, b.daily_stop_at = getattr(b, "daily_stop_at", 0.0), 0.0
     try:
         for mid in targets:
-            if not redo and done(mid, talk):
+            if not redo and done(mid, talk, brief):
                 continue          # finished on an earlier run: no trip there again
             rect = city_rect(mid) if scope == "cities" else hint_rect(mid) if scope == "all" else None
             for attempt in range(3):
                 try:
-                    survey_map(b, mid, talk=talk, rect=rect, redo=redo)
+                    survey_map(b, mid, talk=talk, rect=rect, redo=redo, brief=brief)
                     break
                 except Respawned:
                     # died on the way or on the map and came back: carry on with this map, where

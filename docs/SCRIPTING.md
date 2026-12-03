@@ -1034,6 +1034,7 @@ Here are the available forms:
     survey everything            every map you can walk out of, farming fields too (it can take days)
     survey <map>                 one map
     survey here                  the map you are on, even one you can't walk to (your gang's base, a dungeon)
+    survey <any of these> brief  only each NPC's first menu: much quicker, and nothing in a menu is pressed
 
 **What does a survey collect?**
 

@@ -9939,9 +9939,9 @@ msgid "supplies for the dungeon: {what}"
 msgstr "provisions pour le donjon : {what}"
 
 msgid ""
-"survey cities, survey all, survey everything, survey here, or survey <map>"
+"survey cities, survey all, survey everything, survey here, or survey <map>, each with brief after it or not"
 msgstr ""
-"survey cities, survey all, survey everything, survey here ou survey <map>"
+"survey cities, survey all, survey everything, survey here ou survey <map>, chacun avec ou sans brief à la suite"
 
 msgid "survey finished"
 msgstr "relevé terminé"
@@ -12883,6 +12883,11 @@ msgstr "{w} sur {h} cases, {n} sorties."
 
 #~ msgid "shortcuts.txt line {n}: {where} isn't global or inapp."
 #~ msgstr "shortcuts.txt ligne {n} : {where} n'est ni global ni inapp."
+
+#~ msgid ""
+#~ "survey cities, survey all, survey everything, survey here, or survey <map>"
+#~ msgstr ""
+#~ "survey cities, survey all, survey everything, survey here ou survey <map>"
 
 #~ msgid "the game said nothing - look in the bag"
 #~ msgstr "le jeu n'a rien dit - vérifiez le sac"

@@ -695,7 +695,7 @@ def test_survey_map_reads_menus_off_the_beast(monkeypatch: pytest.MonkeyPatch) -
     bot = Bot(mid=5, walk_only=True)
     seen: list[object] = []            # the real Bot handed to beasts.off, then a flag
     monkeypatch.setattr(beasts, "off", stand_in(beasts.off, lambda b: seen.append(b)))
-    monkeypatch.setattr(survey, "read_menus", stand_in(survey.read_menus, lambda b, rec, redo=False: seen.append(b.walk_only)))
+    monkeypatch.setattr(survey, "read_menus", stand_in(survey.read_menus, lambda b, rec, redo=False, brief=False: seen.append(b.walk_only)))
     survey.survey_map(as_bot(bot), 5, talk=True, go=False)
     assert seen[0] is bot                 # beasts.off(b) called
     assert seen[1] is False               # read_menus ran with walk_only off
@@ -724,7 +724,7 @@ def test_read_menus_skips_those_already_read(monkeypatch: pytest.MonkeyPatch) ->
                                      "menus": [{"path": []}]}})
     bot = Bot()
     called: list[dict[str, Any]] = []
-    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n: called.append(n) or []))
+    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n, brief=False: called.append(n) or []))
     survey.read_menus(as_bot(bot), rec)
     assert called == []
     assert bot.target_modes == [3, 2]     # set, then put back to the profile's mode
@@ -733,7 +733,7 @@ def test_read_menus_skips_those_already_read(monkeypatch: pytest.MonkeyPatch) ->
 def test_read_menus_marks_a_critter_without_exploring(monkeypatch: pytest.MonkeyPatch) -> None:
     rec = rec_with(5, {"Duck@1,1": {"name": "Duck", "x": 1, "y": 1, "id": -9, "hp": 1000, "menus": None}})
     bot = Bot()
-    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n: (_ for _ in ()).throw(AssertionError)))
+    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n, brief=False: (_ for _ in ()).throw(AssertionError)))
     survey.read_menus(as_bot(bot), rec)
     assert rec.data["npcs"]["Duck@1,1"]["menus"] == []
     assert rec.data["npcs"]["Duck@1,1"]["critter"] is True
@@ -744,7 +744,7 @@ def test_read_menus_makes_a_twin_of_a_silent_guard(monkeypatch: pytest.MonkeyPat
         "Guard@1,1": {"name": "Guard", "x": 1, "y": 1, "id": -1, "menus": None},
         "Guard@2,2": {"name": "Guard", "x": 2, "y": 2, "id": -2, "menus": [{"error": "no answer"}]}})
     bot = Bot()
-    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n: (_ for _ in ()).throw(AssertionError)))
+    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n, brief=False: (_ for _ in ()).throw(AssertionError)))
     survey.read_menus(as_bot(bot), rec)
     n = rec.data["npcs"]["Guard@1,1"]
     assert n["menus"] == [] and n["same_as"] == "Guard@2,2"
@@ -753,7 +753,7 @@ def test_read_menus_makes_a_twin_of_a_silent_guard(monkeypatch: pytest.MonkeyPat
 def test_read_menus_catches_one_odd_npc(monkeypatch: pytest.MonkeyPatch, allow_ignored_failures: None) -> None:
     rec = rec_with(5, {"Guard@1,1": {"name": "Guard", "x": 1, "y": 1, "id": -1, "menus": None}})
     bot = Bot()
-    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n: (_ for _ in ()).throw(ValueError("odd"))))
+    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n, brief=False: (_ for _ in ()).throw(ValueError("odd"))))
     survey.read_menus(as_bot(bot), rec)
     assert rec.data["npcs"]["Guard@1,1"]["menus"] == [{"error": "odd"}]
 
@@ -761,9 +761,45 @@ def test_read_menus_catches_one_odd_npc(monkeypatch: pytest.MonkeyPatch, allow_i
 def test_read_menus_lets_stopped_through(monkeypatch: pytest.MonkeyPatch) -> None:
     rec = rec_with(5, {"Guard@1,1": {"name": "Guard", "x": 1, "y": 1, "id": -1, "menus": None}})
     bot = Bot()
-    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n: (_ for _ in ()).throw(Stopped("stop"))))
+    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n, brief=False: (_ for _ in ()).throw(Stopped("stop"))))
     with pytest.raises(Stopped):
         survey.read_menus(as_bot(bot), rec)
+
+
+def test_read_menus_always_goes_on_to_the_nearest_npc_left(monkeypatch: pytest.MonkeyPatch) -> None:
+    # by name they were four to five times the steps in a city (2026-12-02)
+    rec = rec_with(5, {"%s@%d,1" % (name, x): {"name": name, "x": x, "y": 1, "id": -x, "menus": None}
+                       for name, x in (("Adam", 90), ("Bella", 10), ("Carl", 80), ("Dora", 20))})
+    bot = Bot(me=(1.0, 1.0))
+    order: list[str] = []
+
+    def explore(b: Any, rec: Record, n: dict[str, Any], brief: bool = False) -> list[dict[str, Any]]:
+        order.append(n["name"])
+        b._me = {"x": n["x"], "y": n["y"]}        # it walked up to it
+        return [{"path": []}]
+    monkeypatch.setattr(survey, "explore", explore)
+    survey.read_menus(as_bot(bot), rec)
+    assert order == ["Bella", "Dora", "Carl", "Adam"]
+
+
+def test_a_brief_survey_presses_nothing_and_a_full_one_reads_the_rest_later() -> None:
+    tree = {(): top([[info("Topic")]]), ("Topic",): top([[info("More")]])}
+    b = MenuBot(tree)
+    n: dict[str, Any] = {"name": "Guide", "x": 1, "y": 1, "id": -1, "menus": None}
+    n["menus"] = survey.explore(as_bot(b), Record(5), n, brief=True)
+    assert [x["path"] for x in n["menus"]] == [[]] and b.path == []
+    n["brief"] = True
+    assert not survey.unread(n, brief=True) and survey.unread(n)
+    n["brief"] = False
+    assert not survey.unread(n) and not survey.unread(n, brief=True)
+    assert not survey.unread({"menus": [{"path": []}]})                 # a record of before
+
+
+def test_nothing_that_starts_something_is_pressed() -> None:
+    # live 2026-12-02: a priest's "hold float parade" was chosen (the priest said no)
+    for text in ("hold float parade", "hold a wedding", "Explore the match map"):
+        assert not survey.safe(info(text)), text
+    assert survey.safe(info("shareholders' list"))                      # whole words only
 
 
 def test_read_menus_redo_reads_again(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -771,7 +807,7 @@ def test_read_menus_redo_reads_again(monkeypatch: pytest.MonkeyPatch) -> None:
                                      "menus": [{"path": []}]}})
     bot = Bot()
     called: list[dict[str, Any]] = []
-    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n: called.append(n) or [{"path": []}]))
+    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n, brief=False: called.append(n) or [{"path": []}]))
     survey.read_menus(as_bot(bot), rec, redo=True)
     assert len(called) == 1
 
@@ -882,7 +918,7 @@ def test_survey_sets_walk_only_and_restores_it(monkeypatch: pytest.MonkeyPatch) 
     bot = Bot(walk_only=False)
     seen: list[bool] = []
     monkeypatch.setattr(beasts, "owned", stand_in(beasts.owned, lambda b: [{"kind": "swift"}]))
-    monkeypatch.setattr(survey, "_survey", stand_in(survey._survey, lambda b, scope, talk, redo: seen.append(b.walk_only)))
+    monkeypatch.setattr(survey, "_survey", stand_in(survey._survey, lambda b, scope, talk, redo, brief=False: seen.append(b.walk_only)))
     survey.survey(as_bot(bot), "here")
     assert seen == [True]
     assert bot.walk_only is False
@@ -891,7 +927,7 @@ def test_survey_sets_walk_only_and_restores_it(monkeypatch: pytest.MonkeyPatch) 
 def test_survey_warns_when_there_is_no_swift_beast(monkeypatch: pytest.MonkeyPatch) -> None:
     bot = Bot()
     monkeypatch.setattr(beasts, "owned", stand_in(beasts.owned, lambda b: [{"kind": "fierce"}]))
-    monkeypatch.setattr(survey, "_survey", stand_in(survey._survey, lambda b, scope, talk, redo: None))
+    monkeypatch.setattr(survey, "_survey", stand_in(survey._survey, lambda b, scope, talk, redo, brief=False: None))
     survey.survey(as_bot(bot), "here")
     assert any("no Swift" in line for line in bot.lines)
 
@@ -900,7 +936,7 @@ def test_survey_here_surveys_the_map_we_stand_on(monkeypatch: pytest.MonkeyPatch
     bot = Bot(mid=9)
     calls: list[tuple[int, bool]] = []
     monkeypatch.setattr(survey, "survey_map",
-                        stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True: calls.append((mid, go))))
+                        stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True, brief=False: calls.append((mid, go))))
     survey._survey(as_bot(bot), "here", talk=True, redo=False)
     assert calls == [(9, False)]
     assert any("survey finished" in line for line in bot.lines)
@@ -910,9 +946,9 @@ def test_survey_skips_a_map_already_done(monkeypatch: pytest.MonkeyPatch) -> Non
     bot = Bot(mid=1)
     monkeypatch.setattr(survey, "plan_targets", stand_in(survey.plan_targets, lambda scope: [1, 2]))
     monkeypatch.setattr(survey, "tour", stand_in(survey.tour, lambda start, targets: targets))
-    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk: mid == 1))
+    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk, brief=False: mid == 1))
     seen: list[int] = []
-    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True: seen.append(mid)))
+    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True, brief=False: seen.append(mid)))
     survey._survey(as_bot(bot), "cities", talk=True, redo=False)
     assert seen == [2]
 
@@ -921,7 +957,7 @@ def test_survey_retries_a_map_we_respawned_on(monkeypatch: pytest.MonkeyPatch) -
     bot = Bot(mid=1)
     monkeypatch.setattr(survey, "plan_targets", stand_in(survey.plan_targets, lambda scope: [1]))
     monkeypatch.setattr(survey, "tour", stand_in(survey.tour, lambda start, targets: targets))
-    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk: False))
+    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk, brief=False: False))
     monkeypatch.setattr(survey, "city_rect", stand_in(survey.city_rect, lambda mid: None))
     calls: list[int] = []
 
@@ -939,9 +975,9 @@ def test_survey_gives_up_after_three_deaths(monkeypatch: pytest.MonkeyPatch) -> 
     bot = Bot(mid=1)
     monkeypatch.setattr(survey, "plan_targets", stand_in(survey.plan_targets, lambda scope: [1]))
     monkeypatch.setattr(survey, "tour", stand_in(survey.tour, lambda start, targets: targets))
-    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk: False))
+    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk, brief=False: False))
     monkeypatch.setattr(survey, "city_rect", stand_in(survey.city_rect, lambda mid: None))
-    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True: (_ for _ in ()).throw(Respawned())))
+    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True, brief=False: (_ for _ in ()).throw(Respawned())))
     survey._survey(as_bot(bot), "cities", talk=True, redo=False)
     assert any("died there every time" in line for line in bot.lines)
 
@@ -950,10 +986,10 @@ def test_survey_raises_on_a_final_stop(monkeypatch: pytest.MonkeyPatch) -> None:
     bot = Bot(mid=1)
     monkeypatch.setattr(survey, "plan_targets", stand_in(survey.plan_targets, lambda scope: [1]))
     monkeypatch.setattr(survey, "tour", stand_in(survey.tour, lambda start, targets: targets))
-    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk: False))
+    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk, brief=False: False))
     monkeypatch.setattr(survey, "city_rect", stand_in(survey.city_rect, lambda mid: None))
     monkeypatch.setattr(survey, "survey_map",
-                        stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True: (_ for _ in ()).throw(Stopped("stop", final=True))))
+                        stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True, brief=False: (_ for _ in ()).throw(Stopped("stop", final=True))))
     with pytest.raises(Stopped):
         survey._survey(as_bot(bot), "cities", talk=True, redo=False)
 
@@ -962,7 +998,7 @@ def test_survey_skips_a_map_on_a_non_final_stop(monkeypatch: pytest.MonkeyPatch)
     bot = Bot(mid=1)
     monkeypatch.setattr(survey, "plan_targets", stand_in(survey.plan_targets, lambda scope: [1, 2]))
     monkeypatch.setattr(survey, "tour", stand_in(survey.tour, lambda start, targets: targets))
-    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk: False))
+    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk, brief=False: False))
     monkeypatch.setattr(survey, "city_rect", stand_in(survey.city_rect, lambda mid: None))
     seen: list[int] = []
 
@@ -981,10 +1017,10 @@ def test_survey_restores_the_daily_stop(monkeypatch: pytest.MonkeyPatch) -> None
     bot.daily_stop_at = 5 * 3600.0
     monkeypatch.setattr(survey, "plan_targets", stand_in(survey.plan_targets, lambda scope: [1]))
     monkeypatch.setattr(survey, "tour", stand_in(survey.tour, lambda start, targets: targets))
-    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk: False))
+    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk, brief=False: False))
     monkeypatch.setattr(survey, "city_rect", stand_in(survey.city_rect, lambda mid: None))
     during: list[float] = []
-    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True: during.append(b.daily_stop_at)))
+    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True, brief=False: during.append(b.daily_stop_at)))
     survey._survey(as_bot(bot), "cities", talk=True, redo=False)
     assert during == [0.0]          # 0: no daily stop
     assert bot.daily_stop_at == 5 * 3600.0
@@ -996,8 +1032,8 @@ def test_survey_without_a_readable_map_id_does_not_tour(monkeypatch: pytest.Monk
     monkeypatch.setattr(survey, "plan_targets", stand_in(survey.plan_targets, lambda scope: [1]))
     toured: list[int] = []
     monkeypatch.setattr(survey, "tour", stand_in(survey.tour, lambda start, targets: toured.append(start) or targets))
-    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk: False))
+    monkeypatch.setattr(survey, "done", stand_in(survey.done, lambda mid, talk, brief=False: False))
     monkeypatch.setattr(survey, "city_rect", stand_in(survey.city_rect, lambda mid: None))
-    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True: None))
+    monkeypatch.setattr(survey, "survey_map", stand_in(survey.survey_map, lambda b, mid, talk=True, rect=None, redo=False, go=True, brief=False: None))
     survey._survey(as_bot(bot), "cities", talk=True, redo=False)
     assert toured == []

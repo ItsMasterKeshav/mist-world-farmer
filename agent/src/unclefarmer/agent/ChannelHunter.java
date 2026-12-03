@@ -38,6 +38,13 @@ final class ChannelHunter implements Runnable {
     private static final long QUICK_IDLE_MS = 50L;
     private static final long QUICK_LIVE_MS = 1000L;
 
+    /** Where the client keeps its connection: the one game.N, in its static field j, has it in a field
+     *  (javap of 2026-12-02). Known from the start, the first login of a game is joined as fast as the
+     *  later ones. Found by the full scan alone it was joined up to FULL_SCAN_IDLE_MS late, and what the
+     *  server had sent by then was missed: the names of everyone in sight (Names, live 2026-12-02). */
+    static final String NET_CLASS = "game.N";
+    static final String NET_SELF = "j";
+
     /** The channels tapped and open at the last look, for the threads that aren't this one's. */
     private static volatile List<Object> open = Collections.emptyList();
 
@@ -68,6 +75,10 @@ final class ChannelHunter implements Runnable {
                     if (!announced) {
                         Log.info("netty is loaded, scanning for the Channel");
                         announced = true;
+                    }
+                    if (roots.isEmpty()) {
+                        Field known = knownRoot(channelClass.getClassLoader(), NET_CLASS, NET_SELF);
+                        if (known != null) roots.add(known);
                     }
                     if (!roots.isEmpty()) quickScan();
                     live = pruneAndCheckLive();
@@ -142,6 +153,20 @@ final class ChannelHunter implements Runnable {
             if (!Modifier.isStatic(a.getModifiers()) || !channelClass.isAssignableFrom(a.getReturnType())) return null;
             Object channel = a.invoke(null);
             return channel != null && DeadLinks.datagram(channel) ? channel : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** That static field, which must hold the class's own instance; null when the client has none such
+     *  (another version): the full scan finds the connection then, as before. */
+    static Field knownRoot(ClassLoader loader, String cls, String name) {
+        try {
+            Class<?> c = Class.forName(cls, false, loader);
+            Field f = c.getDeclaredField(name);
+            if (!Modifier.isStatic(f.getModifiers()) || f.getType() != c) return null;
+            f.setAccessible(true);
+            return f;
         } catch (Throwable t) {
             return null;
         }

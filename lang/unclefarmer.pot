@@ -9393,7 +9393,7 @@ msgid "supplies for the dungeon: {what}"
 msgstr ""
 
 msgid ""
-"survey cities, survey all, survey everything, survey here, or survey <map>"
+"survey cities, survey all, survey everything, survey here, or survey <map>, each with brief after it or not"
 msgstr ""
 
 msgid "survey finished"
