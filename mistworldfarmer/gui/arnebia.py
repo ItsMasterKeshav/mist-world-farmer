@@ -77,7 +77,13 @@ def script_file_path() -> str:
         return path
     alt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scripts", "arnebia_transfer.mwf")
     if os.path.isfile(alt):
-        return alt
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(alt, "r", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
+                dst.write(src.read())
+            return path
+        except Exception:
+            return alt
     return path
 
 
@@ -93,8 +99,8 @@ def load_settings(path: str) -> dict[str, Any]:
         "server": "S2",
         "relay_type": "direct",
         "server_name": "S2",
-        "enhancer_char": "nnatsu",
-        "breaker_char": "asta",
+        "enhancer_char": "",
+        "breaker_char": "",
         "gear_level": 30,
         "character_class": "auto",
         "target_weapon": "Bow of chaser",
@@ -126,8 +132,8 @@ def load_settings(path: str) -> dict[str, Any]:
     elif not cfg.get("server"):
         cfg["server"] = "S1" if "s1" in raw_srv.lower() else "S2"
 
-    cfg["enhancer_char"] = _clean_char_name(cfg.get("enhancer_char", "nnatsu"))
-    cfg["breaker_char"] = _clean_char_name(cfg.get("breaker_char", "asta"))
+    cfg["enhancer_char"] = _clean_char_name(cfg.get("enhancer_char", ""))
+    cfg["breaker_char"] = _clean_char_name(cfg.get("breaker_char", ""))
 
     for int_key in ("gear_level", "crystal_level", "weapon_count", "shard_count", "enhance_up_to", "spend_arnebia"):
         m = re.search(r'^\s*set\s+' + int_key + r'\s*=\s*(\d+)', text, re.MULTILINE | re.IGNORECASE)
@@ -160,7 +166,16 @@ def load_settings(path: str) -> dict[str, Any]:
 
 def save_settings(path: str, cfg: dict[str, Any]) -> None:
     if not os.path.isfile(path):
-        return
+        alt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scripts", "arnebia_transfer.mwf")
+        if os.path.isfile(alt) and os.path.abspath(alt) != os.path.abspath(path):
+            try:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(alt, "r", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
+                    dst.write(src.read())
+            except Exception:
+                return
+        else:
+            return
     try:
         with open(path, "r", encoding="utf-8") as f:
             text = f.read()
@@ -172,24 +187,22 @@ def save_settings(path: str, cfg: dict[str, Any]) -> None:
             replacement = f'set {key} = "{val}"'
         else:
             replacement = f'set {key} = {val}'
-        pattern = r'^\s*set\s+' + key + r'\s*=.*$'
+        pattern = r'^\s*set\s+' + re.escape(key) + r'\s*=.*$'
         if re.search(pattern, text, re.MULTILINE | re.IGNORECASE):
-            text = re.sub(pattern, replacement, text, flags=re.MULTILINE | re.IGNORECASE)
+            text = re.sub(pattern, lambda _m, r=replacement: r, text, flags=re.MULTILINE | re.IGNORECASE)
         else:
             text = replacement + "\n" + text
 
     enhancer = str(cfg.get("enhancer_char", "")).strip()
     if enhancer:
         login_replacement = f'login "{enhancer}"'
-        login_pattern = r'^\s*login\s+["\']?([^"\']+)["\']?'
+        login_pattern = r'^\s*login\s+["\']?([^"\']*)["\']?'
         if re.search(login_pattern, text, re.MULTILINE | re.IGNORECASE):
-            text = re.sub(login_pattern, login_replacement, text, count=1, flags=re.MULTILINE | re.IGNORECASE)
+            text = re.sub(login_pattern, lambda _m, r=login_replacement: r, text, count=1, flags=re.MULTILINE | re.IGNORECASE)
 
-    try:
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-    except Exception:
-        pass
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
 
 
 class ArnebiaTransferDialog(Dialog):
@@ -235,13 +248,13 @@ class ArnebiaTransferDialog(Dialog):
         clean_chars = self.get_clean_chars_for(server_val, cfg_email)
 
         if not cfg_enhancer or cfg_enhancer == "{enhancer_char}":
-            cfg_enhancer = clean_chars[0] if clean_chars else "nnatsu"
+            cfg_enhancer = clean_chars[0] if clean_chars else ""
 
         if not cfg_breaker or cfg_breaker == "{breaker_char}":
             if len(clean_chars) > 1:
                 cfg_breaker = next((c for c in clean_chars if c.casefold() != cfg_enhancer.casefold()), clean_chars[1])
             else:
-                cfg_breaker = "asta"
+                cfg_breaker = ""
 
         root = wx.BoxSizer(wx.VERTICAL)
 
@@ -359,19 +372,27 @@ class ArnebiaTransferDialog(Dialog):
             srv_val = SERVER_VALUES[sel_srv] if 0 <= sel_srv < len(SERVER_VALUES) else "S2"
             chars = self.get_clean_chars_for(srv_val, email)
             if chars:
+                current_enhancer = self.enhancer_char.GetValue().strip()
+                current_breaker = self.breaker_char.GetValue().strip()
                 self.enhancer_char.Clear()
                 self.breaker_char.Clear()
                 for ch in chars:
                     self.enhancer_char.Append(ch)
                     self.breaker_char.Append(ch)
-                current_enhancer = self.enhancer_char.GetValue().strip()
-                if not any(current_enhancer.casefold() == c.casefold() for c in chars):
-                    self.enhancer_char.SetValue(chars[0])
-                if len(chars) > 1:
-                    current_breaker = self.breaker_char.GetValue().strip()
-                    if not any(current_breaker.casefold() == c.casefold() for c in chars):
-                        other = next((c for c in chars if c.casefold() != self.enhancer_char.GetValue().strip().casefold()), chars[1])
-                        self.breaker_char.SetValue(other)
+                if current_enhancer and (
+                    any(current_enhancer.casefold() == c.casefold() for c in chars)
+                    or self.enhancer_char.FindFocus() is self.enhancer_char
+                ):
+                    self.enhancer_char.ChangeValue(current_enhancer)
+                else:
+                    self.enhancer_char.ChangeValue(chars[0])
+                if current_breaker and any(current_breaker.casefold() == c.casefold() for c in chars):
+                    self.breaker_char.ChangeValue(current_breaker)
+                elif len(chars) > 1:
+                    other = next((c for c in chars if c.casefold() != self.enhancer_char.GetValue().strip().casefold()), chars[1])
+                    self.breaker_char.ChangeValue(other)
+                elif current_breaker:
+                    self.breaker_char.ChangeValue(current_breaker)
         evt.Skip()
 
     def on_enhancer_char_changed(self, evt: wx.Event) -> None:
@@ -385,7 +406,7 @@ class ArnebiaTransferDialog(Dialog):
             if match:
                 c, match_email = match
                 if match_email and match_email.casefold() != self.account_email.GetValue().strip().casefold():
-                    self.account_email.SetValue(match_email)
+                    self.account_email.ChangeValue(match_email)
                 server = settings.profile_server(c)
                 if server in SERVER_VALUES:
                     self.server_name.SetSelection(SERVER_VALUES.index(server))
@@ -480,8 +501,8 @@ class ArnebiaTransferDialog(Dialog):
         relay_idx = RELAY_VALUES.index(relay_val) if relay_val in RELAY_VALUES else 0
         self.relay_type.SetSelection(relay_idx)
 
-        self.enhancer_char.SetValue(str(self.cfg.get("enhancer_char", "nnatsu")))
-        self.breaker_char.SetValue(str(self.cfg.get("breaker_char", "asta")))
+        self.enhancer_char.SetValue(str(self.cfg.get("enhancer_char", "")))
+        self.breaker_char.SetValue(str(self.cfg.get("breaker_char", "")))
 
         gear_lvl = self.cfg.get("gear_level", 30)
         lvl_idx = LEVEL_VALUES.index(gear_lvl) if gear_lvl in LEVEL_VALUES else 1
@@ -530,8 +551,8 @@ class ArnebiaTransferDialog(Dialog):
             "server": srv_val,
             "relay_type": relay_val,
             "server_name": full_server,
-            "enhancer_char": enhancer or "nnatsu",
-            "breaker_char": breaker or "asta",
+            "enhancer_char": enhancer,
+            "breaker_char": breaker,
             "gear_level": gear_lvl,
             "character_class": cls_val,
             "target_weapon": self.target_weapon.GetValue().strip() or "Bow of chaser",
