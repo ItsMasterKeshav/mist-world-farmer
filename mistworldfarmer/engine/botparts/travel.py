@@ -73,6 +73,8 @@ class TravelMixin(Parts):
     # Longest wait on a ride map (atlas.is_ride) for the game to move us on: flights took about
     # 25 s and cable cars 37 s in the logs; well past that the ride has gone wrong.
     RIDE_WAIT = 180.0
+    RIDE_EXIT_AFTER = 45.0      # wait quietly first; after this, try walking out if the car has a door exit
+    RIDE_EXIT_RETRY = 20.0
     NPC_MODE = 3          # TARGET_MODES index: the target keys pick NPCs
 
     def has_hearthstone(self) -> bool:
@@ -388,17 +390,48 @@ class TravelMixin(Parts):
                 self.log(_("{map}: walking out through its exit didn't take me out", map=atlas.label(leg["map"])),
                          speak=True)
 
+    @staticmethod
+    def _ride_edge_exit(here: int) -> dict[str, Any] | None:
+        """A real edge exit on a ride map (e.g. Cable Car No. 1's north door 1705 -> 1042),
+        excluding whole-map timer exits like airship flight halls."""
+        m = atlas.maps().get(int(here))
+        if not m:
+            return None
+        w, h = m.get("w", 0), m.get("h", 0)
+        for e in m.get("exits", []):
+            r = e.get("rect")
+            if e.get("dest") is None or not e.get("stand") or not r:
+                continue
+            covers = r[0] <= 1 and r[1] <= 1 and r[2] >= w and r[3] >= h
+            if covers or atlas.ALL_EDGES <= set(str(e.get("side", "")).split()):
+                continue
+            if atlas.edge_direction(int(here), tuple(r)) is not None:
+                return e
+        return None
+
     def wait_ride(self, here: int) -> int:
         """Ride it out: on a map the game carries us off by itself (atlas.is_ride), wait for the
         game's own move to another map - not for a time, which only says the ride is due. Nothing
-        is pressed and nothing is planned meanwhile. The map we land on, once its reads agree
-        (settled_map); a ride that never moves us on in RIDE_WAIT seconds stops the run as it
-        stands, rather than guess that it arrived or walk about in the hall."""
+        is pressed and nothing is planned meanwhile. If the ride hasn't moved us on after
+        RIDE_EXIT_AFTER seconds and the map has a real edge exit (like Cable Car No. 1 1705 after
+        Wraith Cave, whose door opens instead of auto-teleporting), walk out through that exit.
+        A ride that never moves us on in RIDE_WAIT seconds stops the run as it stands."""
         self.let_go()                 # no walking key stays held across the ride
         self.log(_("on {map}: riding - waiting to arrive", map=atlas.label(here)))
-        end = self.clock.time() + self.RIDE_WAIT
+        began = self.clock.time()
+        end = began + self.RIDE_WAIT
+        next_exit = began + self.RIDE_EXIT_AFTER
+        edge_exit = self._ride_edge_exit(here)
         while self.clock.time() < end:
             self.sleep(0.5)
+            if self.map_id() == here and edge_exit is not None and self.clock.time() >= next_exit:
+                next_exit = self.clock.time() + self.RIDE_EXIT_RETRY
+                try:
+                    self.cross_exit({"map": here, "dest": edge_exit["dest"],
+                                     "stand": edge_exit["stand"], "rect": edge_exit["rect"]})
+                except Stopped:
+                    if self.stop_event.is_set():
+                        raise
             if self.map_id() == here:
                 continue
             landed = self.settled_map()

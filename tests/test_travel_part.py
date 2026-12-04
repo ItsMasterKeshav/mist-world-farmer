@@ -1064,6 +1064,26 @@ def test_ride_waits_for_the_cable_car_to_carry_us(clock: Clock, monkeypatch: pyt
     assert b.keys == [] and b.walked == []        # nothing pressed in the car
 
 
+def test_wait_ride_walks_out_of_door_exit_when_ride_does_not_auto_teleport(
+        clock: Clock) -> None:
+    b = Bot(clock)
+    state = {"mid": 1705, "crossed": []}
+    b.map_id = lambda: state["mid"]
+    b.settled_map = lambda seconds=15: state["mid"]
+
+    def cross_exit(leg: dict[str, Any]) -> None:
+        state["crossed"].append(leg)
+        state["mid"] = int(leg["dest"])
+
+    b.cross_exit = cross_exit
+    landed = b.wait_ride(1705)
+    assert landed == 1042
+    assert len(state["crossed"]) == 1
+    assert state["crossed"][0]["dest"] == 1042
+    assert state["crossed"][0]["stand"] == [8, 1]
+    assert any("arrived on" in line for line in b.lines)
+
+
 def test_ride_gives_up_when_the_transport_never_moves_us(clock: Clock) -> None:
     b = Bot(clock)
     b.dialog_value = {"open": 0, "top": None}
