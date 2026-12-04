@@ -158,21 +158,17 @@ def _multi_gather_config(b: Bot, slot_raw: object, base_cfg: dict[str, Any]) -> 
     return cfg
 
 
-def _gather(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
-    from . import gathering
-    cfg = gathering.config(b.p)
-    is_multi = o.get("multi_gather_slot") is not None
+def _run_multi_safe(b: Bot, is_multi: bool, label: str, fn: Any) -> object:
     had_stop_potions = "stop_when_out_of_potions" in b.p
     old_stop_potions = b.p.get("stop_when_out_of_potions")
     if is_multi:
-        cfg = _multi_gather_config(b, o.get("multi_gather_slot"), cfg)
         b.p["stop_when_out_of_potions"] = False
     try:
-        return gathering.run(b, cfg, check)
+        return fn()
     except Stopped as e:
         if not is_multi or b.stop_event.is_set() or getattr(e, "final", False):
             raise
-        b.log(_("Skipping {name}: {why}", name=b.character or _("account"), why=e), speak=True)
+        b.log(_("Skipping {label} for {name}: {why}", label=label, name=b.character or _("account"), why=e), speak=True)
         return []
     finally:
         if is_multi:
@@ -180,6 +176,15 @@ def _gather(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
                 b.p["stop_when_out_of_potions"] = old_stop_potions
             else:
                 b.p.pop("stop_when_out_of_potions", None)
+
+
+def _gather(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
+    from . import gathering
+    cfg = gathering.config(b.p)
+    is_multi = o.get("multi_gather_slot") is not None
+    if is_multi:
+        cfg = _multi_gather_config(b, o.get("multi_gather_slot"), cfg)
+    return _run_multi_safe(b, is_multi, _("gathering"), lambda: gathering.run(b, cfg, check))
 
 
 def _lose_xp(b: Bot, check: bool, _o: Mapping[str, Any]) -> object:
@@ -252,13 +257,7 @@ def _chores(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
     is_multi = o.get("multi_gather_slot") is not None
     if is_multi:
         cfg = _multi_chores_config(b, o.get("multi_gather_slot"), cfg)
-    try:
-        return chores.run(b, cfg, check, o.get("only") or None)
-    except Stopped as e:
-        if not is_multi or b.stop_event.is_set() or getattr(e, "final", False):
-            raise
-        b.log(_("Skipping daily chores for {name}: {why}", name=b.character or _("account"), why=e), speak=True)
-        return []
+    return _run_multi_safe(b, is_multi, _("daily chores"), lambda: chores.run(b, cfg, check, o.get("only") or None))
 
 
 def _events(b: Bot, check: bool, _o: Mapping[str, Any]) -> object:

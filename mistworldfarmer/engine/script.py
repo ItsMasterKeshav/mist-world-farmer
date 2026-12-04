@@ -1881,7 +1881,17 @@ class Runner:
 
     def _do_transfer(self, node: Node, b: Bot, o: dict[str, Any]):
         with stats.doing(b, "transfer"):
-            transfer.run(b, o["what"])
+            answer = transfer.run(b, o["what"])
+        cfg = transfer.load_settings()
+        if cfg.get("payer") and cfg.get("receiver"):
+            st = transfer.load_state(transfer.pair_key(cfg["payer"], cfg["receiver"]))
+            if o["what"] == "give":
+                self.vars["transfer_store_full"] = 1 if ("Soul Storehouse is full" in (answer or "") and st.receiving()) else 0
+            over = bool(st.over and not st.receiving())
+            if o["what"] == "take" and self.vars.get("transfer_store_full") and st.pieces > 0:
+                over = False
+                self.vars["transfer_store_full"] = 0
+            self.vars["transfer_over"] = 1 if over else 0
 
     def _do_visit(self, node: Node, b: Bot, o: dict[str, Any]):
         w = o["what"]

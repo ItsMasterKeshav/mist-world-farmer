@@ -817,6 +817,7 @@ class Run(threading.Thread):
         bot._potions_warned.clear()
         bot._potions_warned_out.clear()
         bot._potions_stopped = False
+        bot.potion_slots = None
         bot.beasts_refused.clear()
         bot.pets_refused.clear()
         bot.skip.clear()

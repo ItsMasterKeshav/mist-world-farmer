@@ -8,7 +8,7 @@ from typing import Any
 import wx
 
 from .. import paths, settings
-from ..engine import plan as plans
+from ..engine import plan as plans, transfer
 from ..i18n import _
 from ..knowledge import DEFAULT_WEAPONS
 from .common import Dialog, group, info, ok_cancel
@@ -191,6 +191,15 @@ def save_settings(path: str, cfg: dict[str, Any]) -> None:
     except Exception:
         return
 
+    if "transfer give" not in text:
+        tmpl = _template_path()
+        if tmpl is not None and os.path.isfile(tmpl):
+            try:
+                with open(tmpl, "r", encoding="utf-8") as tf:
+                    text = tf.read()
+            except Exception:
+                pass
+
     for key, val in cfg.items():
         if isinstance(val, str):
             replacement = f'set {key} = "{val}"'
@@ -351,21 +360,21 @@ class ArnebiaTransferDialog(Dialog):
             self.enhancer_char.Clear()
             for ch in chars:
                 self.enhancer_char.Append(ch)
-            if any(current_enhancer.casefold() == c.casefold() for c in chars):
-                self.enhancer_char.SetValue(current_enhancer)
+            if current_enhancer:
+                self.enhancer_char.ChangeValue(current_enhancer)
             else:
-                self.enhancer_char.SetValue(chars[0])
+                self.enhancer_char.ChangeValue(chars[0])
 
             current_breaker = self.breaker_char.GetValue().strip()
             self.breaker_char.Clear()
             for ch in chars:
                 self.breaker_char.Append(ch)
-            if any(current_breaker.casefold() == c.casefold() for c in chars):
-                self.breaker_char.SetValue(current_breaker)
+            if current_breaker:
+                self.breaker_char.ChangeValue(current_breaker)
             elif len(chars) > 1:
-                self.breaker_char.SetValue(chars[1])
+                self.breaker_char.ChangeValue(chars[1])
             else:
-                self.breaker_char.SetValue(chars[0])
+                self.breaker_char.ChangeValue(chars[0])
         evt.Skip()
 
     def on_account_email_changed(self, evt: wx.Event) -> None:
@@ -570,9 +579,51 @@ class ArnebiaTransferDialog(Dialog):
             "gang_name": self.gang_name.GetValue().strip(),
         }
 
+    def _resolve_profile_key(self, char_name: str, srv_val: str) -> str:
+        clean = _clean_char_name(char_name)
+        if not clean:
+            return ""
+        for prof in settings.profiles():
+            if settings.profile_name(prof).casefold() == clean.casefold() and settings.profile_server(prof) == srv_val:
+                return prof
+        for prof in settings.profiles():
+            if settings.profile_name(prof).casefold() == clean.casefold():
+                return prof
+        return f"{clean} - {srv_val}" if srv_val else clean
+
+    def _sync_transfer_settings(self, cfg: dict[str, Any]) -> None:
+        srv_val = str(cfg.get("server") or "S2").strip().upper()
+        payer = self._resolve_profile_key(str(cfg.get("enhancer_char") or ""), srv_val)
+        receiver = self._resolve_profile_key(str(cfg.get("breaker_char") or ""), srv_val)
+        weapon = str(cfg.get("target_weapon") or "").strip().casefold()
+        gear_type = 0
+        for g in transfer.catalog():
+            if g.name.casefold() == weapon:
+                gear_type = g.type
+                break
+        where = str(cfg.get("enhance_where") or "gang")
+        gang_name = str(cfg.get("gang_name") or "").strip()
+        if where == "city":
+            loc = "city"
+        elif where == "other_gang" and gang_name:
+            loc = f"gang:{gang_name}"
+        else:
+            loc = "gang"
+        transfer.save_settings({
+            "payer": payer,
+            "receiver": receiver,
+            "gear": gear_type,
+            "target": int(cfg.get("enhance_up_to") or 5),
+            "reserve": int(cfg.get("keep_arnebia") or 0),
+            "per_lap": min(transfer.PER_LAP_MOST, max(1, int(cfg.get("weapon_count") or 10))),
+            "payer_where": loc,
+            "receiver_where": loc,
+        })
+
     def save(self) -> None:
         new_cfg = self.collect()
         save_settings(self.path, new_cfg)
+        self._sync_transfer_settings(new_cfg)
         for base in ("Uncle Farmer", "uncle-farmer", ".."):
             alt = os.path.join(base, "scripts", "arnebia_transfer.mwf")
             if os.path.isfile(alt) and os.path.abspath(alt) != os.path.abspath(self.path):

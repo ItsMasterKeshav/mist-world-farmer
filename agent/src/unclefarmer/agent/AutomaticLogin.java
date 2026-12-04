@@ -181,7 +181,7 @@ final class AutomaticLogin {
         return "{\"ok\":true,\"id\":" + id + "}";
     }
 
-    /**
+    /*
      * After a reconnect's login: the character straight back in the world (a new one, not the one
      * the dropped world left behind), or the account's characters, where it is chosen. Ends at once
      * when the server refuses the login.
