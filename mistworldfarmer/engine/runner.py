@@ -261,7 +261,6 @@ class Run(threading.Thread):
                         link.send("arm")
                     except Exception:
                         pass
-                    focus_game_window(self.pid)
                 except Stopped:
                     self.game_lost = self.resume_row is not None and not self.stop_event.is_set()
                     raise
@@ -570,8 +569,17 @@ class Run(threading.Thread):
             if not os.path.exists(exe):
                 raise Stopped(_("Game executable mw.exe not found in {folder}", folder=folder))
 
-            proc = subprocess.Popen([exe], cwd=folder, close_fds=True,
-                                    creationflags=getattr(subprocess, "DETACHED_PROCESS", 0x8))
+            popen_kwargs: dict[str, Any] = {
+                "cwd": folder,
+                "close_fds": True,
+                "creationflags": getattr(subprocess, "DETACHED_PROCESS", 0x8),
+            }
+            if sys.platform == "win32":
+                si = subprocess.STARTUPINFO()
+                si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                si.wShowWindow = 4  # SW_SHOWNOACTIVATE: launch without stealing focus
+                popen_kwargs["startupinfo"] = si
+            proc = subprocess.Popen([exe], **popen_kwargs)
             new_pid = proc.pid
             self.pid = new_pid
 

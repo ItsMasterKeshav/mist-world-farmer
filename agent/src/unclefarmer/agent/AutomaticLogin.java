@@ -164,7 +164,7 @@ final class AutomaticLogin {
         return false;
     }
 
-    /** Resets the game window typing lock, pressed keys, and focus state so that all keys and menus respond. */
+    /** Resets the game window typing lock, pressed keys, and internal focus flag so that all keys and menus respond without stealing OS focus. */
     static void resetUiState() {
         Keys.restoreScreenIfStuck();
         final Frame window = Memory.window();
@@ -195,16 +195,6 @@ final class AutomaticLogin {
             fe.setAccessible(true);
             Object pressed = fe.get(null);
             if (pressed instanceof java.util.Map) ((java.util.Map<?, ?>) pressed).clear();
-        } catch (Throwable ignored) { }
-        try {
-            java.awt.EventQueue.invokeLater(new Runnable() {
-                @Override public void run() {
-                    try {
-                        window.toFront();
-                        window.requestFocus();
-                    } catch (Throwable ignored) { }
-                }
-            });
         } catch (Throwable ignored) { }
     }
 
