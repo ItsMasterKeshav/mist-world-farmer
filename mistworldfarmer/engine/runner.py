@@ -798,6 +798,8 @@ class Run(threading.Thread):
 
         self.character = snap["self"]["name"]
         bot.character = self.character
+        me_id = snap["self"].get("id") or settings.profile_id(self.profile or "")
+        bot.char_id = int(me_id) if me_id else None
         bot.profile_key = self.profile
         bot.skillbook = None
         bot.modes_done = False
