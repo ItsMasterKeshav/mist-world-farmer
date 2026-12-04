@@ -108,7 +108,7 @@ def load_settings(path: str) -> dict[str, Any]:
         "weapon_count": 10,
         "shard_count": 40,
         "enhance_up_to": 5,
-        "spend_arnebia": 0,
+        "keep_arnebia": 20000,
         "enhance_where": "gang",
         "gang_name": "",
     }
@@ -135,7 +135,7 @@ def load_settings(path: str) -> dict[str, Any]:
     cfg["enhancer_char"] = _clean_char_name(cfg.get("enhancer_char", ""))
     cfg["breaker_char"] = _clean_char_name(cfg.get("breaker_char", ""))
 
-    for int_key in ("gear_level", "crystal_level", "weapon_count", "shard_count", "enhance_up_to", "spend_arnebia"):
+    for int_key in ("gear_level", "crystal_level", "weapon_count", "shard_count", "enhance_up_to", "keep_arnebia"):
         m = re.search(r'^\s*set\s+' + int_key + r'\s*=\s*(\d+)', text, re.MULTILINE | re.IGNORECASE)
         if m:
             cfg[int_key] = int(m.group(1))
@@ -284,7 +284,7 @@ class ArnebiaTransferDialog(Dialog):
         self.weapon_count = f2.number(_("&Weapons to buy per round:"), self.cfg.get("weapon_count", 10), 1, 100)
         self.shard_count = f2.number(_("&Weapon Enhance Crystal Shards to buy per round:"), self.cfg.get("shard_count", 40), 1, 10000)
         self.enhance_up_to = f2.number(_("&Enhance equipment up to level:"), self.cfg.get("enhance_up_to", 5), 1, 12)
-        self.spend_arnebia = f2.number(_("&Total Arnebia to spend (0 = no limit):"), self.cfg.get("spend_arnebia", 0), 0, 2000000000)
+        self.keep_arnebia = f2.number(_("Arnebia to &keep on Enhancer (stop when remaining <= this):"), self.cfg.get("keep_arnebia", 20000), 0, 2000000000)
 
         # Group 3: Location
         f3 = group(self, root, _("Crafting and Enhancing Location"))
@@ -516,7 +516,7 @@ class ArnebiaTransferDialog(Dialog):
         self.weapon_count.SetValue(self.cfg.get("weapon_count", 10))
         self.shard_count.SetValue(self.cfg.get("shard_count", 40))
         self.enhance_up_to.SetValue(self.cfg.get("enhance_up_to", 5))
-        self.spend_arnebia.SetValue(self.cfg.get("spend_arnebia", 0))
+        self.keep_arnebia.SetValue(self.cfg.get("keep_arnebia", 20000))
 
         where_val = self.cfg.get("enhance_where", "gang")
         where_idx = WHERE_VALUES.index(where_val) if where_val in WHERE_VALUES else 0
@@ -560,7 +560,8 @@ class ArnebiaTransferDialog(Dialog):
             "weapon_count": self.weapon_count.GetValue(),
             "shard_count": self.shard_count.GetValue(),
             "enhance_up_to": self.enhance_up_to.GetValue(),
-            "spend_arnebia": self.spend_arnebia.GetValue(),
+            "keep_arnebia": self.keep_arnebia.GetValue(),
+            "spend_arnebia": 0,
             "enhance_where": where_val,
             "gang_name": self.gang_name.GetValue().strip(),
         }
