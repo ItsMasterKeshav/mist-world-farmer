@@ -2502,7 +2502,18 @@ You can also open its list with **Alt+Down Arrow** and select someone from:
 - Players you've chatted with.
 - Players currently visible in the game.
 
-A player's name works if they are visible or if you've messaged them during the current session. A game ID works for any player.
+A player's name works if the game has shown it since you opened it: they were in sight, said something in a channel you receive, or messaged with you. A game ID works for any player.
+
+**Names and numbers**
+
+The game sends a private message to an ID, without the name. People shows the name when the game has
+shown it since you opened it, or the one you typed to begin. Otherwise it shows the last name Uncle
+Farmer saw for that ID on that server, even in an earlier session, and the number when there is none.
+The number turns into the name as soon as the game shows it.
+
+The names are kept in `profiles\_player_names.json`, on your PC only: IDs, names and servers, never a
+message. They are only shown. A player may have changed name since, so a kept name never decides who a
+message goes to or who is trusted. To forget them all, close Uncle Farmer and delete the file.
 
 ### Replying to a message
 

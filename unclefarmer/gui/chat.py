@@ -359,6 +359,9 @@ class ChatFrame(wx.Frame):
         convs: list[dict[str, Any]] = f.conversations() if f else []
         have = {c["key"] for c in convs}
         extra = [dict(c, lines=[]) for k, c in self.started.items() if k not in have]
+        for c in extra:
+            if f:
+                c["name"], c["kept"] = f.who(c["id"], c["name"])
         # the latest activity first: a message, or a chat just started here
         return sorted(extra + convs, key=lambda c: (-c["last"], -c.get("order", -1)))
 
@@ -419,7 +422,8 @@ class ChatFrame(wx.Frame):
     def fill_names(self) -> None:
         """The New chat list: the people talked with and the players in sight (the last reading the
         window already has - no new one is asked for). What is typed in it stays."""
-        names: list[str] = [c["name"] for c in self.conversations() if not c["name"].isdigit()]
+        # not a name from an earlier session: picked here it would be looked up, and may be another's now
+        names: list[str] = [c["name"] for c in self.conversations() if not c["name"].isdigit() and not c.get("kept")]
         s = self.host.cached(self.pid, 60.0)
         if s:
             names += [n for n, _d in nearby.players(s)]
@@ -447,6 +451,7 @@ class ChatFrame(wx.Frame):
             self.host.say(_("The game hasn't shown {name} yet, so their id isn't known: type their id instead, "
                             "or wait until they are in sight or message you.", name=who))
             return
+        f.begin(pid, who)
         key = "id:%d" % pid
         if key not in [c["key"] for c in self.conversations()]:
             self.started[key] = {"key": key, "name": who, "id": pid, "last": time.time()}
@@ -455,6 +460,10 @@ class ChatFrame(wx.Frame):
         self.pm_text.SetFocus()
 
     # ---------------------------------------------------------------- arriving
+    def names_learnt(self) -> None:
+        """The game has shown the name of someone in People: it takes the place of the number."""
+        self.refresh_people()
+
     def add(self, line: chat.Line) -> None:
         """A new line from the feed (on the window's thread)."""
         if chat_filters.matching(self.filters, line["text"]):

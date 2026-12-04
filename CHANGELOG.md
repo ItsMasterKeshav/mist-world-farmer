@@ -22,6 +22,16 @@
   opens only each NPC's first menu.
 - Needs the new agent: let Uncle Farmer reinstall it and restart the game.
 
+**Private chats: names instead of numbers**
+
+- A conversation you began showed the other player's id when the game hadn't shown them yet. Everyone
+  who says something in a channel is known by name now, the name you typed to begin stays, and a number
+  turns into the name as soon as the game shows it.
+- Names are kept from one session to the next, on your PC only (profiles\_player_names.json: ids, names
+  and servers, never a message, never in a report). A kept name is only shown: it never decides who a
+  message goes to or who is trusted.
+- Another server's players are no longer taken for this one's after a switch in the same game.
+
 **French: what was still in English**
 
 - The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.

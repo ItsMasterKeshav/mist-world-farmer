@@ -109,6 +109,7 @@ final class World {
             if (op == 6) {
                 Kicked.forget();
                 Names.forget();
+                PrivateChat.onServer(AutomaticLogin.chosenServer());
                 changeMap(m);
             } else if (op == 1) {
                 Kicked.inbound(m);

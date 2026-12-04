@@ -45,6 +45,9 @@ public final class AgentTests {
         onlyTheFirstSectionOfACastSaysWhoDied();
         theServersOwnNamesAreKept();
         onlyPlayersAreLearntForPrivateMessages();
+        whoSaysSomethingIsLearnt();
+        aNameBelongsToTheLastPlayerSeenWithIt();
+        anotherServersNamesAreForgotten();
         aNameColourIsTheOneTheGameSays();
         whatLiesOnTheGroundIsReadLikeItsBagRow();
         ourSpeedAndWalkAreRead();
@@ -241,6 +244,63 @@ public final class AgentTests {
         World.inbound(appears(-40, 610, 0, "Wolf"));
         World.inbound(new byte[] {6, 0, 1, 0, 2, 0, 0});
         eq(Names.other(-40, "Lobo"), null, "another map: every number means something else");
+    }
+
+    private static String learntAfter(long after) {
+        String s = PrivateChat.players(after);
+        return s.substring(s.indexOf("\"players\":"));
+    }
+
+    private static long learntSoFar() {
+        String s = PrivateChat.players(Long.MAX_VALUE);
+        return Long.parseLong(s.substring(s.indexOf("\"last\":") + 7, s.indexOf(",\"server\"")));
+    }
+
+    private static void whoSaysSomethingIsLearnt() {
+        long n = learntSoFar();
+        GameChat.inbound(chatLine(0, 9101, "Talker", "hello"));
+        GameChat.inbound(chatLine(15, 9102, "Roomer", "salut"));             // a room's id before the sender's
+        GameChat.inbound(chatLine(0, 9101, "Talker", "again"));
+        eq(learntAfter(n), "\"players\":[[9101,\"Talker\"],[9102,\"Roomer\"]]}", "each once, in order");
+        eq(PrivateChat.idOf("talker"), "9101", "and can be written to");
+        GameChat.inbound(concat(chatLine(12 + Voice.FLAG, 9103, "Speaker", VOICE_NAME), new byte[] {1, 2, 10, 10}));
+        eq(PrivateChat.idOf("Speaker"), "9103", "a voice line too");
+        n = learntSoFar();
+        GameChat.inbound(chatLine(33, 9104, "Looter", "a gem"));             // a broadcast, not a player's line
+        GameChat.inbound(chatLine(0, 0, "Nobody", "x"));
+        GameChat.inbound(chatLine(0, -5, "Wolf", "x"));
+        GameChat.inbound(chatLine(0, 9105, "", "the server says"));
+        eq(learntAfter(n), "\"players\":[]}", "nothing that isn't a player's");
+        PrivateChat.outbound(concat(new byte[] {25, 11, 0, 0, 0x23, (byte) 0x8D}, "hi".getBytes(Protocol.UTF8)));
+        check(PrivateChat.since(0).contains("\"id\":9101,\"name\":\"Talker\",\"text\":\"hi\",\"mine\":true"),
+                "a first message to someone only heard has their name");
+    }
+
+    private static void aNameBelongsToTheLastPlayerSeenWithIt() {
+        long n = learntSoFar();
+        PrivateChat.learn(9201, "Oldname");
+        PrivateChat.learn(9201, "Newname");
+        eq(PrivateChat.idOf("Oldname"), "0", "a changed name is gone");
+        PrivateChat.learn(9202, "Newname");
+        eq(PrivateChat.idOf("Newname"), "9202", "taken by another player");
+        eq(learntAfter(n), "\"players\":[[9202,\"Newname\"]]}", "the first one has no name now");
+        PrivateChat.learn(9203, "NEWNAME");
+        eq(PrivateChat.idOf("Newname"), "9202", "the same letters before another case");
+        eq(PrivateChat.idOf("newname"), "9203", "else the last one learnt");
+        PrivateChat.learn(9204, "Bad\uFFFDname");
+        eq(PrivateChat.idOf("Bad\uFFFDname"), "0", "unreadable text is no name");
+    }
+
+    private static void anotherServersNamesAreForgotten() {
+        PrivateChat.onServer(1);
+        PrivateChat.learn(9301, "Local");
+        PrivateChat.onServer(-1);
+        PrivateChat.onServer(1);
+        eq(PrivateChat.idOf("Local"), "9301", "the same server, or one that can't be read just now");
+        check(PrivateChat.players(0).contains("\"server\":1,"), "which server they are from");
+        PrivateChat.onServer(2);
+        eq(PrivateChat.idOf("Local"), "0", "another server's ids are other players");
+        check(PrivateChat.players(0).endsWith("\"server\":2,\"players\":[]}"), "nothing left of the first");
     }
 
     /** A pet's id is positive like a player's: its name must not become someone to write to. */

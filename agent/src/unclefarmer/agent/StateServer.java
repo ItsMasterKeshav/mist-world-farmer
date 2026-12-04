@@ -48,6 +48,8 @@ import java.security.SecureRandom;
  *   wear [since]   -> equipment wear warnings from combat (about to break / broken) after since (ms)
  *   pms [after] [ms] -> private messages received after message number `after`, oldest first;
  *                     with ms, waits up to that long for one to arrive (answers the moment it does)
+ *   players [after] -> the players' names learnt after number `after`, with their ids and the server:
+ *                     {"last":12,"server":1,"players":[[2001,"Kim"]]} (PrivateChat)
  *   pm <id> <text> -> send a private message, as the game's private chat line does (armed)
  *   closegame      -> close the game, as its window's close button does (armed)
  *   arm            -> allow this connection to act; everything below needs it
@@ -305,6 +307,13 @@ final class StateServer implements Runnable {
                 long after = parts.length > 1 ? Long.parseLong(parts[1]) : 0L;
                 return parts.length > 2 ? PrivateChat.await(after, Long.parseLong(parts[2]))
                         : PrivateChat.since(after);
+            } catch (NumberFormatException e) {
+                return "bad number in: " + command;
+            }
+        }
+        if (verb.equals("players")) {
+            try {
+                return PrivateChat.players(parts.length > 1 ? Long.parseLong(parts[1]) : 0L);
             } catch (NumberFormatException e) {
                 return "bad number in: " + command;
             }
