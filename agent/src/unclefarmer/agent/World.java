@@ -129,6 +129,7 @@ final class World {
             } else if (op == 62) {
                 if (Sheet.inbound(m)) return true;
                 MenuLog.inbound(m);
+                PrivateChat.menu(m);
             } else if (op == 51) {
                 answeredAt = System.currentTimeMillis();
                 Vitals.inbound(m);

@@ -2481,7 +2481,7 @@ You can also open its list with **Alt+Down Arrow** and select someone from:
 - Players you've chatted with.
 - Players currently visible in the game.
 
-A player's name works if the game has shown it since you opened it: they were in sight, said something in a channel you receive, or messaged with you. A game ID works for any player.
+A player's name works if the game has shown it since you opened it: they were in sight, said something in a channel you receive, messaged with you, or are in your friends list and you opened that list (offline friends too). A game ID works for any player.
 
 **Names and numbers**
 
