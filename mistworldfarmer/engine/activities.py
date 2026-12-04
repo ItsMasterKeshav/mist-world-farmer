@@ -162,8 +162,11 @@ def _gather(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
     from . import gathering
     cfg = gathering.config(b.p)
     is_multi = o.get("multi_gather_slot") is not None
+    had_stop_potions = "stop_when_out_of_potions" in b.p
+    old_stop_potions = b.p.get("stop_when_out_of_potions")
     if is_multi:
         cfg = _multi_gather_config(b, o.get("multi_gather_slot"), cfg)
+        b.p["stop_when_out_of_potions"] = False
     try:
         return gathering.run(b, cfg, check)
     except Stopped as e:
@@ -171,6 +174,12 @@ def _gather(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
             raise
         b.log(_("Skipping {name}: {why}", name=b.character or _("account"), why=e), speak=True)
         return []
+    finally:
+        if is_multi:
+            if had_stop_potions:
+                b.p["stop_when_out_of_potions"] = old_stop_potions
+            else:
+                b.p.pop("stop_when_out_of_potions", None)
 
 
 def _lose_xp(b: Bot, check: bool, _o: Mapping[str, Any]) -> object:

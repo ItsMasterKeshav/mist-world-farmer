@@ -607,7 +607,6 @@ class Run(threading.Thread):
         agent = int(active_link.send("version").split()[1])
         self._login_saved_character(active_link, agent)
         self.stop_event.wait(4.5)
-        focus_game_window(new_pid)
         try:
             active_link.send("keysup")
             active_link.send("typeesc")
@@ -685,7 +684,6 @@ class Run(threading.Thread):
             except Exception:
                 pass
 
-        focus_game_window(new_pid)
         self.log(_("Successfully logged in as {name}", name=self.character), speak=True)
         return True
 
