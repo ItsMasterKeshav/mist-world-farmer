@@ -44,6 +44,10 @@ final class ChannelHunter implements Runnable {
      *  Found by the full scan alone it was joined 2 s late, and what the server had sent by then was
      *  missed: the names of everyone in sight (Names, live 2026-12-02). */
     static final String[][] KNOWN = {{"game.N", "j"}, {"game.x", "a"}};
+    /** Who loads the game's own classes: the agent's loader, the application's. Never netty's: the game
+     *  ships netty inside its Java (rt.jar), whose loader is null and knows no class of the game. Asked
+     *  there, neither known place was ever found (live 2026-12-04), nor the current voice socket. */
+    static final ClassLoader GAME = ChannelHunter.class.getClassLoader();
     /** A full scan slower than this is told in the log: nothing is joined while it runs. */
     private static final long SLOW_SCAN_MS = 200L;
 
@@ -108,7 +112,7 @@ final class ChannelHunter implements Runnable {
                     if (!looked) {
                         looked = true;
                         for (String[] k : KNOWN) {
-                            Field known = knownRoot(channelClass.getClassLoader(), k[0], k[1]);
+                            Field known = knownRoot(GAME, k[0], k[1]);
                             if (known != null) roots.add(known);
                         }
                         // The first full scan waits its turn: netty is loaded as the first login begins, and
@@ -187,7 +191,7 @@ final class ChannelHunter implements Runnable {
      */
     private Object currentVoice() {
         try {
-            Class<?> voice = Class.forName("game.x", false, channelClass.getClassLoader());
+            Class<?> voice = Class.forName("game.x", false, GAME);
             Method a = voice.getMethod("a");
             if (!Modifier.isStatic(a.getModifiers()) || !channelClass.isAssignableFrom(a.getReturnType())) return null;
             Object channel = a.invoke(null);

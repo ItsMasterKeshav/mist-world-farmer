@@ -17,6 +17,8 @@
   pack shows another, players' class, team and name colour, what lies on the ground, how fast the game
   would walk you, which NPC and service a menu belongs to, and the menus the game drops without a word.
 - The first login of a game is joined at once: the agent could miss the first second or two of it.
+- The voice sockets the game leaves open at each login are closed, as was meant: they were never
+  found, and stayed with their threads until the game closed.
 - Scripts: `survey` goes from each NPC to the nearest one left instead of by name, four to five times
   less walking in a city, presses no entry that holds or explores something, and with `brief` after it
   opens only each NPC's first menu.

@@ -499,6 +499,8 @@ public final class AgentTests {
         ClassLoader here = AgentTests.class.getClassLoader();
         String net = Net.class.getName();
         check(ChannelHunter.knownRoot(here, net, "j") != null, "the class's own instance, static");
+        check(ChannelHunter.knownRoot(ChannelHunter.GAME, net, "j") != null, "by the loader the hunter asks");
+        check(ChannelHunter.knownRoot(null, net, "j") == null, "Java's own loader, netty's in the game, knows none of it");
         check(ChannelHunter.knownRoot(here, net, "other") == null, "another type: not it");
         check(ChannelHunter.knownRoot(here, net, "own") == null, "not static");
         check(ChannelHunter.knownRoot(here, net, "gone") == null, "no such field: a patched client");
