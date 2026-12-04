@@ -2167,12 +2167,14 @@ Both time values update while the Results window is open.
 The Results window separates your farming income from the cost of supplies.
 
 - **Earnings so far:** Arnebia collected from monsters or earned by selling items. This also includes earnings from Sell shards and Clean bag jobs performed during the run.
-- **Total expenses:** The value of items consumed during the run, using their stored prices.
+- **Total expenses:** What the bot bought at the shops (a grocer, a potion seller) during the run, at the shops' fixed prices. Supplies the run bought by itself just before or after farming count too; a Restocking supplies you start from the Tools menu doesn't.
 - **Net earnings:** Your earnings minus your expenses.
 
-Buying an item does not immediately count as an expense. For example, buying a potion does not count as an expense until your character drinks it.
+Items your character uses, or takes out of the storehouse, cost nothing here: they may have been made, received as a gift, won in an event or exchanged for gang points. Results lists how many were used, without a price.
 
-Money spent on shop purchases and travel fares is shown separately.
+**Arnebia paid out while farming** is everything that left the bag on the farm, travel fares included. Fares are not part of the expenses.
+
+Results saved by earlier versions are shown the same way, from the purchases they recorded.
 
 Older results saved by previous versions of Uncle Farmer recorded only the bag's net change in Arnebia. Earnings for those runs are calculated from that saved amount.
 
@@ -2187,36 +2189,13 @@ Use **Show** to switch between:
 - Equipment Enhancer.
 - Daily chores.
 
-For these jobs, you can see what was made, what was used, and how much it cost.
+For these jobs, you can see what was made, what was used, and how your arnebia changed.
 
 These activities are kept separate from ordinary farming because, for example, shards turned into gems are not loot collected from monsters.
 
 Jobs are also recorded separately when they run as part of a farming session. Daily chores are recorded before farming, while the `gem_maker` script command has its own results.
 
 While a run is paused, nothing is counted as bot activity. Monsters you kill or items you collect manually during that time are not included in the bot's results.
-
-### Understanding item expenses
-
-Uncle Farmer can show you exactly how much your character spent on items that were consumed.
-
-For each item, it records:
-
-- The item's unit price.
-- How many were used.
-- The total cost.
-
-It then adds these amounts to calculate the total expenses.
-
-Prices come from different sources:
-
-- **Shop items:** Their fixed prices from the game's data.
-- **Shards:** The Shard Market prices most recently read by Uncle Farmer.
-
-Shard prices can change, so their costs are estimates.
-
-Remember that purchased items are not counted as consumed until they are actually used. If an item has no stored price, Uncle Farmer still lists it, but does not include it in the expense calculation.
-
-Each run keeps the prices used for its calculations. Updating shard prices later will not change the expense figures in older results.
 
 ### Reviewing combat statistics
 
@@ -2502,7 +2481,18 @@ You can also open its list with **Alt+Down Arrow** and select someone from:
 - Players you've chatted with.
 - Players currently visible in the game.
 
-A player's name works if they are visible or if you've messaged them during the current session. A game ID works for any player.
+A player's name works if the game has shown it since you opened it: they were in sight, said something in a channel you receive, or messaged with you. A game ID works for any player.
+
+**Names and numbers**
+
+The game sends a private message to an ID, without the name. People shows the name when the game has
+shown it since you opened it, or the one you typed to begin. Otherwise it shows the last name Uncle
+Farmer saw for that ID on that server, even in an earlier session, and the number when there is none.
+The number turns into the name as soon as the game shows it.
+
+The names are kept in `profiles\_player_names.json`, on your PC only: IDs, names and servers, never a
+message. They are only shown. A player may have changed name since, so a kept name never decides who a
+message goes to or who is trusted. To forget them all, close Uncle Farmer and delete the file.
 
 ### Replying to a message
 

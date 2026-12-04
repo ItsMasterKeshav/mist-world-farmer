@@ -636,6 +636,23 @@ final class AutomaticLogin {
         }
     }
 
+    /** The number of the server the sign-in screen has chosen (serverChoice's "chosen_server"), or -1. */
+    static int chosenServer() {
+        try {
+            Object serverList = staticField(Class.forName("game.aJ"), "b");
+            if (serverList == null) return -1;
+            Object chosen = field(serverList, "d");
+            Object servers = field(serverList, "b");
+            if (chosen == null || !(servers instanceof List)) return -1;
+            for (Object server : new java.util.ArrayList<Object>((List<?>) servers)) {
+                if (chosen.equals(field(server, "a"))) return serverNumber(field(server, "c"));
+            }
+        } catch (Throwable ignored) {
+            // not this build's sign-in screen: the server isn't known
+        }
+        return -1;
+    }
+
     /** One object's numbers, booleans and short texts as a JSON object (its game class's own fields). */
     private static void simpleFields(Object o, StringBuilder sb) {
         sb.append('{');

@@ -2,6 +2,45 @@
 
 ## Unreleased
 
+**The bot learns more from the game, and asks the server nothing for it**
+
+- A piece of equipment lying on the ground in sight no longer makes the bot's whole reading of the
+  game fail.
+- Trips take your character's level into account from the start: the level was never read there, so a
+  ride above it was planned, tried and only then left out. The bot says which ride it leaves out.
+- A monster whose death the game tells by its short message counts as a kill too, and a death told
+  twice counts once.
+- Two different skills are pressed at least 0.15 s apart (0.12 s before, the game's own limit: one
+  pressed a touch early was reported to the server as too fast).
+- With the game in another language, what the game says to you is read as the server sent it.
+- For what comes next, the agent also gives: the name the server sent for a being when the language
+  pack shows another, players' class, team and name colour, what lies on the ground, how fast the game
+  would walk you, which NPC and service a menu belongs to, and the menus the game drops without a word.
+- The first login of a game is joined at once: the agent could miss the first second or two of it.
+- Scripts: `survey` goes from each NPC to the nearest one left instead of by name, four to five times
+  less walking in a city, presses no entry that holds or explores something, and with `brief` after it
+  opens only each NPC's first menu.
+- Needs the new agent: let Uncle Farmer reinstall it and restart the game.
+
+**Private chats: names instead of numbers**
+
+- A conversation you began showed the other player's id when the game hadn't shown them yet. Everyone
+  who says something in a channel is known by name now, the name you typed to begin stays, and a number
+  turns into the name as soon as the game shows it.
+- Names are kept from one session to the next, on your PC only (profiles\_player_names.json: ids, names
+  and servers, never a message, never in a report). A kept name is only shown: it never decides who a
+  message goes to or who is trusted.
+- Another server's players are no longer taken for this one's after a switch in the same game.
+
+**Results: only what was bought is an expense**
+
+- Every potion drunk was an expense at the shop's price, though most are made, given, won in events or
+  exchanged for gang points: net earnings came out too low. Total expenses is now what the bot bought
+  at the shops during the run, with the supplies the run bought by itself before or after farming.
+- Items used up and items taken out of the storehouse are listed without a price, in farming and in the
+  other jobs.
+- Earlier results are shown the same way.
+
 **French: what was still in English**
 
 - The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.

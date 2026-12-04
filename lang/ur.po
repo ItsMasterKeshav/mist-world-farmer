@@ -11,9 +11,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 
-msgid " (estimated: it includes shards)"
-msgstr " (andaza: is mein shards shamil hain)"
-
 msgid " (locked here)"
 msgstr " (yahan band hai)"
 
@@ -26,11 +23,8 @@ msgstr " (ek ghante mein {rate})"
 msgid " ({rate} casts an hour)"
 msgstr " (ek ghante mein {rate} casts)"
 
-msgid " - estimated: it includes shards"
-msgstr " - andaza: is mein shards shamil hain"
-
-msgid " - {n} used up with no stored price, not counted"
-msgstr " - {n} istemal hui jin ki koi qeemat mahfooz nahi, gini nahi gayin"
+msgid " - {n} bought with no stored price, not counted"
+msgstr " - {n} khareede gaye jin ki price mehfooz nahi, gine nahi gaye"
 
 msgid "\"{keys}\": a shortcut needs a key besides Ctrl, Alt and Shift."
 msgstr "\"{keys}\": shortcut ko Ctrl, Alt aur Shift ke ilawa ek key chahiye."
@@ -898,9 +892,6 @@ msgstr "({twin} se liya gaya, wohi size.)"
 msgid "(a development build)"
 msgstr "(development build)"
 
-msgid "(and {n} more with no price then)"
-msgstr "(aur {n} jin ki tab koi qeemat nahi thi)"
-
 msgid "(no plan yet)"
 msgstr "(abhi koi plan nahi)"
 
@@ -1332,15 +1323,8 @@ msgstr "Mere a&as paas ka ilaqa"
 msgid "Arnebia"
 msgstr "Arnebia"
 
-msgid ""
-"Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
-msgstr ""
-"Dukanon aur kiraye par diye gaye arnebia: {n} (khareedi hui cheez istemal hone par hi kharcha hai)"
-
-msgid ""
-"Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
-msgstr ""
-"Istemal shuda cheezon par kharch hua arnebia (mahfooz qeematon se; khareedi hui cheezein yahan nahi gini jaatin):"
+msgid "Arnebia paid out while farming, fares included: {n}"
+msgstr "Farming ke dauran diye gaye arnebia, kiraye samet: {n}"
 
 msgid "Arnebia the payer always &keeps:"
 msgstr "Dene wala hamesha itni arnebia &rakhe:"
@@ -1376,9 +1360,6 @@ msgstr "Meri chuni hui jagah par"
 
 msgid "At the &end of the chain:"
 msgstr "Chain ke aakhir &par:"
-
-msgid "At the shops' fixed prices:"
-msgstr "Dukaanon ki muqarrar qeematon par:"
 
 msgid "Attack keys: enter keys separated by spaces, for example: j y . h"
 msgstr ""
@@ -3852,9 +3833,6 @@ msgstr "Abhi koi plan nahi"
 msgid "No plans yet. Press New plan to make one."
 msgstr "Abhi koi plan nahi. Naya plan banane ke liye New plan dabayein."
 
-msgid "No price stored, not counted: {list}"
-msgstr "Koi qeemat mahfooz nahi, gina nahi gaya: {list}"
-
 msgid "No release of Uncle Farmer can be seen on GitHub yet."
 msgstr "GitHub par Uncle Farmer ka koi release abhi nahi dikh raha."
 
@@ -4956,10 +4934,6 @@ msgstr ""
 
 msgid "Shard Market price when last seen: {price} arnebia"
 msgstr "Shard Market ki aakhri dekhi qeemat: {price} arnebia"
-
-msgid "Shard prices change at the Shard Market, so these prices are estimated:"
-msgstr ""
-"Shard Market mein shards ki qeematein badalti rehti hain, is liye yeh qeematein andaza hain:"
 
 msgid "Shards"
 msgstr "Shards"
@@ -6107,6 +6081,11 @@ msgstr ""
 msgid "This character only"
 msgstr "Sirf yeh character"
 
+msgid ""
+"This conversation with {name} is on server {server}, not the one this game is on now: the same id is another player here."
+msgstr ""
+"{name} ke saath yeh conversation server {server} par hai, us par nahi jahan yeh game abhi hai: yahan wahi id kisi aur player ki hai."
+
 msgid "This copy"
 msgstr "Yeh copy"
 
@@ -6283,12 +6262,8 @@ msgstr "Auzar"
 msgid "Total"
 msgstr "Kul raqam"
 
-msgid "Total arnebia spent on items used: {n}"
-msgstr "Istemal shuda cheezon par kul kharch arnebia: {n}"
-
-msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
-msgstr ""
-"Kul kharcha: {n} arnebia (istemal hui cheezein, un ki mahfooz qeemat par)"
+msgid "Total expenses: {n} arnebia (bought at the shops)"
+msgstr "Kul kharcha: {n} arnebia (shops se khareeda hua)"
 
 msgid "Travel"
 msgstr "Safar"
@@ -6930,9 +6905,6 @@ msgstr ""
 
 msgid "about to be killed by someone else"
 msgstr "koi aur isay maarne wala hai"
-
-msgid "about {price}"
-msgstr "taqreeban {price}"
 
 msgid "accepted into the team: {names}"
 msgstr "team mein qubool kiye: {names}"
@@ -9872,9 +9844,9 @@ msgid "supplies for the dungeon: {what}"
 msgstr "dungeon ke liye saamaan: {what}"
 
 msgid ""
-"survey cities, survey all, survey everything, survey here, or survey <map>"
+"survey cities, survey all, survey everything, survey here, or survey <map>, each with brief after it or not"
 msgstr ""
-"survey cities, survey all, survey everything, survey here, ya survey <map>"
+"survey cities, survey all, survey everything, survey here, ya survey <map>, har ek ke baad brief ho ya na ho"
 
 msgid "survey finished"
 msgstr "survey mukammal"
@@ -11845,9 +11817,6 @@ msgstr ""
 msgid "{item}: {n} gold coins"
 msgstr "{item}: {n} gold coins"
 
-msgid "{item}: {n} used x {price} = {cost} arnebia"
-msgstr "{item}: {n} istemal x {price} = {cost} arnebia"
-
 msgid "{item}: {why}"
 msgstr "{item}: {why}"
 
@@ -12374,6 +12343,9 @@ msgstr ""
 msgid "{n} {item} (you had {have})"
 msgstr "{n} {item} (aap ke paas {have} the)"
 
+msgid "{n} {item} for {cost} arnebia"
+msgstr "{n} {item}, {cost} arnebia mein"
+
 msgid "{n} {item} stay in the bag"
 msgstr "{n} {item} bag mein rehte hain"
 
@@ -12715,6 +12687,15 @@ msgstr "{why}, lekin {n} bag mein aa gaye: {cost} gold coins mein khareede"
 msgid "{w} by {h} tiles, {n} exits."
 msgstr "{w} bar {h} tiles, {n} exits."
 
+#~ msgid " (estimated: it includes shards)"
+#~ msgstr " (andaza: is mein shards shamil hain)"
+
+#~ msgid " - estimated: it includes shards"
+#~ msgstr " - andaza: is mein shards shamil hain"
+
+#~ msgid " - {n} used up with no stored price, not counted"
+#~ msgstr " - {n} istemal hui jin ki koi qeemat mahfooz nahi, gini nahi gayin"
+
 #~ msgid "&Characters, in order:"
 #~ msgstr "&Kirdaar, tarteeb se:"
 
@@ -12725,6 +12706,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 
 #~ msgid "&Names or ids (separated by commas):"
 #~ msgstr "&Naam ya id (comma se alag):"
+
+#~ msgid "(and {n} more with no price then)"
+#~ msgstr "(aur {n} jin ki tab koi qeemat nahi thi)"
 
 #~ msgid "(no notes)"
 #~ msgstr "(koi notes nahi)"
@@ -12746,6 +12730,19 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgstr ""
 #~ "Koi aur program {keys} istemal kar raha hai, is liye {action} har jagah se nahin chalega."
 
+#~ msgid ""
+#~ "Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
+#~ msgstr ""
+#~ "Dukanon aur kiraye par diye gaye arnebia: {n} (khareedi hui cheez istemal hone par hi kharcha hai)"
+
+#~ msgid ""
+#~ "Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
+#~ msgstr ""
+#~ "Istemal shuda cheezon par kharch hua arnebia (mahfooz qeematon se; khareedi hui cheezein yahan nahi gini jaatin):"
+
+#~ msgid "At the shops' fixed prices:"
+#~ msgstr "Dukaanon ki muqarrar qeematon par:"
+
 #~ msgid "Couldn't assign {binding} to {key}."
 #~ msgstr "{binding} ko {key} par nahi laga sake."
 
@@ -12761,6 +12758,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgid "Keep away from bosses"
 #~ msgstr "Bosses se door rahein"
 
+#~ msgid "No price stored, not counted: {list}"
+#~ msgstr "Koi qeemat mahfooz nahi, gina nahi gaya: {list}"
+
 #~ msgid ""
 #~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 #~ msgstr ""
@@ -12770,6 +12770,10 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
 #~ "Mahfooz bindings game ke un slots par lagti hain. Jaisa hai rehne dein wale slots ki bindings waisi hi rehti hain."
+
+#~ msgid "Shard prices change at the Shard Market, so these prices are estimated:"
+#~ msgstr ""
+#~ "Shard Market mein shards ki qeematein badalti rehti hain, is liye yeh qeematein andaza hain:"
 
 #~ msgid "Tell the Gang chat of each boss seen (in English)"
 #~ msgstr "Har nazar aane wale boss ki khabar Gang chat mein dein (English mein)"
@@ -12790,6 +12794,13 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "Character ne {skill} nahi seekhi."
 
+#~ msgid "Total arnebia spent on items used: {n}"
+#~ msgstr "Istemal shuda cheezon par kul kharch arnebia: {n}"
+
+#~ msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
+#~ msgstr ""
+#~ "Kul kharcha: {n} arnebia (istemal hui cheezein, un ki mahfooz qeemat par)"
+
 #~ msgid ""
 #~ "Uncle Farmer {v} is out (you have {cur}).\n"
 #~ "\n"
@@ -12809,6 +12820,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ "When a chest, airship, cable car or dungeon menu does nothing, try once &more with the arrow keys and Enter"
 #~ msgstr ""
 #~ "Jab chest, airship, cable car ya dungeon ka menu kuch na kare, to arrow keys aur Enter se ek baar &dobara koshish karein"
+
+#~ msgid "about {price}"
+#~ msgstr "taqreeban {price}"
 
 #~ msgid "demonized elites, left alone as the character settings say"
 #~ msgstr "demonized elites, character settings ke mutabiq chhor diye"
@@ -12835,6 +12849,11 @@ msgstr "{w} bar {h} tiles, {n} exits."
 
 #~ msgid "shortcuts.txt line {n}: {where} isn't global or inapp."
 #~ msgstr "shortcuts.txt line {n}: {where} na global hai na inapp."
+
+#~ msgid ""
+#~ "survey cities, survey all, survey everything, survey here, or survey <map>"
+#~ msgstr ""
+#~ "survey cities, survey all, survey everything, survey here, ya survey <map>"
 
 #~ msgid "the Potion Maker is done{fused}"
 #~ msgstr "Potion Maker mukammal{fused}"
@@ -12865,6 +12884,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "{item} bag mein nahi hai."
+
+#~ msgid "{item}: {n} used x {price} = {cost} arnebia"
+#~ msgstr "{item}: {n} istemal x {price} = {cost} arnebia"
 
 #~ msgid ""
 #~ "{name}'s game was lost: opening it again and carrying on where the run was ({n} of {most} today)."

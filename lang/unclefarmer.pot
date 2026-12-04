@@ -11,9 +11,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 
-msgid " (estimated: it includes shards)"
-msgstr ""
-
 msgid " (locked here)"
 msgstr ""
 
@@ -26,10 +23,7 @@ msgstr ""
 msgid " ({rate} casts an hour)"
 msgstr ""
 
-msgid " - estimated: it includes shards"
-msgstr ""
-
-msgid " - {n} used up with no stored price, not counted"
+msgid " - {n} bought with no stored price, not counted"
 msgstr ""
 
 msgid "\"{keys}\": a shortcut needs a key besides Ctrl, Alt and Shift."
@@ -883,9 +877,6 @@ msgstr ""
 msgid "(a development build)"
 msgstr ""
 
-msgid "(and {n} more with no price then)"
-msgstr ""
-
 msgid "(no plan yet)"
 msgstr ""
 
@@ -1297,12 +1288,7 @@ msgstr ""
 msgid "Arnebia"
 msgstr ""
 
-msgid ""
-"Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
-msgstr ""
-
-msgid ""
-"Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
+msgid "Arnebia paid out while farming, fares included: {n}"
 msgstr ""
 
 msgid "Arnebia the payer always &keeps:"
@@ -1337,9 +1323,6 @@ msgid "At a place I choose"
 msgstr ""
 
 msgid "At the &end of the chain:"
-msgstr ""
-
-msgid "At the shops' fixed prices:"
 msgstr ""
 
 msgid "Attack keys: enter keys separated by spaces, for example: j y . h"
@@ -3731,9 +3714,6 @@ msgstr ""
 msgid "No plans yet. Press New plan to make one."
 msgstr ""
 
-msgid "No price stored, not counted: {list}"
-msgstr ""
-
 msgid "No release of Uncle Farmer can be seen on GitHub yet."
 msgstr ""
 
@@ -4779,9 +4759,6 @@ msgid ""
 msgstr ""
 
 msgid "Shard Market price when last seen: {price} arnebia"
-msgstr ""
-
-msgid "Shard prices change at the Shard Market, so these prices are estimated:"
 msgstr ""
 
 msgid "Shards"
@@ -5853,6 +5830,10 @@ msgstr ""
 msgid "This character only"
 msgstr ""
 
+msgid ""
+"This conversation with {name} is on server {server}, not the one this game is on now: the same id is another player here."
+msgstr ""
+
 msgid "This copy"
 msgstr ""
 
@@ -6014,10 +5995,7 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
-msgid "Total arnebia spent on items used: {n}"
-msgstr ""
-
-msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
+msgid "Total expenses: {n} arnebia (bought at the shops)"
 msgstr ""
 
 msgid "Travel"
@@ -6612,9 +6590,6 @@ msgid ""
 msgstr ""
 
 msgid "about to be killed by someone else"
-msgstr ""
-
-msgid "about {price}"
 msgstr ""
 
 msgid "accepted into the team: {names}"
@@ -9393,7 +9368,7 @@ msgid "supplies for the dungeon: {what}"
 msgstr ""
 
 msgid ""
-"survey cities, survey all, survey everything, survey here, or survey <map>"
+"survey cities, survey all, survey everything, survey here, or survey <map>, each with brief after it or not"
 msgstr ""
 
 msgid "survey finished"
@@ -11252,9 +11227,6 @@ msgstr ""
 msgid "{item}: {n} gold coins"
 msgstr ""
 
-msgid "{item}: {n} used x {price} = {cost} arnebia"
-msgstr ""
-
 msgid "{item}: {why}"
 msgstr ""
 
@@ -11755,6 +11727,9 @@ msgid "{n} {gem} went into the storehouse"
 msgstr ""
 
 msgid "{n} {item} (you had {have})"
+msgstr ""
+
+msgid "{n} {item} for {cost} arnebia"
 msgstr ""
 
 msgid "{n} {item} stay in the bag"

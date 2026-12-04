@@ -11,9 +11,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 
-msgid " (estimated: it includes shards)"
-msgstr " (estimado: incluye fragmentos)"
-
 msgid " (locked here)"
 msgstr " (bloqueado aquí)"
 
@@ -26,11 +23,8 @@ msgstr " ({rate} por hora)"
 msgid " ({rate} casts an hour)"
 msgstr " ({rate} lanzamientos por hora)"
 
-msgid " - estimated: it includes shards"
-msgstr " - estimado: incluye fragmentos"
-
-msgid " - {n} used up with no stored price, not counted"
-msgstr " - {n} consumidos sin precio guardado, no se cuentan"
+msgid " - {n} bought with no stored price, not counted"
+msgstr ""
 
 msgid "\"{keys}\": a shortcut needs a key besides Ctrl, Alt and Shift."
 msgstr "\"{keys}\": un atajo necesita una tecla además de Ctrl, Alt y Shift."
@@ -894,9 +888,6 @@ msgstr "(Tomado de {twin}, del mismo tamaño.)"
 msgid "(a development build)"
 msgstr "(una versión de desarrollo)"
 
-msgid "(and {n} more with no price then)"
-msgstr "(y {n} más sin precio entonces)"
-
 msgid "(no plan yet)"
 msgstr ""
 
@@ -1320,15 +1311,8 @@ msgstr "Zona a mi al&rededor"
 msgid "Arnebia"
 msgstr "Arnebia"
 
-msgid ""
-"Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
+msgid "Arnebia paid out while farming, fares included: {n}"
 msgstr ""
-"Arnebia pagada en tiendas y pasajes: {n} (un objeto comprado cuenta como gasto cuando se consume)"
-
-msgid ""
-"Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
-msgstr ""
-"Arnebia gastada en objetos consumidos (según los precios guardados; los objetos comprados no se cuentan aquí):"
 
 msgid "Arnebia the payer always &keeps:"
 msgstr ""
@@ -1363,9 +1347,6 @@ msgstr "En un lugar que yo elija"
 
 msgid "At the &end of the chain:"
 msgstr ""
-
-msgid "At the shops' fixed prices:"
-msgstr "A los precios fijos de las tiendas:"
 
 msgid "Attack keys: enter keys separated by spaces, for example: j y . h"
 msgstr ""
@@ -3823,9 +3804,6 @@ msgstr "Aún no hay planes"
 msgid "No plans yet. Press New plan to make one."
 msgstr "Aún no hay planes. Pulsa Nuevo plan para crear uno."
 
-msgid "No price stored, not counted: {list}"
-msgstr "Sin precio guardado, no se cuentan: {list}"
-
 msgid "No release of Uncle Farmer can be seen on GitHub yet."
 msgstr "Aún no se ve ninguna versión de Uncle Farmer en GitHub."
 
@@ -4912,10 +4890,6 @@ msgstr ""
 msgid "Shard Market price when last seen: {price} arnebia"
 msgstr ""
 "Precio en el Mercado de fragmentos la última vez que se vio: {price} arnebia"
-
-msgid "Shard prices change at the Shard Market, so these prices are estimated:"
-msgstr ""
-"Los precios de los fragmentos cambian en el Mercado de fragmentos, así que estos precios son estimados:"
 
 msgid "Shards"
 msgstr "Fragmentos"
@@ -6042,6 +6016,10 @@ msgstr ""
 msgid "This character only"
 msgstr ""
 
+msgid ""
+"This conversation with {name} is on server {server}, not the one this game is on now: the same id is another player here."
+msgstr ""
+
 msgid "This copy"
 msgstr "Esta copia"
 
@@ -6215,12 +6193,8 @@ msgstr "Herramientas"
 msgid "Total"
 msgstr ""
 
-msgid "Total arnebia spent on items used: {n}"
-msgstr "Arnebia total gastada en objetos usados: {n}"
-
-msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
+msgid "Total expenses: {n} arnebia (bought at the shops)"
 msgstr ""
-"Gastos totales: {n} arnebia (objetos consumidos, a sus precios guardados)"
 
 msgid "Travel"
 msgstr "Viaje"
@@ -6852,9 +6826,6 @@ msgstr ""
 
 msgid "about to be killed by someone else"
 msgstr "a punto de ser eliminado por otro"
-
-msgid "about {price}"
-msgstr "unas {price}"
 
 msgid "accepted into the team: {names}"
 msgstr ""
@@ -9750,9 +9721,9 @@ msgid "supplies for the dungeon: {what}"
 msgstr "suministros para la mazmorra: {what}"
 
 msgid ""
-"survey cities, survey all, survey everything, survey here, or survey <map>"
+"survey cities, survey all, survey everything, survey here, or survey <map>, each with brief after it or not"
 msgstr ""
-"survey cities, survey all, survey everything, survey here o survey <mapa>"
+"survey cities, survey all, survey everything, survey here o survey <mapa>, cada uno con brief detrás o sin él"
 
 msgid "survey finished"
 msgstr "exploración terminada"
@@ -11689,9 +11660,6 @@ msgstr ""
 msgid "{item}: {n} gold coins"
 msgstr ""
 
-msgid "{item}: {n} used x {price} = {cost} arnebia"
-msgstr "{item}: {n} usados x {price} = {cost} arnebia"
-
 msgid "{item}: {why}"
 msgstr ""
 
@@ -12210,6 +12178,9 @@ msgstr ""
 msgid "{n} {item} (you had {have})"
 msgstr ""
 
+msgid "{n} {item} for {cost} arnebia"
+msgstr ""
+
 msgid "{n} {item} stay in the bag"
 msgstr ""
 
@@ -12546,6 +12517,15 @@ msgstr ""
 msgid "{w} by {h} tiles, {n} exits."
 msgstr "{w} por {h} casillas, {n} salidas."
 
+#~ msgid " (estimated: it includes shards)"
+#~ msgstr " (estimado: incluye fragmentos)"
+
+#~ msgid " - estimated: it includes shards"
+#~ msgstr " - estimado: incluye fragmentos"
+
+#~ msgid " - {n} used up with no stored price, not counted"
+#~ msgstr " - {n} consumidos sin precio guardado, no se cuentan"
+
 #~ msgid ""
 #~ "&Construction builds a day (the game allows 2; free, each pays contribution and arnebia):"
 #~ msgstr ""
@@ -12553,6 +12533,9 @@ msgstr "{w} por {h} casillas, {n} salidas."
 
 #~ msgid "&Names or ids (separated by commas):"
 #~ msgstr "&Nombres o identificadores (separados por comas):"
+
+#~ msgid "(and {n} more with no price then)"
+#~ msgstr "(y {n} más sin precio entonces)"
 
 #~ msgid "(no notes)"
 #~ msgstr "(sin notas)"
@@ -12571,6 +12554,19 @@ msgstr "{w} por {h} casillas, {n} salidas."
 #~ msgstr ""
 #~ "Otro programa usa {keys}, así que {action} no funcionará en cualquier lugar."
 
+#~ msgid ""
+#~ "Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
+#~ msgstr ""
+#~ "Arnebia pagada en tiendas y pasajes: {n} (un objeto comprado cuenta como gasto cuando se consume)"
+
+#~ msgid ""
+#~ "Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
+#~ msgstr ""
+#~ "Arnebia gastada en objetos consumidos (según los precios guardados; los objetos comprados no se cuentan aquí):"
+
+#~ msgid "At the shops' fixed prices:"
+#~ msgstr "A los precios fijos de las tiendas:"
+
 #~ msgid "Couldn't assign {binding} to {key}."
 #~ msgstr "No se pudo asignar {binding} a {key}."
 
@@ -12586,6 +12582,9 @@ msgstr "{w} por {h} casillas, {n} salidas."
 #~ msgid "Keep away from bosses"
 #~ msgstr "Mantenerse lejos de los jefes"
 
+#~ msgid "No price stored, not counted: {list}"
+#~ msgstr "Sin precio guardado, no se cuentan: {list}"
+
 #~ msgid ""
 #~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 #~ msgstr ""
@@ -12595,6 +12594,10 @@ msgstr "{w} por {h} casillas, {n} salidas."
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
 #~ "Las asignaciones guardadas reemplazan sus casillas del juego. Las casillas marcadas Dejar sin cambios conservan sus asignaciones actuales."
+
+#~ msgid "Shard prices change at the Shard Market, so these prices are estimated:"
+#~ msgstr ""
+#~ "Los precios de los fragmentos cambian en el Mercado de fragmentos, así que estos precios son estimados:"
 
 #~ msgid "Tell the Gang chat of each boss seen (in English)"
 #~ msgstr "Avisar en el chat Gang de cada jefe visto (en inglés)"
@@ -12614,6 +12617,13 @@ msgstr "{w} por {h} casillas, {n} salidas."
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "El personaje no ha aprendido {skill}."
 
+#~ msgid "Total arnebia spent on items used: {n}"
+#~ msgstr "Arnebia total gastada en objetos usados: {n}"
+
+#~ msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
+#~ msgstr ""
+#~ "Gastos totales: {n} arnebia (objetos consumidos, a sus precios guardados)"
+
 #~ msgid ""
 #~ "Uncle Farmer {v} is out (you have {cur}).\n"
 #~ "\n"
@@ -12628,6 +12638,9 @@ msgstr "{w} por {h} casillas, {n} salidas."
 #~ "{notes}\n"
 #~ "\n"
 #~ "¿Actualizar ahora? Uncle Farmer se cierra, se actualiza y vuelve a iniciarse; tus personajes, planes, scripts y ajustes se conservan."
+
+#~ msgid "about {price}"
+#~ msgstr "unas {price}"
 
 #~ msgid "demonized elites, left alone as the character settings say"
 #~ msgstr "élites demonizadas, no se atacan como dicen los ajustes del personaje"
@@ -12646,8 +12659,16 @@ msgstr "{w} por {h} casillas, {n} salidas."
 #~ msgid "shortcuts.txt line {n}: {where} isn't global or inapp."
 #~ msgstr "shortcuts.txt línea {n}: {where} no es global ni inapp."
 
+#~ msgid ""
+#~ "survey cities, survey all, survey everything, survey here, or survey <map>"
+#~ msgstr ""
+#~ "survey cities, survey all, survey everything, survey here o survey <mapa>"
+
 #~ msgid "the game said nothing about {item} - look in the bag"
 #~ msgstr "el juego no dijo nada sobre {item} - mira en la bolsa"
 
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "Falta {item} en la bolsa."
+
+#~ msgid "{item}: {n} used x {price} = {cost} arnebia"
+#~ msgstr "{item}: {n} usados x {price} = {cost} arnebia"
