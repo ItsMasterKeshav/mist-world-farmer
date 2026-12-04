@@ -643,6 +643,55 @@ def test_login_saved_character_autologin(monkeypatch: pytest.MonkeyPatch) -> Non
     assert any("autologin shivaay22022@gmail.com 4118 S2" in c for c in calls)
 
 
+def test_login_unsaved_character_scans_picker_by_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = a_run()
+    run.profile = "nnatsu"
+    run.text = 'set account_email = "shivaay22022@gmail.com"\nset server = "S2"\nlogin "nnatsu"\n'
+    monkeypatch.setattr(settings, "automatic_login_profiles", lambda: [("asta--S2--4118", "shivaay22022@gmail.com")])
+    monkeypatch.setattr(settings, "profiles", lambda: ["asta--S2--4118"])
+    monkeypatch.setattr(settings, "load_profile", lambda p: {})
+    monkeypatch.setattr(settings, "profile_id", lambda p: None)
+    monkeypatch.setattr(settings, "profile_server", lambda p: None)
+
+    calls: list[str] = []
+    picker_open = [False]
+
+    class PickerScanLink(FakeLink):
+        def send(self, line: str) -> str:
+            calls.append(line)
+            return "armed"
+        def json(self, line: str) -> Any:
+            calls.append(line)
+            if line == "dialog":
+                if not picker_open[0]:
+                    return {"ok": True, "open": 0, "top": None}
+                return {
+                    "ok": True,
+                    "open": 1,
+                    "top": {
+                        "rows": [[
+                            {"flags": 12, "raw": "asta", "text": "asta", "cmd": [4118]},
+                            {"flags": 12, "raw": "nnatsu", "text": "nnatsu", "cmd": [7233]},
+                        ]]
+                    },
+                }
+            if line.startswith("autologin "):
+                if " 999999999 " in line:
+                    picker_open[0] = True
+                    self._last_status = "character is not in the account picker"
+                else:
+                    self._last_status = "ready"
+                return {"ok": True}
+            if line.startswith("autologinstatus"):
+                return {"running": False, "status": getattr(self, "_last_status", "ready")}
+            return {"ok": False}
+
+    link = PickerScanLink()
+    run._login_saved_character(link, 70)
+    assert any("autologin shivaay22022@gmail.com 999999999 S2" in c for c in calls)
+    assert any("autologin shivaay22022@gmail.com 7233 S2" in c for c in calls)
+
+
 # ---------------------------------------------------------------- why logging back in failed
 class ReconnectLink:
     """The agent's reconnect: started (or refused with `refusal`), then its status."""

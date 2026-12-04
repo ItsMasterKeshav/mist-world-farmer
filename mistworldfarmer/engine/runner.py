@@ -434,6 +434,115 @@ class Run(threading.Thread):
             else:
                 return
 
+    @staticmethod
+    def _find_character_in_dialog(dialog: dict[str, Any], target_name: str) -> int | None:
+        """Return the numeric character ID matching target_name from an open character-picker dialog."""
+        if not isinstance(dialog, dict) or not dialog.get("ok"):
+            return None
+        top = dialog.get("top")
+        if not isinstance(top, dict):
+            return None
+        rows = top.get("rows")
+        if not isinstance(rows, list):
+            return None
+        wanted = target_name.strip().casefold()
+        if not wanted:
+            return None
+        candidates: list[tuple[int, str]] = []
+        for row in rows:
+            if not isinstance(row, list):
+                continue
+            for entry in row:
+                if not isinstance(entry, dict):
+                    continue
+                cmd = entry.get("cmd")
+                if not isinstance(cmd, list) or not cmd or not isinstance(cmd[0], int) or cmd[0] <= 0:
+                    continue
+                for key in ("raw", "text", "f", "g", "h", "i"):
+                    val = entry.get(key)
+                    if isinstance(val, str) and val.strip():
+                        candidates.append((cmd[0], val.strip()))
+                opts = entry.get("options")
+                if isinstance(opts, list):
+                    for val in opts:
+                        if isinstance(val, str) and val.strip():
+                            candidates.append((cmd[0], val.strip()))
+        for cid, label in candidates:
+            if label.casefold() == wanted:
+                return cid
+        pattern = re.compile(rf'(?<![A-Za-z0-9_]){re.escape(wanted)}(?![A-Za-z0-9_])', re.IGNORECASE)
+        for cid, label in candidates:
+            if pattern.search(label):
+                return cid
+        return None
+
+    def _start_autologin(self, link: AgentLink, email: str, target_id: int | str, server: str) -> None:
+        """Start an agent autologin request, retrying transient readiness errors until accepted."""
+        deadline = time.monotonic() + 45.0
+        reply: dict[str, Any] = {}
+        while time.monotonic() < deadline and not self.stop_event.wait(0):
+            if link.send("arm") != "armed":
+                self.stop_event.wait(0.5)
+                continue
+            reply = link.json("autologin %s %s %s" % (email, target_id, server))
+            if reply.get("ok"):
+                return
+            err = str(reply.get("error") or "")
+            if any(transient in err for transient in (
+                "no game window",
+                "server selector is unavailable",
+                "game model is not ready",
+                "could not select the saved server",
+                "automatic login is already running",
+                "another saved account is already connecting"
+            )):
+                self.stop_event.wait(0.5)
+                continue
+            raise Stopped(err or _("automatic login could not start"))
+        raise Stopped(str(reply.get("error") or _("timed out waiting for game window to load")))
+
+    def _wait_autologin(self, link: AgentLink, agent: int) -> str:
+        """Wait for autologinstatus to finish and return its terminal status string."""
+        while not self.stop_event.wait(0.25):
+            state = link.json("autologinstatus")
+            if state.get("running"):
+                continue
+            status_msg = str(state.get("status") or "")
+            if status_msg == "ready":
+                return status_msg
+            if agent >= takeback.AGENT_KICKED:
+                code = link.json("kicked").get("code")
+                no = takeback.refused(code) if isinstance(code, int) else None
+                if no is not None:
+                    self.login_refused = int(code)
+                    raise Stopped(_("the server ended the connection: {why}", why=no))
+            if any(transient in status_msg for transient in (
+                "server selector is unavailable",
+                "no game window",
+                "game model is not ready"
+            )):
+                self.stop_event.wait(1.0)
+                continue
+            return status_msg
+        raise Stopped(_("stopped by you"))
+
+    def _resolve_character_id_from_picker(self, link: AgentLink, agent: int, email: str, server: str, target_name: str) -> int:
+        """Connect to the account's character picker if needed and find target_name's numeric ID."""
+        found_id = self._find_character_in_dialog(link.json("dialog"), target_name)
+        if found_id is not None:
+            return found_id
+        self.log(_("Scanning character list for {name}...", name=target_name), speak=True)
+        self._start_autologin(link, email, 999999999, server)
+        status_msg = self._wait_autologin(link, agent)
+        if status_msg == "character is not in the account picker":
+            dialog = link.json("dialog")
+            found_id = self._find_character_in_dialog(dialog, target_name)
+            if found_id is not None:
+                return found_id
+            self.log(f"Picker dialog did not match '{target_name}': {dialog}")
+            raise Stopped(_("character '{name}' was not found on account {email}", name=target_name, email=email))
+        raise Stopped(status_msg or _("automatic login stopped"))
+
     def _login_once(self, link: AgentLink, agent: int) -> None:
         if agent < AGENT_LOGIN:
             raise Stopped(_("the game is running an older Mist World Farmer agent - restart Mist World so it loads "
@@ -465,54 +574,17 @@ class Run(threading.Thread):
         if not isinstance(email, str) or not email or not server:
             raise Stopped(_("the plan's character has no saved account or server. Log in to it once first."))
 
-        deadline = time.monotonic() + 45.0
-        reply: dict[str, Any] = {}
-        while time.monotonic() < deadline and not self.stop_event.wait(0):
-            if link.send("arm") != "armed":
-                self.stop_event.wait(0.5)
-                continue
-            target_id = entity_id or settings.profile_name(character) or character
-            reply = link.json("autologin %s %s %s" % (email, target_id, server))
-            if reply.get("ok"):
-                break
-            err = str(reply.get("error") or "")
-            if any(transient in err for transient in (
-                "no game window",
-                "server selector is unavailable",
-                "game model is not ready",
-                "could not select the saved server",
-                "automatic login is already running",
-                "another saved account is already connecting"
-            )):
-                self.stop_event.wait(0.5)
-                continue
-            raise Stopped(err or _("automatic login could not start"))
-        if not reply.get("ok"):
-            raise Stopped(str(reply.get("error") or _("timed out waiting for game window to load")))
+        if not entity_id:
+            target_name = settings.profile_name(character) or character
+            entity_id = self._resolve_character_id_from_picker(link, agent, email, server, target_name)
+
+        self._start_autologin(link, email, entity_id, server)
         self.log(_("starting automatic login"), speak=True)
-        while not self.stop_event.wait(0.25):
-            state = link.json("autologinstatus")
-            if state.get("running"):
-                continue
-            if state.get("status") == "ready":
-                self.log(_("automatic login finished"))
-                return
-            if agent >= takeback.AGENT_KICKED:
-                code = link.json("kicked").get("code")
-                no = takeback.refused(code) if isinstance(code, int) else None
-                if no is not None:
-                    self.login_refused = int(code)
-                    raise Stopped(_("the server ended the connection: {why}", why=no))
-            status_msg = str(state.get("status") or "")
-            if any(transient in status_msg for transient in (
-                "server selector is unavailable",
-                "no game window",
-                "game model is not ready"
-            )):
-                self.stop_event.wait(1.0)
-                continue
-            raise Stopped(status_msg or _("automatic login stopped"))
-        raise Stopped(_("stopped by you"))
+        status_msg = self._wait_autologin(link, agent)
+        if status_msg == "ready":
+            self.log(_("automatic login finished"))
+            return
+        raise Stopped(status_msg or _("automatic login stopped"))
 
     def _try_f1_switch_account(self, bot: Any, link: AgentLink) -> bool:
         """Open F1 Settings menu and choose 'switch account' without restarting mw.exe."""

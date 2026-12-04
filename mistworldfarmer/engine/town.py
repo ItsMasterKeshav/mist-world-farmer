@@ -75,7 +75,7 @@ def counts(b: Bot) -> dict[str, int]:
         cnt = int(r.get("count") or 0)
         _add_item_names(raw, cnt, r)
 
-    if not hasattr(b, "bag_rows"):
+    if not any(json.is_object(r) and "equipped" in r for r in rows):
         try:
             eq_rows = b.a.json("mem equipment") if hasattr(b, "a") and hasattr(b.a, "json") else []
         except Exception:
@@ -419,19 +419,41 @@ def pick(b: Bot, pattern: str, quantity: int | None = None) -> bool:
         return True
     flags = int(entry.get("flags") or 0)
     if "flags" in entry and not (flags & 1):
-        if (flags & 2) or entry.get("f"):
-            d = b.dialog()
-            if d.get("open") and d.get("top") and b.find_entry(d["top"], CONFIRM) is not None:
-                c_loc = b.find_entry(d["top"], CONFIRM)
-                if c_loc and menus.choose_at(b, d["top"], c_loc[0], c_loc[1]):
-                    b.wait_menu_change(d["top"], seconds=0.15)
-                else:
-                    b.choose(CONFIRM)
+        def _confirm_if_needed() -> None:
+            if (flags & 2) or entry.get("f"):
+                d = b.dialog()
+                if d.get("open") and d.get("top") and b.find_entry(d["top"], CONFIRM) is not None:
+                    c_loc = b.find_entry(d["top"], CONFIRM)
+                    if c_loc and menus.choose_at(b, d["top"], c_loc[0], c_loc[1]):
+                        b.wait_menu_change(d["top"], seconds=0.15)
+                    else:
+                        b.choose(CONFIRM)
+
+        _confirm_if_needed()
+        for _ in range(max(0, quantity - 1)):
+            if b.stop_event.is_set():
+                break
+            cur_d = b.dialog()
+            cur_top = cur_d.get("top") if cur_d.get("open") else None
+            cur_loc = b.find_entry(cur_top, pattern) if cur_top else None
+            if cur_loc is None:
+                if not _buy_section(b):
+                    break
+                cur_d = b.dialog()
+                cur_top = cur_d.get("top") if cur_d.get("open") else None
+                cur_loc = b.find_entry(cur_top, pattern) if cur_top else None
+                if cur_loc is None:
+                    break
+            if cur_top and menus.choose_at(b, cur_top, cur_loc[0], cur_loc[1]):
+                b.sleep(0.03)
+            elif b.choose(pattern) is None:
+                break
+            _confirm_if_needed()
         return True
     return type_number(b, quantity)
 
 
-def open_section(b: Bot, pattern: str, keys: bool = False) -> bool:
+def open_section(b: Bot, pattern: str, keys: bool = False, timeout: float = 3.0) -> bool:
     """Choose a section and wait for its menu, rather than accepting the still-open parent.
     keys: choose it with the keys (bot.choose keys), for a second try."""
     d = b.dialog()
@@ -440,7 +462,7 @@ def open_section(b: Bot, pattern: str, keys: bool = False) -> bool:
         depth = max(1, int(d["open"]))
         if (b.choose(pattern, keys=True) if keys else b.choose(pattern)) is None:
             return False
-        after = b.wait_menu_change(before, seconds=3.0, depth=depth)
+        after = b.wait_menu_change(before, seconds=timeout, depth=depth)
         top: dict[str, Any] = after.get("top") or {}
         return bool(int(after.get("open") or 0) >= depth and top
                     and (top.get("sig") != before.get("sig") or top.get("rows") != before.get("rows")))
@@ -673,7 +695,7 @@ def withdraw(b: Bot, item: str, n: int, *, stock: int | None = None, storehouse:
                             continue
                     _select_storehouse_branch(b, storehouse)
                     for section in storehouse_sections(item, "withdraw"):
-                        if open_section(b, section):
+                        if open_section(b, section, timeout=1.2):
                             break
                     d = b.dialog()
 
@@ -683,7 +705,7 @@ def withdraw(b: Bot, item: str, n: int, *, stock: int | None = None, storehouse:
                     # If item not visible directly, try opening withdraw section
                     for section in storehouse_sections(item, "withdraw"):
                         if b.find_entry(top, section) is not None:
-                            open_section(b, section)
+                            open_section(b, section, timeout=1.2)
                             d = b.dialog()
                             top = d.get("top") or {}
                             loc = b.find_entry(top, pat)
@@ -696,19 +718,31 @@ def withdraw(b: Bot, item: str, n: int, *, stock: int | None = None, storehouse:
                 chosen = False
                 if menus.choose_at(b, top, r, c):
                     chosen = True
-                    b.sleep(0.005)
+                    if hasattr(b, "wait_menu_change"):
+                        b.wait_menu_change(top, seconds=0.20)
+                    else:
+                        b.sleep(0.02)
                     if any(bag_full_rx.search(line) for line in said_since(b, since)):
                         b.log(_("bag or load is full - stopping withdrawal"), speak=True)
                         break
-                    got_count += 1
-                    consecutive_fails = 0
-                    if got_count % 3 == 0:
+                    arrived_fast = False
+                    for _chk in range(5):
+                        if any(bag_full_rx.search(line) for line in said_since(b, since)):
+                            b.log(_("bag or load is full - stopping withdrawal"), speak=True)
+                            arrived_fast = False
+                            break
                         c_now = counts(b)
                         cur_have = c_now.get(item_key, 0) or c_now.get(item_clean_key, 0)
-                        if cur_have <= cur_bag:
-                            b.log(_("bag or load is full - stopping withdrawal"), speak=True)
+                        if cur_have > cur_bag:
+                            got_count += (cur_have - cur_bag)
+                            cur_bag = cur_have
+                            arrived_fast = True
+                            consecutive_fails = 0
                             break
-                        cur_bag = cur_have
+                        b.sleep(0.03)
+                    if not arrived_fast:
+                        b.log(_("bag or load is full - stopping withdrawal"), speak=True)
+                        break
                     continue
                 else:
                     chosen = pick(b, pat, 1)
@@ -951,7 +985,10 @@ def deposit(b: Bot, item: str, n: int | None=None, *, storehouse: str | None = N
 
             picked = bool(is_eq and menus.choose_at(b, top, loc[0], loc[1]))
             if picked:
-                b.sleep(0.005)
+                if hasattr(b, "wait_menu_change"):
+                    b.wait_menu_change(top, seconds=0.5)
+                else:
+                    b.sleep(0.05)
                 put_count += 1
                 curr_have -= 1
                 consecutive_fails = 0
@@ -1425,7 +1462,7 @@ def breakdown(b: Bot, item: str | None = None, n: int | None = None) -> int:
             opened_sec = True
             for sec in BREAKDOWN_SECTIONS:
                 if b.find_entry(top, sec) is not None:
-                    opened_sec = open_section(b, sec)
+                    opened_sec = open_section(b, sec, timeout=1.2)
                     d = b.dialog()
                     top = d.get("top") or {}
                     break
@@ -1464,7 +1501,7 @@ def breakdown(b: Bot, item: str | None = None, n: int | None = None) -> int:
 
             if menus.choose_at(b, top, where[0], where[1]):
                 if hasattr(b, "wait_menu_change"):
-                    b.wait_menu_change(top, seconds=0.25, depth=max(1, int(d.get("open") or 1)))
+                    b.wait_menu_change(top, seconds=0.35, depth=max(1, int(d.get("open") or 1)))
                 chosen = target_entry
             else:
                 chosen = b.choose(target_pattern)
@@ -1477,9 +1514,9 @@ def breakdown(b: Bot, item: str | None = None, n: int | None = None) -> int:
             # Handle confirmation popups:
             # 1 popup for normal gear ("Are you sure...").
             # 2 popups for refined/enhanced gear ("Please reconfirm...").
-            for _conf in range(3):
+            for _conf in range(4):
                 if _conf > 0:
-                    b.sleep(0.015)
+                    b.sleep(0.02)
                 d_conf = b.dialog()
                 if not d_conf.get("open") or not d_conf.get("top"):
                     break
@@ -1488,7 +1525,7 @@ def breakdown(b: Bot, item: str | None = None, n: int | None = None) -> int:
                 if c_loc is not None:
                     if menus.choose_at(b, top_conf, c_loc[0], c_loc[1]):
                         if hasattr(b, "wait_menu_change"):
-                            b.wait_menu_change(top_conf, seconds=0.12, depth=max(1, int(d_conf.get("open") or 1)))
+                            b.wait_menu_change(top_conf, seconds=0.25, depth=max(1, int(d_conf.get("open") or 1)))
                     else:
                         b.choose(CONFIRM)
                 else:

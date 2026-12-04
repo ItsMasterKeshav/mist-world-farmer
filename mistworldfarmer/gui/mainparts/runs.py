@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Any
 
@@ -86,7 +87,6 @@ def run_text_and_profile(item: Item, profile: str | None) -> tuple[str | None, s
             matches = [known for known, em in settings.automatic_login_profiles()
                        if target.casefold() == em.casefold()]
         if not matches:
-            import re
             m_srv = re.search(r'^\s*set\s+(?:server_name|server)\s*=\s*["\']?([^"\'\r\n]+)["\']?', text, re.MULTILINE | re.IGNORECASE)
             srv_code = ("S1" if "s1" in m_srv.group(1).lower() else "S2") if m_srv else None
             if srv_code:
@@ -101,12 +101,17 @@ def run_text_and_profile(item: Item, profile: str | None) -> tuple[str | None, s
             if target.casefold() in (profile.casefold(), settings.profile_display(profile).casefold(), settings.profile_name(profile).casefold()):
                 matches = [profile]
         if not matches:
+            has_email = bool(re.search(r'^\s*set\s+account_email\s*=\s*["\']([^"\']+)["\']', text, re.MULTILINE | re.IGNORECASE))
+            has_server = bool(re.search(r'^\s*set\s+(?:server_name|server)\s*=\s*["\']?([^"\'\r\n]+)["\']?', text, re.MULTILINE | re.IGNORECASE))
+            if has_email and has_server:
+                matches = [target]
+        if not matches:
             return None, None, _("The script's login character is not a known saved character: {name}", name=target)
         if profile and profile in matches:
             target = profile
         else:
             target = matches[0]
-    if profile and target and not settings.same_character(profile, target):
+    if profile and target and not settings.same_character(profile, target) and not settings.is_profile_of(profile, target):
         return None, None, _("The scheduled character and the script's login character are different.")
     return text, profile or target, None
 

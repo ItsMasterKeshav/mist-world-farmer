@@ -671,6 +671,15 @@ def test_login_is_a_first_line_directive() -> None:
     assert S.check('repeat 2\nswitch_character "Hero - S2"\nfarm minutes=5\nend') is None
 
 
+def test_login_target_does_not_replace_unknown_character_with_other_account_character(monkeypatch: pytest.MonkeyPatch) -> None:
+    from mistworldfarmer import settings
+    monkeypatch.setattr(settings, "profiles", lambda: ["asta--S2--4118"])
+    monkeypatch.setattr(settings, "automatic_login_profiles", lambda: [("asta--S2--4118", "user@example.com")])
+    script_text = 'set account_email = "user@example.com"\nset enhancer_char = "nnatsu"\nlogin "nnatsu"\n'
+    assert S.login_target(script_text) == "nnatsu"
+    assert S.login_target('set account_email = "user@example.com"\nlogin "user@example.com"\n') == settings.profile_display("asta--S2--4118")
+
+
 def test_check_reports_the_offending_line() -> None:
     msg = S.check("wait 1\nwait two")
     assert msg and "line 2" in msg

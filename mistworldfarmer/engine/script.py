@@ -177,7 +177,7 @@ _BIN: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Div: lambda a, b: a / b, ast.FloorDiv: lambda a, b: a // b, ast.Mod: operator.mod}
 _CMP: dict[type[ast.cmpop], Callable[[Any, Any], Any]] = {ast.Lt: operator.lt, ast.LtE: operator.le, ast.Gt: operator.gt, ast.GtE: operator.ge,
         ast.Eq: operator.eq, ast.NotEq: operator.ne}
-FUNCTIONS = ("bag", "bag_refined", "bag_unrefined", "storehouse", "storehouse_count", "random", "min", "max", "abs", "round", "int", "default_weapon", "near")
+FUNCTIONS = ("bag", "bag_refined", "bag_unrefined", "bag_at_level", "storehouse", "storehouse_count", "random", "min", "max", "abs", "round", "int", "default_weapon", "near")
 
 # Scripts are player-written files: bound what one can make the app allocate. These are far above
 # any real script (a few dozen lines, a handful of nested blocks, short expressions) and keep a
@@ -1362,6 +1362,39 @@ class Runner:
                             tot += int(r.get("count") or 0)
             return tot
 
+        def bag_at_level(item: str, level: Any = 5) -> int:
+            want = str(item).strip().lower()
+            want_pat = r"\s+".join(re.escape(w) for w in want.split())
+            rx_want = re.compile(want_pat, re.I)
+            try:
+                target_lv = int(level)
+            except (ValueError, TypeError):
+                target_lv = 5
+
+            def _item_level(r: dict[str, Any], name: str) -> int:
+                p_val = r.get("p")
+                if isinstance(p_val, int) and not isinstance(p_val, bool) and p_val > 0:
+                    return p_val
+                m = re.search(r"\+(\d+)", name) or re.search(r"enhancement\s+level:\s*(\d+)", name, re.I)
+                return int(m.group(1)) if m else 0
+
+            tot = 0
+            eq_rows = self.bot.a.json("mem equipment")
+            if jsonio.is_array(eq_rows):
+                for r in eq_rows:
+                    if jsonio.is_object(r) and int(r.get("equipped") or 0) <= 0:
+                        name = str(r.get("name") or "")
+                        if rx_want.search(name) and _item_level(r, name) >= target_lv:
+                            tot += max(1, int(r.get("count") or 1))
+            bag_rows = self.bot.a.json("mem bag")
+            if jsonio.is_array(bag_rows):
+                for r in bag_rows:
+                    if jsonio.is_object(r):
+                        name = str(r.get("name") or "")
+                        if rx_want.search(name) and _item_level(r, name) >= target_lv:
+                            tot += int(r.get("count") or 0)
+            return tot
+
         def rand(a: float, b: float) -> int:
             return random.randint(int(a), int(b))
 
@@ -1391,6 +1424,7 @@ class Runner:
             "bag": bag,
             "bag_refined": bag_refined,
             "bag_unrefined": bag_unrefined,
+            "bag_at_level": bag_at_level,
             "storehouse": storehouse_count,
             "storehouse_count": storehouse_count,
             "random": rand,
@@ -1881,17 +1915,7 @@ class Runner:
 
     def _do_transfer(self, node: Node, b: Bot, o: dict[str, Any]):
         with stats.doing(b, "transfer"):
-            answer = transfer.run(b, o["what"])
-        cfg = transfer.load_settings()
-        if cfg.get("payer") and cfg.get("receiver"):
-            st = transfer.load_state(transfer.pair_key(cfg["payer"], cfg["receiver"]))
-            if o["what"] == "give":
-                self.vars["transfer_store_full"] = 1 if ("Soul Storehouse is full" in (answer or "") and st.receiving()) else 0
-            over = bool(st.over and not st.receiving())
-            if o["what"] == "take" and self.vars.get("transfer_store_full") and st.pieces > 0:
-                over = False
-                self.vars["transfer_store_full"] = 0
-            self.vars["transfer_over"] = 1 if over else 0
+            transfer.run(b, o["what"])
 
     def _do_visit(self, node: Node, b: Bot, o: dict[str, Any]):
         w = o["what"]
@@ -2222,7 +2246,7 @@ def _resolve_script_target(target: str | None, text: str) -> str | None:
                 )]
                 if matched_for_email:
                     target = settings.profile_display(matched_for_email[0])
-                else:
+                elif not target or target == email_cand:
                     target = settings.profile_display(known[0])
         except Exception:
             pass

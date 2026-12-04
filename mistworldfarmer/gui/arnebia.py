@@ -8,7 +8,7 @@ from typing import Any
 import wx
 
 from .. import paths, settings
-from ..engine import plan as plans, transfer
+from ..engine import plan as plans
 from ..i18n import _
 from ..knowledge import DEFAULT_WEAPONS
 from .common import Dialog, group, info, ok_cancel
@@ -190,15 +190,6 @@ def save_settings(path: str, cfg: dict[str, Any]) -> None:
             text = f.read()
     except Exception:
         return
-
-    if "transfer give" not in text:
-        tmpl = _template_path()
-        if tmpl is not None and os.path.isfile(tmpl):
-            try:
-                with open(tmpl, "r", encoding="utf-8") as tf:
-                    text = tf.read()
-            except Exception:
-                pass
 
     for key, val in cfg.items():
         if isinstance(val, str):
@@ -579,51 +570,9 @@ class ArnebiaTransferDialog(Dialog):
             "gang_name": self.gang_name.GetValue().strip(),
         }
 
-    def _resolve_profile_key(self, char_name: str, srv_val: str) -> str:
-        clean = _clean_char_name(char_name)
-        if not clean:
-            return ""
-        for prof in settings.profiles():
-            if settings.profile_name(prof).casefold() == clean.casefold() and settings.profile_server(prof) == srv_val:
-                return prof
-        for prof in settings.profiles():
-            if settings.profile_name(prof).casefold() == clean.casefold():
-                return prof
-        return f"{clean} - {srv_val}" if srv_val else clean
-
-    def _sync_transfer_settings(self, cfg: dict[str, Any]) -> None:
-        srv_val = str(cfg.get("server") or "S2").strip().upper()
-        payer = self._resolve_profile_key(str(cfg.get("enhancer_char") or ""), srv_val)
-        receiver = self._resolve_profile_key(str(cfg.get("breaker_char") or ""), srv_val)
-        weapon = str(cfg.get("target_weapon") or "").strip().casefold()
-        gear_type = 0
-        for g in transfer.catalog():
-            if g.name.casefold() == weapon:
-                gear_type = g.type
-                break
-        where = str(cfg.get("enhance_where") or "gang")
-        gang_name = str(cfg.get("gang_name") or "").strip()
-        if where == "city":
-            loc = "city"
-        elif where == "other_gang" and gang_name:
-            loc = f"gang:{gang_name}"
-        else:
-            loc = "gang"
-        transfer.save_settings({
-            "payer": payer,
-            "receiver": receiver,
-            "gear": gear_type,
-            "target": int(cfg.get("enhance_up_to") or 5),
-            "reserve": int(cfg.get("keep_arnebia") or 0),
-            "per_lap": min(transfer.PER_LAP_MOST, max(1, int(cfg.get("weapon_count") or 10))),
-            "payer_where": loc,
-            "receiver_where": loc,
-        })
-
     def save(self) -> None:
         new_cfg = self.collect()
         save_settings(self.path, new_cfg)
-        self._sync_transfer_settings(new_cfg)
         for base in ("Uncle Farmer", "uncle-farmer", ".."):
             alt = os.path.join(base, "scripts", "arnebia_transfer.mwf")
             if os.path.isfile(alt) and os.path.abspath(alt) != os.path.abspath(self.path):
