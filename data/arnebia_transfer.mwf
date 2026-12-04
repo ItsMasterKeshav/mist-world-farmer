@@ -1,0 +1,337 @@
+# ============================================================
+# Arnebia Transfer Script: Smart Multi-Class & Level Support
+# Enhancer Character <-> Breaker Character
+# ============================================================
+
+# ----------------- CONFIGURATION SETTINGS -----------------
+# Saved account email:
+set account_email = ""
+
+# Game Server ("S2" = Server 2, "S1" = Server 1):
+set server = "S2"
+
+# Connection Line ("direct" = Direct Connection, "relay" = Relay Connection):
+set relay_type = "direct"
+
+# Full server identifier for connection:
+set server_name = "S2"
+
+# Enhancer character name (buys, crafts, enhances & stores):
+set enhancer_char = ""
+
+# Breaker character name (withdraws from storage & breaks):
+set breaker_char = ""
+
+# Equipment level (15, 30, 45, 60, 70, 80, 90, 100):
+set gear_level = 30
+
+# Character class ("auto", "Hunter", "Warrior", "Mage", "Orc", "Assassin", "Elf", "Priest", "Witcher"):
+set character_class = "auto"
+
+# Target weapon name (auto-determined by level & class or custom):
+set target_weapon = "Bow of chaser"
+
+# Weapon Enhance Crystal level corresponding to gear level (15->1, 30->2, etc.):
+set crystal_level = 2
+
+# Kitne weapons khareedne hain har round me:
+set weapon_count = 10
+
+# Kitne Weapon Enhance Crystal Shards khareedne hain har round me:
+set shard_count = 200
+
+# Enhance equipment up to level:
+set enhance_up_to = 5
+
+# Enhance & Crystal Crafting location: "gang" (My Gang), "other_gang" (Another Gang), ya "city" (City)
+set enhance_where = "other_gang"
+
+# Another gang number or name (agar enhance_where "other_gang" hai):
+set gang_name = "2"
+
+# Total Arnebia budget to spend across rounds (0 = unlimited):
+set spend_arnebia = 0
+
+# Minimum Arnebia reserve to keep on Enhancer:
+set keep_arnebia = 20000
+
+# Total slots to fill in Soul Storehouse before switching to Breaker:
+set target_storehouse_slots = 30
+# ----------------------------------------------------------
+
+login ""
+
+set current_round = 0
+set initial_arnebia = -1
+
+repeat
+  # --- STEP 1: ENHANCER (Buy, Craft, Enhance & Fill Soul Storehouse) ---
+  switch_character "{enhancer_char}"
+  say Enhancer {enhancer_char} logged in. Checking settings...
+
+  if character_class == "auto"
+    set detected_class = char_class
+    set target_weapon = default_weapon(gear_level, detected_class)
+    say Auto-detected class {detected_class}. Target weapon set to: {target_weapon}
+  end
+
+  # Determine crystal level from gear_level if not explicitly configured
+  if gear_level == 15
+    set crystal_level = 1
+  elif gear_level == 30
+    set crystal_level = 2
+  elif gear_level == 45
+    set crystal_level = 3
+  elif gear_level == 60
+    set crystal_level = 4
+  elif gear_level == 70
+    set crystal_level = 5
+  elif gear_level == 80
+    set crystal_level = 6
+  elif gear_level == 90
+    set crystal_level = 7
+  elif gear_level == 100
+    set crystal_level = 8
+  end
+
+  # Determine crystal item name according to crystal_level
+  if crystal_level == 1
+    set crystal_name = "Level 1 Weapon Enhance Crystal"
+  elif crystal_level == 2
+    set crystal_name = "Level 2 Weapon Enhance Crystal"
+  elif crystal_level == 3
+    set crystal_name = "Level 3 Weapon Enhance Crystal"
+  elif crystal_level == 4
+    set crystal_name = "Level 4 Weapon Enhance Crystal"
+  elif crystal_level == 5
+    set crystal_name = "Level 5 Weapon Enhance Crystal"
+  elif crystal_level == 6
+    set crystal_name = "Level 6 Weapon Enhance Crystal"
+  elif crystal_level == 7
+    set crystal_name = "Level 7 Weapon Enhance Crystal"
+  else
+    set crystal_name = "Level 8 Weapon Enhance Crystal"
+  end
+
+  say Enhancer active for {target_weapon} (Level {gear_level}) with {crystal_name}.
+  say Filling Soul Storehouse to {target_storehouse_slots} slots.
+
+  set current_arnebia = bag("arnebia")
+
+  if initial_arnebia < 0
+    set initial_arnebia = current_arnebia
+  end
+
+  set total_spent = initial_arnebia - current_arnebia
+
+  if spend_arnebia > 0 and total_spent >= spend_arnebia
+    say Total Arnebia spending budget reached ({total_spent} spent of {spend_arnebia}). Transfer complete!
+    break
+  end
+
+  if current_arnebia <= keep_arnebia
+    say Enhancer Arnebia reserve reached ({current_arnebia} remaining <= {keep_arnebia} keep reserve). Stopping transfer!
+    break
+  end
+
+  # 1. Pehle Bag scan karo: agar bag me pehle se weapons hain, unhe +5 karke Soul Storehouse me deposit karo
+  set existing_weapons = bag(target_weapon)
+  if existing_weapons > 0
+    say Found {existing_weapons} {target_weapon} in bag at startup. Ensuring all are +{enhance_up_to} before storing!
+    repeat
+      set current_crystals = bag(crystal_name)
+      if current_crystals <= 0
+        set current_shards = bag("Weapon Enhance Crystal Shard")
+        if current_shards <= 0
+          say Checking Ansible Space-Time Storehouse for Weapon Enhance Crystal Shards...
+          travel 1041
+          withdraw 200 "Weapon Enhance Crystal Shard" from="Ansible Space-Time Storehouse"
+          set current_shards = bag("Weapon Enhance Crystal Shard")
+        end
+
+        if current_shards <= 0
+          say Shards not in storehouse. Buying {shard_count} Weapon Enhance Crystal Shards from market!
+          travel 1041
+          buy shard_count "Weapon Enhance Crystal Shard"
+        end
+
+        say Crafting {crystal_name}...
+        make_crystals weapon crystal_level
+      end
+
+      enhance
+
+      if enhance_done
+        say Verified: all bag weapons are +{enhance_up_to}!
+        break
+      end
+    end
+
+    say Depositing verified +{enhance_up_to} weapons into Soul Storehouse first!
+    travel 1041
+    deposit "{target_weapon}" at="Soul Storehouse"
+  end
+
+  # 2. Soul Storehouse ko scan karo: kitne weapons already stored hain
+  say Scanning Soul Storehouse on Map 1041...
+  travel 1041
+  set current_in_storage = storehouse_count(target_weapon, "Soul Storehouse")
+  say Soul Storehouse currently holds {current_in_storage} of {target_storehouse_slots} weapons.
+
+  if storehouse_full or current_in_storage >= target_storehouse_slots
+    say Soul Storehouse is full ({current_in_storage} weapons stored). Ready for Breaker!
+    set stored_in_transfer = target_storehouse_slots
+  else
+    set stored_in_transfer = current_in_storage
+  end
+
+  # 3. Loop jab tak Soul Storehouse me target_storehouse_slots (30) weapons na bhar jayein ya storehouse full na ho jaye
+  repeat
+    if storehouse_full or stored_in_transfer >= target_storehouse_slots
+      say Soul Storehouse filled ({stored_in_transfer} of {target_storehouse_slots} slots). Switching to Breaker!
+      break
+    end
+
+    # Check budget / reserve
+    set current_arnebia = bag("arnebia")
+    if current_arnebia <= keep_arnebia
+      say Enhancer Arnebia reserve reached. Handing over to Breaker!
+      break
+    end
+
+    # Weapon Merchant Gordon (Map 1041) se weapons khareedo (sirf jitne kam hain)
+    set current_weapons = bag(target_weapon)
+    set needed_weapons = weapon_count - current_weapons
+    if needed_weapons > 0
+      travel 1041
+      buy needed_weapons "{target_weapon}"
+    end
+
+    # Crystals & Enhance loop: jab tak sabhi weapons +enhance_up_to na ho jayein, crystals banao aur enhance karo!
+    repeat
+      # Crystals check: jab tak bag me crystals 0 na ho jayein, shard lene mat jao!
+      # Sirf jab 0 crystals bachein, tabhi storehouse ya market se shard lekar crystals craft karo.
+      set current_crystals = bag(crystal_name)
+      if current_crystals <= 0
+        set current_shards = bag("Weapon Enhance Crystal Shard")
+        if current_shards <= 0
+          say Checking Ansible Space-Time Storehouse for Weapon Enhance Crystal Shards...
+          travel 1041
+          withdraw 200 "Weapon Enhance Crystal Shard" from="Ansible Space-Time Storehouse"
+          set current_shards = bag("Weapon Enhance Crystal Shard")
+        end
+
+        if current_shards <= 0
+          say Shards not in storehouse. Buying {shard_count} Weapon Enhance Crystal Shards from market!
+          travel 1041
+          buy shard_count "Weapon Enhance Crystal Shard"
+        end
+
+        say Crafting {crystal_name}...
+        make_crystals weapon crystal_level
+      end
+
+      # Bot ka built-in Equipment Enhancer chalao (batch ke sabhi weapons ko enhance_up_to tak enhance karega)
+      enhance
+
+      # Check karo: kya sabhi weapons +enhance_up_to ho gaye hain?
+      if enhance_done
+        say All weapons in batch enhanced to +{enhance_up_to}!
+        break
+      end
+    end
+
+    # Enhanced +enhance_up_to weapons ko Soul Storehouse me deposit karo
+    travel 1041
+    deposit "{target_weapon}" at="Soul Storehouse"
+    set stored_in_transfer = stored_in_transfer + last_deposited
+    say Deposited {last_deposited} weapons into Soul Storehouse. Total stored this cycle: {stored_in_transfer} of {target_storehouse_slots}.
+
+    # Agar target slots bhar gaye ya storehouse full ho gaya to Breaker par switch karo
+    if storehouse_full or stored_in_transfer >= target_storehouse_slots
+      say Soul Storehouse target reached ({stored_in_transfer} of {target_storehouse_slots} weapons). Switching to Breaker immediately!
+      break
+    end
+  end
+
+  # --- STEP 2: BREAKER (Withdraw from Soul Storehouse, Break at Blacksmith, Deposit Shards to Ansible Storehouse) ---
+  switch_character "{breaker_char}"
+  say Breaker {breaker_char} logged in. Starting weapon breakdown and transfer.
+
+  # 1. Pehle Breaker ka Bag scan karo: agar bag me pehle se weapons hain, direct Blacksmith jakar todo!
+  set initial_bag_weapons = bag(target_weapon)
+  if initial_bag_weapons > 0
+    say Breaker bag already has {initial_bag_weapons} {target_weapon}. Breaking down at Blacksmith first!
+    travel 1041
+    breakdown "{target_weapon}"
+    say Bag weapons broken down at Blacksmith.
+    set initial_shards = bag("Weapon Enhance Crystal Shard")
+    if initial_shards > 0
+      say Depositing {initial_shards} crystal shards into Ansible Space-Time Storehouse.
+      travel 1041
+      deposit initial_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+    end
+  end
+
+  # 2. Ab Soul Storehouse ko scan karo: kya Soul Storehouse me weapons hain?
+  travel 1041
+  set remaining_in_storage = storehouse_count(target_weapon, "Soul Storehouse")
+  say Soul Storehouse currently holds {remaining_in_storage} {target_weapon} for {breaker_char}.
+
+  if remaining_in_storage > 0
+    repeat
+      # Soul Storehouse se weapons withdraw karo (up to 30 or available bag capacity)
+      travel 1041
+      withdraw 30 "{target_weapon}" from="Soul Storehouse"
+      set weapons_withdrawn = last_withdrawn
+
+      set weapons_to_break = bag(target_weapon)
+      if weapons_to_break > 0
+        say Withdrew {weapons_to_break} {target_weapon}. Breaking down at Blacksmith!
+        travel 1041
+        breakdown "{target_weapon}"
+        say Weapons broken down at Blacksmith.
+      end
+
+      # Weapon Enhance Crystal Shards ko Breaker ke character storehouse (Ansible Space-Time Storehouse) me deposit karo
+      set current_shards = bag("Weapon Enhance Crystal Shard")
+      if current_shards > 0
+        say Depositing {current_shards} shards into Ansible Space-Time Storehouse.
+        travel 1041
+        deposit current_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+      end
+
+      # Soul Storehouse ko scan karo: kya Soul Storehouse me abhi bhi weapons bache hain?
+      travel 1041
+      set remaining_in_storage = storehouse_count(target_weapon, "Soul Storehouse")
+      set remaining_in_bag = bag(target_weapon)
+
+      if remaining_in_storage <= 0 and remaining_in_bag <= 0 and weapons_withdrawn <= 0
+        say Soul Storehouse is completely empty and all weapons broken down!
+        break
+      end
+
+      say Soul Storehouse still has {remaining_in_storage} weapons remaining. Continuing withdrawal!
+    end
+  else
+    say Soul Storehouse has no weapons to withdraw.
+  end
+
+  # Safety check 1: agar bag me koi weapon tootne se bacha ho
+  set leftover_breaker_weapons = bag(target_weapon)
+  if leftover_breaker_weapons > 0
+    breakdown "{target_weapon}"
+  end
+
+  # Safety check 2: agar bag me koi shard bacha ho to Ansible Space-Time Storehouse me dal do
+  set leftover_breaker_shards = bag("Weapon Enhance Crystal Shard")
+  if leftover_breaker_shards > 0
+    travel 1041
+    deposit leftover_breaker_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+  end
+
+  say Breaker finished all breaking and storing. Handing back over to Enhancer!
+
+  set current_round = current_round + 1
+  say Cycle {current_round} complete. Arnebia collected!
+end

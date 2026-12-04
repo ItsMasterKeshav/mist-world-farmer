@@ -7,7 +7,7 @@ import re
 from typing import Any
 import wx
 
-from .. import settings
+from .. import paths, settings
 from ..engine import plan as plans
 from ..i18n import _
 from ..knowledge import DEFAULT_WEAPONS
@@ -71,19 +71,29 @@ LEVEL_TO_CRYSTAL: dict[int, int] = {
 }
 
 
+def _template_path() -> str | None:
+    bundled = os.path.join(paths.DATA, "arnebia_transfer.mwf")
+    if os.path.isfile(bundled):
+        return bundled
+    alt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scripts", "arnebia_transfer.mwf")
+    if os.path.isfile(alt):
+        return alt
+    return None
+
+
 def script_file_path() -> str:
     path = plans.script_path("arnebia_transfer")
     if os.path.isfile(path):
         return path
-    alt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scripts", "arnebia_transfer.mwf")
-    if os.path.isfile(alt):
+    tmpl = _template_path()
+    if tmpl is not None:
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(alt, "r", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
+            with open(tmpl, "r", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
                 dst.write(src.read())
             return path
         except Exception:
-            return alt
+            return tmpl
     return path
 
 
@@ -166,16 +176,15 @@ def load_settings(path: str) -> dict[str, Any]:
 
 def save_settings(path: str, cfg: dict[str, Any]) -> None:
     if not os.path.isfile(path):
-        alt = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "scripts", "arnebia_transfer.mwf")
-        if os.path.isfile(alt) and os.path.abspath(alt) != os.path.abspath(path):
-            try:
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(alt, "r", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
-                    dst.write(src.read())
-            except Exception:
-                return
+        tmpl = _template_path()
+        if tmpl is not None and os.path.abspath(tmpl) != os.path.abspath(path):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(tmpl, "r", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
+                dst.write(src.read())
         else:
-            return
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("")
     try:
         with open(path, "r", encoding="utf-8") as f:
             text = f.read()
@@ -379,20 +388,15 @@ class ArnebiaTransferDialog(Dialog):
                 for ch in chars:
                     self.enhancer_char.Append(ch)
                     self.breaker_char.Append(ch)
-                if current_enhancer and (
-                    any(current_enhancer.casefold() == c.casefold() for c in chars)
-                    or self.enhancer_char.FindFocus() is self.enhancer_char
-                ):
+                if current_enhancer:
                     self.enhancer_char.ChangeValue(current_enhancer)
                 else:
                     self.enhancer_char.ChangeValue(chars[0])
-                if current_breaker and any(current_breaker.casefold() == c.casefold() for c in chars):
+                if current_breaker:
                     self.breaker_char.ChangeValue(current_breaker)
                 elif len(chars) > 1:
                     other = next((c for c in chars if c.casefold() != self.enhancer_char.GetValue().strip().casefold()), chars[1])
                     self.breaker_char.ChangeValue(other)
-                elif current_breaker:
-                    self.breaker_char.ChangeValue(current_breaker)
         evt.Skip()
 
     def on_enhancer_char_changed(self, evt: wx.Event) -> None:
