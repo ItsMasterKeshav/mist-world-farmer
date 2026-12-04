@@ -117,6 +117,7 @@ repeat
   say Filling Soul Storehouse to {target_storehouse_slots} slots.
 
   set current_arnebia = bag("arnebia")
+  set enhancer_out_of_budget = 0
 
   if initial_arnebia < 0
     set initial_arnebia = current_arnebia
@@ -130,8 +131,8 @@ repeat
   end
 
   if current_arnebia <= keep_arnebia
-    say Enhancer Arnebia reserve reached ({current_arnebia} remaining <= {keep_arnebia} keep reserve). Stopping transfer!
-    break
+    set enhancer_out_of_budget = 1
+    say Enhancer Arnebia reserve reached ({current_arnebia} remaining <= {keep_arnebia} keep reserve). Checking for remaining weapons to store and break!
   end
 
   # 1. Pehle Bag scan karo: kitne weapons +enhance_up_to ready hain aur kitne unfinished hain
@@ -142,40 +143,61 @@ repeat
     say Found {ready_weapons} +{enhance_up_to} {target_weapon} in bag at startup. Depositing into Soul Storehouse first!
     travel 1041
     deposit "{target_weapon}" at="Soul Storehouse"
-  elif unfinished_weapons > 0 and ready_weapons > 0
-    say Found {ready_weapons} +{enhance_up_to} and {unfinished_weapons} unfinished {target_weapon} in bag. Finishing enhance before storing!
-    repeat
-      set current_crystals = bag(crystal_name)
-      if current_crystals <= 0
-        set current_shards = bag("Weapon Enhance Crystal Shard")
-        if current_shards <= 0
-          say Checking Ansible Space-Time Storehouse for Weapon Enhance Crystal Shards...
-          travel 1041
-          withdraw 200 "Weapon Enhance Crystal Shard" from="Ansible Space-Time Storehouse"
+  elif unfinished_weapons > 0 and (ready_weapons > 0 or enhancer_out_of_budget == 1)
+    if enhancer_out_of_budget == 1
+      say Arnebia limit reached. Depositing {existing_weapons} bag weapons into Soul Storehouse for Breaker!
+      travel 1041
+      deposit "{target_weapon}" at="Soul Storehouse"
+    else
+      say Found {ready_weapons} +{enhance_up_to} and {unfinished_weapons} unfinished {target_weapon} in bag. Finishing enhance before storing!
+      repeat
+        set current_crystals = bag(crystal_name)
+        if current_crystals <= 0
           set current_shards = bag("Weapon Enhance Crystal Shard")
+          if current_shards <= 0
+            say Checking Ansible Space-Time Storehouse for Weapon Enhance Crystal Shards...
+            travel 1041
+            withdraw 200 "Weapon Enhance Crystal Shard" from="Ansible Space-Time Storehouse"
+            set current_shards = bag("Weapon Enhance Crystal Shard")
+          end
+
+          if current_shards <= 0
+            if bag("arnebia") <= keep_arnebia
+              set enhancer_out_of_budget = 1
+              say Enhancer Arnebia reserve reached before buying shards. Storing weapons for Breaker!
+              break
+            end
+            say Shards not in storehouse. Buying {shard_count} Weapon Enhance Crystal Shards from market!
+            travel 1041
+            buy shard_count "Weapon Enhance Crystal Shard"
+          end
+
+          say Crafting {crystal_name}...
+          make_crystals weapon crystal_level
+          if bag(crystal_name) <= 0
+            set enhancer_out_of_budget = 1
+            say Could not craft {crystal_name} (reserve or shards exhausted). Storing weapons for Breaker!
+            break
+          end
         end
 
-        if current_shards <= 0
-          say Shards not in storehouse. Buying {shard_count} Weapon Enhance Crystal Shards from market!
-          travel 1041
-          buy shard_count "Weapon Enhance Crystal Shard"
+        enhance
+
+        if enhance_done
+          say Verified: all bag weapons are +{enhance_up_to}!
+          break
         end
-
-        say Crafting {crystal_name}...
-        make_crystals weapon crystal_level
+        if enhance_result == "arnebia" or bag("arnebia") <= keep_arnebia
+          set enhancer_out_of_budget = 1
+          say Enhancer Arnebia reserve reached during enhance. Storing weapons for Breaker!
+          break
+        end
       end
 
-      enhance
-
-      if enhance_done
-        say Verified: all bag weapons are +{enhance_up_to}!
-        break
-      end
+      say Depositing weapons into Soul Storehouse first!
+      travel 1041
+      deposit "{target_weapon}" at="Soul Storehouse"
     end
-
-    say Depositing verified +{enhance_up_to} weapons into Soul Storehouse first!
-    travel 1041
-    deposit "{target_weapon}" at="Soul Storehouse"
   end
 
   # 2. Soul Storehouse ko scan karo: kitne weapons already stored hain
@@ -193,6 +215,11 @@ repeat
 
   # 3. Loop jab tak Soul Storehouse me target_storehouse_slots (30) weapons na bhar jayein ya storehouse full na ho jaye
   repeat
+    if enhancer_out_of_budget == 1
+      say Enhancer Arnebia reserve reached. Handing over to Breaker!
+      break
+    end
+
     if storehouse_full or stored_in_transfer >= target_storehouse_slots
       say Soul Storehouse filled ({stored_in_transfer} of {target_storehouse_slots} slots). Switching to Breaker!
       break
@@ -201,6 +228,7 @@ repeat
     # Check budget / reserve
     set current_arnebia = bag("arnebia")
     if current_arnebia <= keep_arnebia
+      set enhancer_out_of_budget = 1
       say Enhancer Arnebia reserve reached. Handing over to Breaker!
       break
     end
@@ -228,6 +256,11 @@ repeat
         end
 
         if current_shards <= 0
+          if bag("arnebia") <= keep_arnebia
+            set enhancer_out_of_budget = 1
+            say Enhancer Arnebia reserve reached before buying shards. Storing weapons and switching to Breaker!
+            break
+          end
           say Shards not in storehouse. Buying {shard_count} Weapon Enhance Crystal Shards from market!
           travel 1041
           buy shard_count "Weapon Enhance Crystal Shard"
@@ -235,6 +268,11 @@ repeat
 
         say Crafting {crystal_name}...
         make_crystals weapon crystal_level
+        if bag(crystal_name) <= 0
+          set enhancer_out_of_budget = 1
+          say Could not craft {crystal_name} (reserve or shards exhausted). Storing weapons and switching to Breaker!
+          break
+        end
       end
 
       # Bot ka built-in Equipment Enhancer chalao (batch ke sabhi weapons ko enhance_up_to tak enhance karega)
@@ -245,13 +283,25 @@ repeat
         say All weapons in batch enhanced to +{enhance_up_to}!
         break
       end
+      if enhance_result == "arnebia" or bag("arnebia") <= keep_arnebia
+        set enhancer_out_of_budget = 1
+        say Enhancer Arnebia reserve reached during enhance. Storing weapons and switching to Breaker!
+        break
+      end
     end
 
-    # Enhanced +enhance_up_to weapons ko Soul Storehouse me deposit karo
+    # Enhanced (and any remaining) weapons ko Soul Storehouse me deposit karo
     travel 1041
     deposit "{target_weapon}" at="Soul Storehouse"
     set stored_in_transfer = stored_in_transfer + last_deposited
     say Deposited {last_deposited} weapons into Soul Storehouse. Total stored this cycle: {stored_in_transfer} of {target_storehouse_slots}.
+
+    # Agar Arnebia limit/reserve hit ho gaya to Breaker par switch karo
+    if enhancer_out_of_budget == 1 or bag("arnebia") <= keep_arnebia
+      set enhancer_out_of_budget = 1
+      say Enhancer Arnebia reserve reached. Switching to Breaker to break remaining weapons!
+      break
+    end
 
     # Agar target slots bhar gaye ya storehouse full ho gaya to Breaker par switch karo
     if storehouse_full or stored_in_transfer >= target_storehouse_slots
@@ -340,4 +390,9 @@ repeat
 
   set current_round = current_round + 1
   say Cycle {current_round} complete. Arnebia collected!
+
+  if enhancer_out_of_budget == 1
+    say Enhancer Arnebia reserve reached and all remaining weapons broken. Arnebia transfer complete!
+    break
+  end
 end

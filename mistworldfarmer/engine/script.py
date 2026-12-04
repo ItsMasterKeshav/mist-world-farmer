@@ -1806,6 +1806,11 @@ class Runner:
             crafting.gem_maker(b, cfg, o.get("check", False))
 
     def _do_enhance(self, node: Node, b: Bot, o: dict[str, Any]):
+        if "keep_arnebia" in self.names():
+            try:
+                b.p["gem_keep_arnebia"] = int(self.names()["keep_arnebia"])
+            except (ValueError, TypeError):
+                pass
         cfg: dict[str, Any] = dict(b.p.get("enhancer") or {})
         if not cfg:
             cfg = {"items": ["Bow of chaser"], "up_to": 5}
