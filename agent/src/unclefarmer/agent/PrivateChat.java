@@ -5,9 +5,10 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.TreeMap;
 
 /**
  * Private messages for the bot: the ones that arrive, and sending one.
@@ -18,8 +19,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * from what we send instead (OUT op=25 `19 0b <to:4> <text>`), whether the player typed it in the
  * game or the bot sent it, so a conversation shows both sides. Kept in memory only.
  *
- * Names: id -> name of the players seen (their op=32 record) and of everyone in a private message,
- * so a message can go to a name; memory only, gone with the game.
+ * Names: id -> name of the players seen (their op=32 record), of everyone in a private message and
+ * of everyone who says something in a channel (GameChat), so a message can go to a name and one we
+ * send, which carries the id alone, can be shown with it. One server's at a time, memory only here:
+ * `players` gives them to the bot.
  *
  * Sending: what the game itself does when a private chat line is entered -- its static
  * `N.a(int channel, int target, String text)` (game.N in this build), which writes OUT op=25
@@ -33,8 +36,18 @@ final class PrivateChat {
     private static final int KEEP = 300;
 
     private static final List<Object[]> MESSAGES = new ArrayList<Object[]>();   // {seq, at, id, name, text, mine, voice}
-    private static final Map<Integer, String> NAMES = new ConcurrentHashMap<Integer, String>();
     private static final int NAMES_MOST = 5000;
+    /** id -> {name, its number in the order learnt}; past the most, the one not met for longest goes. */
+    private static final Map<Integer, Object[]> NAMES = new LinkedHashMap<Integer, Object[]>(256, 0.75f, true) {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, Object[]> eldest) {
+            return size() > NAMES_MOST;
+        }
+    };
+    private static long learnt;                // under NAMES' lock, as is the server
+    private static int server;                 // the server the names are from, 0 until known
     private static long seq;
 
     private static volatile Instrumentation inst;
@@ -79,9 +92,9 @@ final class PrivateChat {
             int to = Protocol.readInt(m, 2);
             String id = Voice.nameAfter(m, 5);
             if (to <= 0 || id == null) return;
-            String name = NAMES.get(Integer.valueOf(to));
+            String name = nameOf(to);
             synchronized (MESSAGES) {
-                MESSAGES.add(new Object[] {++seq, System.currentTimeMillis(), to, name == null ? "" : name, "",
+                MESSAGES.add(new Object[] {++seq, System.currentTimeMillis(), to, name, "",
                         Boolean.TRUE, id});
                 while (MESSAGES.size() > KEEP) MESSAGES.remove(0);
                 MESSAGES.notifyAll();
@@ -92,31 +105,98 @@ final class PrivateChat {
         int to = Protocol.readInt(m, 2);
         String text = new String(m, 6, m.length - 6, Protocol.UTF8).trim();
         if (to <= 0 || text.isEmpty()) return;
-        String name = NAMES.get(Integer.valueOf(to));
+        String name = nameOf(to);
         synchronized (MESSAGES) {
-            MESSAGES.add(new Object[] {++seq, System.currentTimeMillis(), to, name == null ? "" : name, text,
+            MESSAGES.add(new Object[] {++seq, System.currentTimeMillis(), to, name, text,
                     Boolean.TRUE, null});
             while (MESSAGES.size() > KEEP) MESSAGES.remove(0);
             MESSAGES.notifyAll();
         }
     }
 
-    /** A player's name, from their record or a message ("name,title,set," keeps only the name). */
+    /** A player's name, from their record or a message ("name,title,set," keeps only the name). The
+     *  last player seen with a name is the one who has it: an earlier one has changed theirs. */
     static void learn(int id, String raw) {
         if (id <= 0 || raw == null) return;
         String name = raw.split(",", 2)[0].trim();
         if (name.isEmpty() || name.length() > 24 || name.contains(" belongs to ")) return;
-        if (NAMES.size() > NAMES_MOST) NAMES.clear();
-        NAMES.put(Integer.valueOf(id), name);
+        if (name.indexOf('\uFFFD') >= 0) return;             // not text in the encoding it was read in
+        Integer key = Integer.valueOf(id);
+        synchronized (NAMES) {
+            Object[] old = NAMES.get(key);
+            if (old != null && name.equals(old[0])) return;
+            for (java.util.Iterator<Object[]> i = NAMES.values().iterator(); i.hasNext();) {
+                if (name.equals(i.next()[0])) i.remove();
+            }
+            NAMES.put(key, new Object[] {name, Long.valueOf(++learnt)});
+        }
     }
 
-    /** `idof <name>`: the id of a player seen or messaged this game, or 0. */
+    /** The name learnt for an id, or "". */
+    private static String nameOf(int id) {
+        synchronized (NAMES) {
+            Object[] e = NAMES.get(Integer.valueOf(id));
+            return e == null ? "" : (String) e[0];
+        }
+    }
+
+    /** A connection was opened, or a map entered, on this server (its number, 0 or less when it can't be read). Another
+     *  server's ids are other players: the names of the last one are forgotten. */
+    static void onServer(int number) {
+        if (number <= 0) return;
+        synchronized (NAMES) {
+            if (server > 0 && server != number) NAMES.clear();
+            server = number;
+        }
+    }
+
+    /**
+     * `players <after>`: the names learnt after number `after`, in that order:
+     * {"ok":true,"last":12,"server":1,"players":[[2001,"Kim"]]}; server 0 when it isn't known.
+     */
+    static String players(long after) {
+        TreeMap<Long, String> rows = new TreeMap<Long, String>();
+        long last;
+        int from;
+        synchronized (NAMES) {
+            last = learnt;
+            from = server;
+            if (learnt > after) {
+                for (Map.Entry<Integer, Object[]> e : NAMES.entrySet()) {
+                    Long n = (Long) e.getValue()[1];
+                    if (n > after) rows.put(n, "[" + e.getKey() + ",\"" + Protocol.jsonEscape((String) e.getValue()[0]) + "\"]");
+                }
+            }
+        }
+        StringBuilder sb = new StringBuilder("{\"ok\":true,\"last\":").append(last).append(",\"server\":").append(from)
+                .append(",\"players\":[");
+        boolean first = true;
+        for (String row : rows.values()) {
+            if (!first) sb.append(',');
+            first = false;
+            sb.append(row);
+        }
+        return sb.append("]}").toString();
+    }
+
+    /** `idof <name>`: the id of a player seen, heard or messaged this game, or 0. The same letters
+     *  first, then in any case; of several that differ only in case, the last one learnt. */
     static String idOf(String name) {
         String want = name.trim();
-        for (Map.Entry<Integer, String> e : NAMES.entrySet()) {
-            if (e.getValue().equalsIgnoreCase(want)) return String.valueOf(e.getKey());
+        int id = 0;
+        long best = -1;
+        synchronized (NAMES) {
+            for (Map.Entry<Integer, Object[]> e : NAMES.entrySet()) {
+                String has = (String) e.getValue()[0];
+                if (has.equals(want)) return String.valueOf(e.getKey());
+                long n = (Long) e.getValue()[1];
+                if (n > best && has.equalsIgnoreCase(want)) {
+                    best = n;
+                    id = e.getKey();
+                }
+            }
         }
-        return "0";
+        return String.valueOf(id);
     }
 
     /**

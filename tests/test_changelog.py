@@ -57,7 +57,7 @@ def test_successful_changelog_fetch_is_shared_until_it_expires(monkeypatch: pyte
 
     monkeypatch.setattr(updater, "_open", open_raw)
     assert updater.read_changelog() == updater.read_changelog() == HISTORY.strip()
-    url = "https://raw.githubusercontent.com/afnannasir/uncle-farmer/master/CHANGELOG.md"
+    url = "https://raw.githubusercontent.com/itskeshavmalhotra1-dev/mist-world-farmer/master/CHANGELOG.md"
     assert requests == [url]
     monkeypatch.setattr(updater, "_changelog_cache", (0.0, "expired"))
     assert updater.read_changelog() == HISTORY.strip()

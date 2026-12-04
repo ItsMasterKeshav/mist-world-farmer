@@ -60,7 +60,7 @@ from .. import atlas, dungeons, jsonio, knowledge
 from ..clock import clock_for
 from ..link import AgentError
 from ..i18n import N_, _
-from . import beasts, chores, combat, keyslots, pets, town, xpcard
+from . import beasts, chores, combat, keyslots, pets, restarts, town, xpcard
 from .bot import Bot, Respawned, Stopped
 from .botparts.base import potion_kind
 
@@ -103,7 +103,10 @@ CHASE = 90                # walking steps to chase a monster from the loop: farm
                           # caster 10-13% short in simulated visits (caveloops.py); the loop itself
                           # hardly matters with a monster nearly always that close
 ENTER = r"^\s*Enter the dungeon"
-LANDING = 10.0            # seconds the game has to move us in after "Enter the dungeon"
+LANDING = 10.0            # seconds the game has to move us in after "Enter the dungeon", at most
+LANDING_NO_MENU = 7.0     # ... and with no menu up: the move came 0.10-0.15 s after the menu closed
+                          # (three entries, measured live 2026-11-29), as on rides; 2 s more than a
+                          # ride is given, for a slower computer
 LANDING_LOOK = 0.1        # ... looked at this often: the timer runs from the landing
 PET_WAIT = 180.0          # seconds to wait at the door for the run's pet to be ready to come out
                           # (one put away comes back in about two minutes; one that died takes 10
@@ -337,7 +340,8 @@ def make_ready(b: Bot, cave: str, cfg: dict[str, Any]) -> None:
         pet came out;
       - the run's pet out (pet_ready);
       - the skills read, and a few looks at ourselves: long buffs up, HP and MP topped up;
-      - potions back on empty keys, a paused experience card running again;
+      - potions back on empty keys (a paused experience card is left alone: the game runs it
+        again by itself as we go in, and the walk to the door would spend it);
       - the cave's map and loop worked out.
     The target key can't be set here: talking to the entrance turns it to NPCs, so that is the
     one thing left for the first moment inside (a few hundredths of a second a press)."""
@@ -350,7 +354,7 @@ def make_ready(b: Bot, cave: str, cfg: dict[str, Any]) -> None:
         b.look_after()
         b.sleep(DOOR_LOOK)
     keyslots.refill(b)
-    xpcard.at_the_door(b)
+    xpcard.before_the_door(b)
     fl = wraith_floor(cave) if is_wraith(cave) else None
     mid = WRAITH_FLOORS[fl]["map"] if fl else (1801 if is_wraith(cave) else CAVES[cave]["map"])
     atlas.model(mid)
@@ -372,12 +376,16 @@ def landed(b: Bot, mid: int) -> bool:
     """After "Enter the dungeon": wait for the game to move us off map mid, looking ten times a
     second, and go on the moment the new map can be read. True once it has. Not the trips'
     wait_map_change: that one gives every new map a settling second, and here the timer runs
-    from the landing."""
-    end = b.clock.time() + LANDING
+    from the landing. A miss is told after LANDING_NO_MENU seconds once no menu is up, LANDING at
+    most while one still is."""
+    start = b.clock.time()
+    end = start + LANDING
     while b.clock.time() < end:
         if b.map_id() != mid:
             b.settled_map()
             return True
+        if b.clock.time() - start >= LANDING_NO_MENU and not b.dialog().get("open"):
+            return False
         b.sleep(LANDING_LOOK)
     return False
 
@@ -408,7 +416,11 @@ def enter(b: Bot, cave: str, cfg: dict[str, Any] | None = None) -> str:
         b.wait_dialog(3.0)
         mid = b.map_id()
         since = chores.said_mark(b)
-        if b.choose(ENTER) is None:
+        # A later try chooses with the keys (bot.choose keys): on one player's computer the
+        # direct choice was made and the game didn't let us in, three tries in a row. Only with
+        # the character's menu_keys_retry ticked (off by default).
+        if (b.choose(ENTER, keys=True) if n and b.p.get("menu_keys_retry", False)
+                else b.choose(ENTER)) is None:
             b.close_dialogs()
             b.log(_("{npc} offered no \"Enter the dungeon\"", npc=entry.get("npc") or cave), speak=True)
         else:
@@ -470,6 +482,9 @@ def hunt(b: Bot, cfg: dict[str, Any], cave: str) -> str:
         # The game is still moving us out (its end-of-dungeon report comes a moment after the
         # map changes): a hearthstone used then was spent and took us nowhere.
         b.sleep(SETTLE)
+    if b.map_id() != mid:
+        # out: the card isn't left running until the next trip or the end of the run
+        xpcard.left_dungeon(b, _("out of {cave}", cave=_(cave)))
     made = b.kills - kills
     minutes = max(1.0, (b.clock.time() - began) / 60.0)
     line = _("{cave}: {n} kills in {m} minutes", cave=cave, n=made, m=int(round(minutes)))
@@ -541,7 +556,7 @@ def _run_xp_cave(b: Bot, cfg: dict[str, Any], check_only: bool = False, cave: st
     if level and level < CAVES[picked]["level"]:
         b.log(_("{cave} needs level {n}", cave=_(picked), n=CAVES[picked]["level"]), speak=True)
         return []
-    if too_close_to_level(b, picked):
+    if too_close_to_level(b, picked) or (not check_only and before_restart(b, picked)):
         return []
     was = getattr(b, "pets_for_run", None)
     try:
@@ -572,6 +587,17 @@ def run(b: Bot, cfg: dict[str, Any], check_only: bool = False, cave: str | None 
         else:
             out.extend(_run_xp_cave(b, cfg, check_only, target))
     return out
+
+
+def before_restart(b: Bot, cave: str) -> bool:
+    """A cave isn't gone into shortly before the server restarts: the visit, the day's only one, would
+    end with it. True (and said) when it stays out."""
+    restarts.look(b)
+    at = restarts.soon(b)
+    if at is None:
+        return False
+    b.log(_("the server restarts at {time} - not going into {cave} now", time=restarts.hour(at), cave=_(cave)), speak=True)
+    return True
 
 
 def too_close_to_level(b: Bot, cave: str) -> bool:
