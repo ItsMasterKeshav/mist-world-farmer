@@ -17,7 +17,7 @@ import pytest
 from conftest import Clock, as_parts
 from test_farming_stats import Bot
 from test_stats import bag
-from unclefarmer import paths, stats
+from unclefarmer import knowledge, paths, stats
 
 POTION = "Large Red Potion"            # Apothecary Phillips sells it for 450 arnebia (knowledge.json)
 PET_POTION = "Pet Small Blue Potion"   # 120 arnebia there
@@ -71,6 +71,12 @@ def test_shop_prices_are_the_fixed_ones() -> None:
     assert prices[POTION.lower()] == 450 and prices[PET_POTION.lower()] == 120
     assert NO_PRICE.lower() not in prices and SHARD.lower() not in prices
     assert (Path(paths.DATA) / "knowledge.json").read_bytes() == before       # read, never written
+
+
+def test_every_price_the_buying_goes_by_is_an_expense_s() -> None:
+    prices = stats.shop_prices()
+    names = {n for goods in knowledge.shop_lists().values() for n in goods} | set(prices)
+    assert {n: prices.get(n) for n in names} == {n: knowledge.unit_price(n) for n in names}
 
 
 # ================================================================ one run
@@ -156,6 +162,20 @@ def test_an_earlier_run_s_own_restocking_is_found_by_its_start(tmp_path: Path) -
 def test_a_broken_restocking_line_costs_only_itself(tmp_path: Path, moved: object) -> None:
     got = saved(tmp_path, old(), dict(restock(), moved=moved))
     assert len(got) == 1 and stats.earnings(got[0]) == (5000, 0, 5000)
+
+
+@pytest.mark.parametrize("broken", [{"purchases": {"P": 5}}, {"purchases": [1]}, {"picked": [1]}, {"moved": [1]},
+                                    {"used": {"a": "x"}}, {"moved": {"sold": {"a": None}}}, {"by_map": {"x": {}}}])
+def test_a_broken_farming_line_costs_only_itself(tmp_path: Path, broken: dict[str, Any]) -> None:
+    got = saved(tmp_path, old(), dict(old(**broken), start="2026-11-21 10:00:00"))
+    assert len(got) == 1 and stats.report(stats.add_up(got), "x")
+
+
+def test_bytes_that_are_no_text_cost_only_their_line(tmp_path: Path) -> None:
+    saved(tmp_path, old())
+    with open(tmp_path / "Hero.jsonl", "ab") as f:
+        f.write(b'{"kind": \xff\xfe\n' + stdjson.dumps(dict(old(), start="2026-11-22 10:00:00")).encode() + b"\n")
+    assert len(stats.runs("Hero")) == 2
 
 
 def test_a_net_change_has_its_purchases_in_it_already(tmp_path: Path) -> None:

@@ -279,7 +279,8 @@ def is_shard(name: str) -> bool:
 
 def shop_prices() -> dict[str, int]:
     """{item (lower case): arnebia each} for every item a shop sells for arnebia. The game data's own
-    fixed prices: a shop menu's (the cheapest NPC selling it), else the item record's."""
+    fixed prices, as knowledge.unit_price takes them: an NPC's own menu (the cheapest one selling
+    it), else the list of its kind of town shop, else the item record's."""
     out: dict[str, int] = {}
     npcs: list[dict[str, Any]] = knowledge.data().get("npcs", [])
     for npc in npcs:
@@ -290,6 +291,10 @@ def shop_prices() -> dict[str, int]:
                 continue
             key = str(g.get("item") or "").strip().lower()
             if key and (key not in out or price < out[key]):
+                out[key] = price
+    for listed in knowledge.shop_lists().values():
+        for key, price in listed.items():
+            if key not in out and price > 0:
                 out[key] = price
     items: list[dict[str, Any]] = knowledge.data().get("items", [])
     for it in items:
@@ -861,15 +866,16 @@ def adopt_old_file(who: str) -> bool:
 def _merge(old: str, own: str) -> bool:
     """The old file's records ahead of the own file's (they are older), none twice; then the old
     file goes. A failure on the way leaves both whole (the own file is written to a copy first)."""
-    with open(old, encoding="utf-8-sig") as f:
+    # surrogateescape: bytes that aren't text are copied as they are
+    with open(old, encoding="utf-8-sig", errors="surrogateescape") as f:
         before = [line.rstrip("\n") + "\n" for line in f if line.strip()]
-    with open(own, encoding="utf-8-sig") as f:
+    with open(own, encoding="utf-8-sig", errors="surrogateescape") as f:
         after = [line.rstrip("\n") + "\n" for line in f if line.strip()]
     have = {line.strip() for line in after}
     added = [line for line in before if line.strip() not in have]
     if added:
         copy_path = own + ".merging"
-        with open(copy_path, "w", encoding="utf-8") as f:
+        with open(copy_path, "w", encoding="utf-8", errors="surrogateescape") as f:
             f.writelines(added + after)
             f.flush()
             os.fsync(f.fileno())
@@ -899,7 +905,8 @@ def runs(character: str, since: float | None = None, kind: str | None = FARMING,
     restocks: dict[str, dict[str, Any]] = {}       # a run's start -> what its own restocking bought
     try:
         # utf-8-sig: a byte order mark at the start made the first record unreadable, and it was lost
-        with open(_readable(character), encoding="utf-8-sig") as f:
+        # errors: a byte that isn't text spoils its own line only, not the whole history
+        with open(_readable(character), encoding="utf-8-sig", errors="replace") as f:
             for line in f:
                 r = _record(line)
                 if r is None:
@@ -954,9 +961,26 @@ def _record(line: str) -> Record | None:
     if not json.is_object(raw):
         return None
     try:
-        return upgrade(raw)
+        r = upgrade(raw)
     except (ValueError, AttributeError, TypeError):
         return None
+    return r if _sound(r) else None
+
+
+def _counts(v: object) -> bool:
+    """{name: number}, or nothing."""
+    return v is None or (json.is_object(v) and all(
+        isinstance(n, (int, float)) and not isinstance(n, bool) for n in v.values()))
+
+
+def _sound(r: Record) -> bool:
+    """The record's tables have the shape the reports read."""
+    return (all(_counts(r.get(k)) for k in ("shards", "items", "picked", "used"))
+            and all(r.get(k) is None or (json.is_object(r[k]) and all(json.is_object(v) and _counts(v) for v in r[k].values()))
+                    for k in ("moved", "purchases"))
+            and (r.get("by_map") is None or (json.is_object(r["by_map"])
+                                             and all(str(k).isdecimal() and json.is_object(v) and _counts(v.get("shards"))
+                                                     for k, v in r["by_map"].items()))))
 
 
 def start_time(r: Record) -> float | None:

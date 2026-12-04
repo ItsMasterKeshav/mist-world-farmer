@@ -750,6 +750,19 @@ def test_read_menus_makes_a_twin_of_a_silent_guard(monkeypatch: pytest.MonkeyPat
     assert n["menus"] == [] and n["same_as"] == "Guard@2,2"
 
 
+def test_a_full_survey_keeps_what_a_brief_one_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    page: dict[str, Any] = {"entries": [], "path": []}
+    rec = rec_with(5, {
+        "Guard@1,1": {"name": "Guard", "x": 1, "y": 1, "id": -1, "menus": [page], "brief": True},
+        "Guard@2,2": {"name": "Guard", "x": 2, "y": 2, "id": -2, "menus": [{"error": "no answer"}]}})
+    n = rec.data["npcs"]["Guard@1,1"]
+    monkeypatch.setattr(survey, "explore", stand_in(survey.explore, lambda b, rec, n, brief=False: [{"error": "out of reach"}]))
+    survey.read_menus(as_bot(Bot()), rec)                    # its silent namesake says nothing about it
+    assert n["menus"] == [page] and survey.unread(n)
+    survey.read_menus(as_bot(Bot()), rec)                    # missed twice: left with what it has
+    assert n["menus"] == [page] and not survey.unread(n)
+
+
 def test_read_menus_catches_one_odd_npc(monkeypatch: pytest.MonkeyPatch, allow_ignored_failures: None) -> None:
     rec = rec_with(5, {"Guard@1,1": {"name": "Guard", "x": 1, "y": 1, "id": -1, "menus": None}})
     bot = Bot()

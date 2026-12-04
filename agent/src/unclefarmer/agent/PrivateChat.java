@@ -140,7 +140,7 @@ final class PrivateChat {
         }
     }
 
-    /** A map was entered, on this server (its number, 0 or less when it can't be read). Another
+    /** A connection was opened, or a map entered, on this server (its number, 0 or less when it can't be read). Another
      *  server's ids are other players: the names of the last one are forgotten. */
     static void onServer(int number) {
         if (number <= 0) return;

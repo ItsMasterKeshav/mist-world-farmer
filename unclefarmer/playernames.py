@@ -37,7 +37,8 @@ class Store:
     from the window."""
 
     def __init__(self) -> None:
-        self.lock = threading.Lock()
+        self.lock = threading.Lock()                           # the names; never held while a file is read or written
+        self.loading = threading.Lock()                        # one reading of the file at a time
         self.saving = threading.Lock()                         # one save at a time
         self.names: dict[str, dict[int, tuple[str, str]]] = {}  # server -> id -> (name, the day last seen)
         self.owners: dict[str, dict[str, int]] = {}             # server -> name -> id
@@ -66,34 +67,6 @@ class Store:
         owners[name] = pid
         self.dirty = True
 
-    def _ready(self) -> bool:
-        """The file read, once. False while it can't be: nothing is then written over it."""
-        if self.loaded:
-            return True
-        if time.monotonic() < self.retry_at:
-            return False
-        path = self.path()
-        try:
-            got = jsonio.read(path, None)
-        except OSError:
-            self.retry_at = time.monotonic() + RETRY_EVERY
-            return False
-        except ValueError:
-            jsonio.copy_aside(path)          # not JSON: kept aside, a fresh file begun
-            got = None
-        if jsonio.is_object(got):
-            made = got.get("format")
-            if isinstance(made, int) and made > FORMAT:
-                self.locked_out = True
-            else:
-                self._take(got.get("servers"))
-        self.loaded = True
-        self.dirty = False
-        for server, pid, name, day in self.early:
-            self._put(server, pid, name, day)
-        self.early = []
-        return True
-
     def _take(self, servers: object) -> None:
         """The file's rows; one that isn't as we write it (edited by hand) is left out."""
         if not jsonio.is_object(servers):
@@ -114,12 +87,43 @@ class Store:
                     del self.owners[server][names.pop(pid)[0]]
 
     # ------------------------------------------------------------ for the others
+    def load(self) -> bool:
+        """The file read, once. False while it can't be: nothing is then written over it. A file
+        another program holds is waited for most of a second: never from the window's thread."""
+        with self.loading:
+            if self.loaded:
+                return True
+            if time.monotonic() < self.retry_at:
+                return False
+            path = self.path()
+            try:
+                got = jsonio.read(path, None)
+            except OSError:
+                self.retry_at = time.monotonic() + RETRY_EVERY
+                return False
+            except ValueError:
+                jsonio.copy_aside(path)          # not JSON: kept aside, a fresh file begun
+                got = None
+            with self.lock:
+                if jsonio.is_object(got):
+                    made = got.get("format")
+                    if isinstance(made, int) and made > FORMAT:
+                        self.locked_out = True
+                    else:
+                        self._take(got.get("servers"))
+                self.dirty = False
+                for server, pid, name, day in self.early:
+                    self._put(server, pid, name, day)
+                self.early = []
+                self.loaded = True
+            return True
+
     def name_of(self, server: str, pid: int) -> str:
-        """The last name seen for this id on this server, "" when there is none."""
+        """The last name seen for this id on this server, "" when there is none (or the file isn't
+        read yet: this never reads it, the window asks)."""
         if not server or pid <= 0:
             return ""
         with self.lock:
-            self._ready()
             return self.names.get(server, {}).get(pid, ("", ""))[0]
 
     def note(self, server: str, rows: Iterable[tuple[int, str]]) -> None:
@@ -127,10 +131,10 @@ class Store:
         if not server:
             return                           # an id without its server could be anyone's
         day = datetime.date.today().isoformat()
+        self.load()
         with self.lock:
-            ready = self._ready()
             for pid, name in rows:
-                if ready:
+                if self.loaded:
                     self._put(server, pid, name, day)
                 else:
                     self.early.append((server, pid, name, day))
@@ -142,9 +146,11 @@ class Store:
     def save(self) -> None:
         """Write what is new. A save that fails is tried again in SAVE_EVERY."""
         with self.saving:
+            self.saved_at = time.monotonic()
+            if not self.load():
+                return
             with self.lock:
-                self.saved_at = time.monotonic()
-                if not self._ready() or not self.dirty or self.locked_out:
+                if not self.dirty or self.locked_out:
                     return
                 self._trim()
                 data: dict[str, Any] = {
@@ -163,6 +169,10 @@ class Store:
 
 
 store = Store()
+
+
+def load() -> bool:
+    return store.load()
 
 
 def name_of(server: str, pid: int) -> str:

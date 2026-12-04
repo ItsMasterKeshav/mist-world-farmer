@@ -6081,6 +6081,11 @@ msgstr ""
 msgid "This character only"
 msgstr "Sirf yeh character"
 
+msgid ""
+"This conversation with {name} is on server {server}, not the one this game is on now: the same id is another player here."
+msgstr ""
+"{name} ke saath yeh conversation server {server} par hai, us par nahi jahan yeh game abhi hai: yahan wahi id kisi aur player ki hai."
+
 msgid "This copy"
 msgstr "Yeh copy"
 

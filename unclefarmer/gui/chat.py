@@ -358,10 +358,16 @@ class ChatFrame(wx.Frame):
         f = self.feed()
         convs: list[dict[str, Any]] = f.conversations() if f else []
         have = {c["key"] for c in convs}
+        if f and f.server:
+            for c in [c for c in self.started.values() if not c["server"]]:     # begun before the server was known
+                del self.started[c["key"]]
+                c["server"] = f.server
+                c["key"] = f.key(c["id"], server=f.server)
+                self.started[c["key"]] = c
         extra = [dict(c, lines=[]) for k, c in self.started.items() if k not in have]
         for c in extra:
             if f:
-                c["name"], c["kept"] = f.who(c["id"], c["name"])
+                c["name"], c["kept"] = f.who(c["id"], c["name"], c["server"])
         # the latest activity first: a message, or a chat just started here
         return sorted(extra + convs, key=lambda c: (-c["last"], -c.get("order", -1)))
 
@@ -369,6 +375,9 @@ class ChatFrame(wx.Frame):
         """The People list: one row per conversation, the latest first, with its new messages."""
         keep = select_key or self.peer_key()
         self.convs = self.conversations()
+        f = self.feed()
+        if keep and f and f.server and keep not in [c["key"] for c in self.convs]:
+            keep += "@" + f.server           # the same one, its server known since
         rows: list[str] = []
         for c in self.convs:
             n = self.pm_unread.get(c["key"], 0)
@@ -452,9 +461,9 @@ class ChatFrame(wx.Frame):
                             "or wait until they are in sight or message you.", name=who))
             return
         f.begin(pid, who)
-        key = "id:%d" % pid
+        key = f.key(pid, server=f.server)
         if key not in [c["key"] for c in self.conversations()]:
-            self.started[key] = {"key": key, "name": who, "id": pid, "last": time.time()}
+            self.started[key] = {"key": key, "name": who, "id": pid, "server": f.server, "last": time.time()}
         self.new_chat.SetValue("")
         self.refresh_people(select_key=key)
         self.pm_text.SetFocus()
@@ -533,9 +542,12 @@ class ChatFrame(wx.Frame):
 
     def send_private(self, f: chat.Feed, text: str) -> str | None:
         reply = self.replies.get(True)
-        c: dict[str, Any] | None = {"name": reply["peer"], "id": reply.get("peer_id")} if reply else self.peer()
+        c: dict[str, Any] | None = {"name": reply["peer"], "id": reply.get("peer_id"),
+                                    "server": reply.get("server", "")} if reply else self.peer()
         if c is None:
             return _("Pick someone in People, or type a name or id in New chat first.")
+        if f.elsewhere(c["server"]):
+            return self.other_server(c)
         to = c.get("id") or f.id_of(c["name"])
         if not to:
             return _("The game hasn't shown {name} yet, so their id isn't known: type their id instead, "
@@ -546,6 +558,10 @@ class ChatFrame(wx.Frame):
         m.send(to, c["name"], text, first=True)    # it shows here when the game sends it (the agent sees it go)
         return None
 
+    def other_server(self, c: dict[str, Any]) -> str:
+        return _("This conversation with {name} is on server {server}, not the one this game is on now: "
+                 "the same id is another player here.", name=c["name"], server=c["server"])
+
     # ---------------------------------------------------------------- voice messages
     def voice_target(self) -> VoiceTarget:
         """Where a voice message from this tab goes: ("pm", id, name) in a private chat, ("channel",
@@ -555,6 +571,8 @@ class ChatFrame(wx.Frame):
             c = self.peer()
             if c is None:
                 return None, _("Pick someone in People, or type a name or id in New chat first."), ""
+            if f and f.elsewhere(c["server"]):
+                return None, self.other_server(c), ""
             to = c.get("id") or (f.id_of(c["name"]) if f else None)
             if not to:
                 return None, _("The game hasn't shown {name} yet, so their id isn't known: type their id instead, "

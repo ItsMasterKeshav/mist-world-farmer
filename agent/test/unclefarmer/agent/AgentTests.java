@@ -48,6 +48,7 @@ public final class AgentTests {
         whoSaysSomethingIsLearnt();
         aNameBelongsToTheLastPlayerSeenWithIt();
         anotherServersNamesAreForgotten();
+        aChannelThatRefusesTheTapIsTriedLessOften();
         aNameColourIsTheOneTheGameSays();
         whatLiesOnTheGroundIsReadLikeItsBagRow();
         ourSpeedAndWalkAreRead();
@@ -289,6 +290,24 @@ public final class AgentTests {
         eq(PrivateChat.idOf("newname"), "9203", "else the last one learnt");
         PrivateChat.learn(9204, "Bad\uFFFDname");
         eq(PrivateChat.idOf("Bad\uFFFDname"), "0", "unreadable text is no name");
+    }
+
+    private static void aChannelThatRefusesTheTapIsTriedLessOften() {
+        ChannelHunter.Tries t = new ChannelHunter.Tries();
+        Object refusing = new Object();
+        long now = 1000000L;
+        for (int i = 0; i < ChannelHunter.Tries.AT_ONCE; i++) {
+            check(t.due(refusing, now), "a pipeline still being built: at the next look");
+            t.failed(refusing, now);
+            now += 50;
+        }
+        check(!t.due(refusing, now), "then not at every look");
+        check(t.due(new Object(), now), "another connection isn't held back");
+        check(t.due(refusing, now + ChannelHunter.Tries.THEN_EVERY_MS), "but never given up");
+        t.failed(refusing, now + ChannelHunter.Tries.THEN_EVERY_MS);
+        check(!t.due(refusing, now + ChannelHunter.Tries.THEN_EVERY_MS + 50), "and waited for again");
+        t.forgetClosed();
+        check(t.due(refusing, now), "a closed one is forgotten");
     }
 
     private static void anotherServersNamesAreForgotten() {

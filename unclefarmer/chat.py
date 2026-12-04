@@ -280,6 +280,9 @@ class Feed(threading.Thread):
                 self.known.clear()
                 self.begun.clear()
                 self.ids.clear()
+            else:                             # what came before the agent told it was said here
+                for line in list(self.buffers[PRIVATE]):
+                    line.setdefault("server", server)
             self.server = server
         players: list[Any] = got.get("players") or []
         rows: list[tuple[int, str]] = [(r[0], r[1]) for r in players
@@ -290,6 +293,7 @@ class Feed(threading.Thread):
                 del self.known[before]        # that player has another name now
             self.known[pid] = name
             self.ids[name.lower()] = pid
+        playernames.load()                    # here, not when the window asks for a name
         if rows:
             playernames.note(server, rows)
         playernames.save_if_due()
@@ -313,16 +317,24 @@ class Feed(threading.Thread):
         kept = playernames.name_of(server or self.server, pid)
         return (kept, True) if kept else (said or typed or (str(pid) if pid else "?"), False)
 
+    def elsewhere(self, server: str) -> bool:
+        """A conversation of another server than the one this game is on now: its id is someone else's here."""
+        return bool(server and self.server and server != self.server)
+
+    @staticmethod
+    def key(pid: int, name: str = "", server: str = "") -> str:
+        """One conversation per player and server: by the game's id when known, else by name."""
+        return ("id:%d" % pid if pid else "name:" + (name or "?").lower()) + ("@" + server if server else "")
+
     @staticmethod
     def peer_key(line: Line) -> str:
-        """One conversation per player: by the game's id when known, else by name."""
-        return "id:%d" % line["peer_id"] if line.get("peer_id") else "name:" + (line.get("peer") or "?").lower()
+        return Feed.key(line.get("peer_id") or 0, line.get("peer") or "", line.get("server") or "")
 
     def conversations(self) -> list[dict[str, Any]]:
-        """[{"key", "name", "id", "last", "lines", "kept"}] of every private conversation, the latest
+        """[{"key", "name", "id", "server", "last", "lines", "kept"}] of every private conversation, the latest
         first. kept: the name is an earlier session's (who)."""
         convs: dict[str, dict[str, Any]] = {}
-        for n, line in enumerate(self.buffers[PRIVATE]):
+        for n, line in enumerate(list(self.buffers[PRIVATE])):      # (a copy: the feed may add one meanwhile)
             k = self.peer_key(line)
             c = convs.setdefault(k, {"key": k, "name": line.get("peer") or "?", "id": line.get("peer_id") or 0,
                                      "last": 0.0, "lines": []})
@@ -355,7 +367,8 @@ class Feed(threading.Thread):
         who = who.strip()
         if who.isdigit():
             return int(who)
-        hit = self.ids.get(who.lower())
+        # the same letters first: another player's name may differ only in case
+        hit = next((pid for pid, name in list(self.known.items()) if name == who), None) or self.ids.get(who.lower())
         if hit:
             return hit
         try:

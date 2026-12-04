@@ -32,6 +32,7 @@ def again() -> None:
     """Uncle Farmer closed and opened again."""
     playernames.store.save()
     playernames.store = playernames.Store()
+    playernames.load()
 
 
 def file() -> str:
@@ -99,7 +100,25 @@ def test_another_server_s_ids_are_other_players() -> None:
     feed.note_names(shown((2001, "Kim"), (4242, "Other"), server=2))
     assert "sara" not in feed.ids and feed.server == "S2"
     assert feed.conversations()[0]["name"] == "Sara"      # written with on S1
+    to(feed, 4242, "hello")
+    here, there = feed.conversations()                    # two players, two conversations
+    assert (here["name"], here["server"], there["name"], there["server"]) == ("Other", "S2", "Sara", "S1")
+    assert feed.elsewhere(there["server"]) and not feed.elsewhere(here["server"])
     assert playernames.name_of("S1", 4242) == "Sara" and playernames.name_of("S2", 4242) == "Other"
+
+
+def test_what_was_said_before_the_server_was_known_was_said_here() -> None:
+    feed = chat.Feed(77)
+    to(feed, 4242)
+    feed.note_names(shown((4242, "Sara")))
+    to(feed, 4242, "again")
+    assert [(c["name"], len(c["lines"])) for c in feed.conversations()] == [("Sara", 2)]
+
+
+def test_a_name_that_differs_only_in_case_is_another_player() -> None:
+    feed = chat.Feed(77)
+    feed.note_names(shown((1001, "Bobby"), (1002, "bobby")))
+    assert feed.id_of("Bobby") == 1001 and feed.id_of("bobby") == 1002 and feed.id_of("BOBBY") == 1002
 
 
 def test_without_the_server_nothing_is_kept() -> None:
@@ -164,7 +183,8 @@ def test_the_file_is_never_in_a_report() -> None:
 
 def test_a_file_that_can_t_be_read_is_not_written_over(monkeypatch: pytest.MonkeyPatch) -> None:
     playernames.note("S1", [(2001, "Kim")])
-    again()
+    playernames.store.save()
+    playernames.store = playernames.Store()               # opened again, the file not read yet
     real = jsonio.read
 
     def busy(*_a: object, **_k: object) -> Any:
@@ -176,6 +196,7 @@ def test_a_file_that_can_t_be_read_is_not_written_over(monkeypatch: pytest.Monke
     assert playernames.name_of("S1", 2001) == ""
     monkeypatch.setattr(jsonio, "read", real)
     playernames.store.retry_at = 0.0
+    assert playernames.name_of("S1", 2001) == ""          # the window's question never reads the file
     again()                                               # read at last: both are there
     assert playernames.name_of("S1", 2001) == "Kim" and playernames.name_of("S1", 4242) == "Sara"
 
@@ -191,6 +212,7 @@ def test_a_broken_file_is_kept_aside() -> None:
 def test_rows_edited_by_hand_are_left_out() -> None:
     jsonio.save(file(), {"format": 1, "servers": {"S1": {"1": ["Kim", "2026-01-01"], "x": ["A", "b"], "2": "Ali",
                                                          "3": [5, "b"]}, "S2": []}})
+    assert playernames.load()
     assert [playernames.name_of("S1", n) for n in (1, 2, 3)] == ["Kim", "", ""]
 
 
@@ -253,10 +275,37 @@ def test_a_chat_begun_with_an_id_shows_the_name_when_it_comes(window: Any) -> No
     frame.show_conversation()
     feed.note_names(shown((4242, "Sara")))
     frame.names_learnt()
-    assert frame.people.GetStrings() == ["Sara", "2001"] and frame.peer_key() == "id:2001"
+    assert frame.people.GetStrings() == ["Sara", "2001"] and frame.peer_key() == "id:2001@S1"
     to(feed, 4242)
     frame.add(feed.buffer(chat.PRIVATE)[-1])
-    assert sorted(frame.people.GetStrings()) == ["2001", "Sara"] and frame.peer_key() == "id:2001"
+    assert sorted(frame.people.GetStrings()) == ["2001", "Sara"] and frame.peer_key() == "id:2001@S1"
+
+
+class Outbox:
+    ready = True
+
+    def __init__(self, sent: list[str]) -> None:
+        self.sent = sent
+
+    def send(self, to: int, name: str, text: str, first: bool = False) -> None:
+        self.sent.append(text)
+
+
+def test_nothing_is_sent_to_another_server_s_id(window: Any) -> None:
+    frame, feed = window
+    feed.note_names(shown((4242, "Sara")))
+    frame.new_chat.SetValue("4242")
+    frame.start_chat()
+    feed.note_names(shown((4242, "Other"), server=2))
+    frame.names_learnt()
+    assert frame.people.GetStrings() == ["Sara"]
+    sent: list[str] = []
+    frame.host.messengers[77] = Outbox(sent)
+    frame.nb.ChangeSelection(1)
+    frame.pm_text.SetValue("hi")
+    frame.send()
+    assert not sent and "server S1" in frame.host.notices[-1] and frame.pm_text.GetValue() == "hi"
+    assert frame.voice_target()[0] is None
 
 
 def test_a_kept_name_is_never_offered_for_a_new_chat(window: Any) -> None:

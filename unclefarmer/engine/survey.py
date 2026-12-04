@@ -533,16 +533,18 @@ def read_menus(b: Bot, rec: Record, redo: bool = False, brief: bool = False) -> 
         left.remove(n)
         if n.get("menus") is not None and not redo and retry(n):
             n["tries"] = n.get("tries", 1) + 1
+        before: list[dict[str, Any]] = n.get("menus") or []
+        had = any(not p.get("error") for p in before)      # it did answer, once
         if critter(n):
-            n["menus"], n["critter"] = [], True
+            n["menus"], n["critter"], n["brief"] = [], True, brief
             rec.save()
             continue
         # The town's guards all say nothing: once one of a name hasn't answered, the rest of
         # that name on this map are left (each costs three tries to talk).
-        twin = next((o for o in npcs.values()
-                     if o is not n and o["name"] == n["name"] and silent(o)), None)
+        twin = None if had else next((o for o in npcs.values()
+                                      if o is not n and o["name"] == n["name"] and silent(o)), None)
         if twin is not None:
-            n["menus"], n["same_as"] = [], rec.key(twin)
+            n["menus"], n["same_as"], n["brief"] = [], rec.key(twin), brief
             rec.save()
             continue
         b.log(_("reading {npc}'s menus", npc=n["name"]))
@@ -553,6 +555,12 @@ def read_menus(b: Bot, rec: Record, redo: bool = False, brief: bool = False) -> 
         except Exception as e:      # one odd NPC must not end the survey
             carry_on(e, "reading an NPC's menus")
             n["menus"] = [{"error": str(e)}]
+        if had and all(p.get("error") for p in n["menus"]):
+            # not reached this time: what it showed before stays, and it is tried once more at most
+            n["menus"], n["rereads"] = before, n.get("rereads", 0) + 1
+            n["brief"] = bool(n.get("brief")) and n["rereads"] < 2
+            rec.save()
+            continue
         n["read"] = time.strftime("%Y-%m-%d %H:%M")
         n["brief"] = brief
         rec.save()

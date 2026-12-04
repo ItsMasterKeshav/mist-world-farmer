@@ -57,9 +57,35 @@ final class ChannelHunter implements Runnable {
     private final Set<Field> roots = new LinkedHashSet<Field>();
     /** Shuts down what the game leaves running of each closed connection. */
     private final DeadLinks links = new DeadLinks();
+    private final Tries tries = new Tries();
     private Field currentRoot;
     private Class<?> channelClass;
     private int nodes;
+
+    /** Channels the tap couldn't be put into. A pipeline still being built is tried again at the next
+     *  looks; one that keeps refusing (another game version) only now and then: each try writes the
+     *  pipeline and the error to the log. */
+    static final class Tries {
+        static final int AT_ONCE = 5;
+        static final long THEN_EVERY_MS = 2000L;
+        private final Map<Object, long[]> failed = new IdentityHashMap<Object, long[]>();   // {times, the last}
+
+        boolean due(Object channel, long now) {
+            long[] f = failed.get(channel);
+            return f == null || f[0] < AT_ONCE || now - f[1] >= THEN_EVERY_MS;
+        }
+
+        void failed(Object channel, long now) {
+            long[] f = failed.get(channel);
+            failed.put(channel, new long[] {f == null ? 1 : f[0] + 1, now});
+        }
+
+        void forgetClosed() {
+            for (Iterator<Object> i = failed.keySet().iterator(); i.hasNext(); ) {
+                if (!DeadLinks.active(i.next())) i.remove();
+            }
+        }
+    }
 
     ChannelHunter(Instrumentation inst) {
         this.inst = inst;
@@ -130,6 +156,7 @@ final class ChannelHunter implements Runnable {
             }
         }
         links.reap(tapped, now);
+        tries.forgetClosed();
         open = new ArrayList<Object>(tapped);
         return live;
     }
@@ -239,10 +266,16 @@ final class ChannelHunter implements Runnable {
         if (!seen.add(o)) return;
 
         if (channelClass.isInstance(o)) {
-            if (!tapped.contains(o) && isActive(o) && attach(o)) {
+            long now = System.currentTimeMillis();
+            if (tapped.contains(o) || !isActive(o) || !tries.due(o, now)) return;
+            // before its first message is read: a name in it is this server's, not the last one's
+            if (!DeadLinks.datagram(o)) PrivateChat.onServer(AutomaticLogin.chosenServer());
+            if (attach(o)) {
                 tapped.add(o);
                 links.tapped(o);
                 if (currentRoot != null) roots.add(currentRoot);
+            } else {
+                tries.failed(o, now);
             }
             return;
         }
