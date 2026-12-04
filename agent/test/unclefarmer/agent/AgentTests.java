@@ -49,6 +49,7 @@ public final class AgentTests {
         aNameBelongsToTheLastPlayerSeenWithIt();
         anotherServersNamesAreForgotten();
         aChannelThatRefusesTheTapIsTriedLessOften();
+        theFriendsListNamesOfflineFriends();
         aNameColourIsTheOneTheGameSays();
         whatLiesOnTheGroundIsReadLikeItsBagRow();
         ourSpeedAndWalkAreRead();
@@ -290,6 +291,34 @@ public final class AgentTests {
         eq(PrivateChat.idOf("newname"), "9203", "else the last one learnt");
         PrivateChat.learn(9204, "Bad\uFFFDname");
         eq(PrivateChat.idOf("Bad\uFFFDname"), "0", "unreadable text is no name");
+    }
+
+    /** A menu entry as the server sends it: flags, command, seven to nine fields left empty, the options. */
+    static String entry(String cmd, String option) {
+        return "8\r" + cmd + "\r\r\r\r\r\r\r\r\r\r" + option;
+    }
+
+    /** The friends list in UTF-8 (mode 8) or GBK. */
+    static byte[] friendsList(boolean utf8, String... entries) {
+        StringBuilder text = new StringBuilder();
+        for (String e : entries) text.append(text.length() == 0 ? "" : "\n").append(e);
+        byte[] t = text.toString().getBytes(utf8 ? Protocol.UTF8 : Names.GBK);
+        return concat(new byte[] {62, 0, 0, (byte) (utf8 ? 8 : 0), 0, 0, 0, 0, 1, 19}, t);
+    }
+
+    private static void theFriendsListNamesOfflineFriends() {
+        long n = learntSoFar();
+        World.inbound(friendsList(true, entry("32,10,9401,0", "Offliner; Priest; female ; level 100"),
+                entry("32,10,9402,0", "|||Marked|||; Elf; male ; level 96") + "==" + entry("32,10,9403,0", "Beside; Orc; male ; level 4")));
+        World.inbound(friendsList(false, entry("32,10,9404,0", "Gbked; Mage; male ; level 71")));
+        eq(learntAfter(n), "\"players\":[[9401,\"Offliner\"],[9402,\"Marked\"],[9403,\"Beside\"],[9404,\"Gbked\"]]}", "each friend");
+        eq(PrivateChat.idOf("offliner"), "9401", "and can be written to");
+        n = learntSoFar();
+        World.inbound(friendsList(true, entry("1,9405,0", "Potion; unit price 60"), entry("32,10,x,0", "Broken; Elf"),
+                entry("32,10,-5,0", "Negative; Elf"), entry("32,10,9406", "Short; Elf"), entry("32,10,9407,0", "two words; Elf"),
+                entry("32,10,9408,0", ""), "8\r32,10,9409,0", "", "=="));
+        World.inbound(new byte[] {62, 0, 0, 8, 0, 0, 0, 0, 1, 19});
+        eq(learntAfter(n), "\"players\":[]}", "nothing that isn't a friend's entry");
     }
 
     private static void aChannelThatRefusesTheTapIsTriedLessOften() {

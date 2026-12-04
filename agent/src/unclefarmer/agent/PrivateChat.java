@@ -20,7 +20,8 @@ import java.util.TreeMap;
  * game or the bot sent it, so a conversation shows both sides. Kept in memory only.
  *
  * Names: id -> name of the players seen (their op=32 record), of everyone in a private message and
- * of everyone who says something in a channel (GameChat), so a message can go to a name and one we
+ * of everyone who says something in a channel (GameChat), and of the game's friends list when it is
+ * opened (menu), so a message can go to a name and one we
  * send, which carries the id alone, can be shown with it. One server's at a time, memory only here:
  * `players` gives them to the bot.
  *
@@ -129,6 +130,38 @@ final class PrivateChat {
                 if (name.equals(i.next()[0])) i.remove();
             }
             NAMES.put(key, new Object[] {name, Long.valueOf(++learnt)});
+        }
+    }
+
+    /** What an entry of the friends list sends when chosen: 32, 10, the player's id, 0. */
+    private static final String FRIEND = "32,10,";
+    private static final int COMMAND = 1;
+    private static final int OPTIONS = 11;
+
+    /**
+     * IN op=62, a menu: the friends list shows every friend, offline ones too, as "name; class; sex ;
+     * level n" (live 2026-12-04), and the entry's command has the id. Nothing is asked of the server:
+     * it is read when the player, or the bot, opens it. As the client takes a menu apart (game.N.U): op,
+     * sound (2), mode (1: bit 8 UTF-8, else GBK), npc (4), window flags, service, then the text - rows
+     * by \n, entries by ==, fields by \r: flags, command, ..., and from the twelfth on the options.
+     */
+    static void menu(byte[] m) {
+        if (m.length < 13) return;
+        String text = new String(m, 10, m.length - 10, (m[3] & 8) != 0 ? Protocol.UTF8 : Names.GBK);
+        if (text.indexOf("\r" + FRIEND) < 0) return;
+        for (String row : text.split("\n")) {
+            for (String entry : row.split("==")) {
+                String[] f = entry.split("\r");
+                if (f.length <= OPTIONS || !f[COMMAND].startsWith(FRIEND)) continue;
+                String[] cmd = f[COMMAND].split(",");
+                String name = Names.clean(f[OPTIONS].split(";", 2)[0]);
+                if (cmd.length != 4 || !Protocol.plausibleName(name)) continue;
+                try {
+                    learn(Integer.parseInt(cmd[2]), name);
+                } catch (NumberFormatException e) {
+                    // not an id: no friend's entry
+                }
+            }
         }
     }
 
