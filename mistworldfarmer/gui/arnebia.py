@@ -118,7 +118,7 @@ def load_settings(path: str) -> dict[str, Any]:
         "weapon_count": 10,
         "shard_count": 40,
         "enhance_up_to": 5,
-        "keep_arnebia": 20000,
+        "keep_arnebia": 0,
         "enhance_where": "gang",
         "gang_name": "",
     }
@@ -175,21 +175,20 @@ def load_settings(path: str) -> dict[str, Any]:
 
 
 def save_settings(path: str, cfg: dict[str, Any]) -> None:
-    if not os.path.isfile(path):
-        tmpl = _template_path()
-        if tmpl is not None and os.path.abspath(tmpl) != os.path.abspath(path):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(tmpl, "r", encoding="utf-8") as src, open(path, "w", encoding="utf-8") as dst:
-                dst.write(src.read())
-        else:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write("")
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            text = f.read()
-    except Exception:
-        return
+    tmpl = _template_path()
+    text = ""
+    if tmpl is not None and os.path.isfile(tmpl):
+        try:
+            with open(tmpl, "r", encoding="utf-8") as tf:
+                text = tf.read()
+        except Exception:
+            text = ""
+    if not text and os.path.isfile(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                text = f.read()
+        except Exception:
+            return
 
     for key, val in cfg.items():
         if isinstance(val, str):
@@ -221,6 +220,13 @@ class ArnebiaTransferDialog(Dialog):
         self.script_name = script_name
         self.path = script_file_path()
         self.cfg = load_settings(self.path)
+        if os.path.isfile(self.path):
+            try:
+                with open(self.path, "r", encoding="utf-8") as _f:
+                    if "transfer give" in _f.read():
+                        save_settings(self.path, self.cfg)
+            except Exception:
+                pass
 
         auto_profiles = settings.automatic_login_profiles()
         saved_emails = sorted({em for _c, em in auto_profiles if em})
@@ -293,7 +299,7 @@ class ArnebiaTransferDialog(Dialog):
         self.weapon_count = f2.number(_("&Weapons to buy per round:"), self.cfg.get("weapon_count", 10), 1, 100)
         self.shard_count = f2.number(_("&Weapon Enhance Crystal Shards to buy per round:"), self.cfg.get("shard_count", 40), 1, 10000)
         self.enhance_up_to = f2.number(_("&Enhance equipment up to level:"), self.cfg.get("enhance_up_to", 5), 1, 12)
-        self.keep_arnebia = f2.number(_("Arnebia to &keep on Enhancer (stop when remaining <= this):"), self.cfg.get("keep_arnebia", 20000), 0, 2000000000)
+        self.keep_arnebia = f2.number(_("Arnebia to &keep on Enhancer (stop when remaining <= this):"), self.cfg.get("keep_arnebia", 0), 0, 2000000000)
 
         # Group 3: Location
         f3 = group(self, root, _("Crafting and Enhancing Location"))
@@ -520,7 +526,7 @@ class ArnebiaTransferDialog(Dialog):
         self.weapon_count.SetValue(self.cfg.get("weapon_count", 10))
         self.shard_count.SetValue(self.cfg.get("shard_count", 40))
         self.enhance_up_to.SetValue(self.cfg.get("enhance_up_to", 5))
-        self.keep_arnebia.SetValue(self.cfg.get("keep_arnebia", 20000))
+        self.keep_arnebia.SetValue(self.cfg.get("keep_arnebia", 0))
 
         where_val = self.cfg.get("enhance_where", "gang")
         where_idx = WHERE_VALUES.index(where_val) if where_val in WHERE_VALUES else 0

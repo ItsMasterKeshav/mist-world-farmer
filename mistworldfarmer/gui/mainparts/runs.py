@@ -69,8 +69,14 @@ def run_text_and_profile(item: Item, profile: str | None) -> tuple[str | None, s
         if item[0] == "plan":
             text = plans.to_script(plans.load(item[1]))
         else:
-            with open(plans.script_path(item[1]), encoding="utf-8") as f:
+            spath = plans.script_path(item[1])
+            with open(spath, encoding="utf-8") as f:
                 text = f.read()
+            if item[1] == "arnebia_transfer" and ("transfer give" in text or "transfer take" in text):
+                from .. import arnebia
+                arnebia.save_settings(spath, arnebia.load_settings(spath))
+                with open(spath, encoding="utf-8") as f:
+                    text = f.read()
     except (OSError, ValueError) as e:
         return None, None, _("Couldn't open it: {err}", err=e)
     problem = check_script(text)
