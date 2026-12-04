@@ -1951,8 +1951,6 @@ def update_shard_prices(b: Bot) -> int:
         b.log(_("couldn't save the shard prices: {err}", err=e), speak=True)
         return 0
     _note_shard_prices_read(b)
-    if changed:
-        stats.forget_prices()           # the results cost old records at the new prices from now on
     for name, old, new in changed:
         b.log(_("{shard}: {old} -> {new} arnebia", shard=name, old=old, new=new))
     b.log(_("shard prices: {changed} changed, {same} unchanged, {missing} not read",

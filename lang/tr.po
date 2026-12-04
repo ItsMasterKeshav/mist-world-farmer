@@ -11,9 +11,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 
-msgid " (estimated: it includes shards)"
-msgstr " (tahmini: parçaları da içerir)"
-
 msgid " (locked here)"
 msgstr " (burada kilitli)"
 
@@ -26,11 +23,8 @@ msgstr " (saatte {rate})"
 msgid " ({rate} casts an hour)"
 msgstr " (saatte {rate} kullanım)"
 
-msgid " - estimated: it includes shards"
-msgstr " - tahmini: parçaları da içerir"
-
-msgid " - {n} used up with no stored price, not counted"
-msgstr " - kayıtlı fiyatı olmayan {n} tükenen, sayılmadı"
+msgid " - {n} bought with no stored price, not counted"
+msgstr ""
 
 msgid "\"{keys}\": a shortcut needs a key besides Ctrl, Alt and Shift."
 msgstr "\"{keys}\": bir kısayola Ctrl, Alt ve Shift dışında bir tuş gerekir."
@@ -892,9 +886,6 @@ msgstr "(Aynı boyuttaki {twin} üzerinden alındı.)"
 msgid "(a development build)"
 msgstr "(bir geliştirme sürümü)"
 
-msgid "(and {n} more with no price then)"
-msgstr "(ve o sırada fiyatı olmayan {n} tane daha)"
-
 msgid "(no plan yet)"
 msgstr ""
 
@@ -1315,15 +1306,8 @@ msgstr "Çev&remdeki alan"
 msgid "Arnebia"
 msgstr "Arnebia"
 
-msgid ""
-"Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
+msgid "Arnebia paid out while farming, fares included: {n}"
 msgstr ""
-"Dükkanlarda ve yol ücretlerinde ödenen arnebia: {n} (satın alınan eşya, tükenince gider sayılır)"
-
-msgid ""
-"Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
-msgstr ""
-"Tükenen eşyalara harcanan arnebia (kayıtlı fiyatlardan; satın alınan eşyalar burada sayılmaz):"
 
 msgid "Arnebia the payer always &keeps:"
 msgstr ""
@@ -1358,9 +1342,6 @@ msgstr "Seçtiğim bir yerde"
 
 msgid "At the &end of the chain:"
 msgstr ""
-
-msgid "At the shops' fixed prices:"
-msgstr "Dükkanların sabit fiyatlarıyla:"
 
 msgid "Attack keys: enter keys separated by spaces, for example: j y . h"
 msgstr "Saldırı tuşları: tuşları boşlukla ayırarak gir, örneğin: j y . h"
@@ -3802,9 +3783,6 @@ msgstr "Henüz plan yok"
 msgid "No plans yet. Press New plan to make one."
 msgstr "Henüz plan yok. Oluşturmak için Yeni plan'a bas."
 
-msgid "No price stored, not counted: {list}"
-msgstr "Kayıtlı fiyatı yok, sayılmadı: {list}"
-
 msgid "No release of Uncle Farmer can be seen on GitHub yet."
 msgstr "GitHub'da henüz Uncle Farmer sürümü görünmüyor."
 
@@ -4886,9 +4864,6 @@ msgstr ""
 
 msgid "Shard Market price when last seen: {price} arnebia"
 msgstr "Son görülen Parça pazarı fiyatı: {price} arnebia"
-
-msgid "Shard prices change at the Shard Market, so these prices are estimated:"
-msgstr "Parça fiyatları Parça pazarında değiştiği için bu fiyatlar tahminidir:"
 
 msgid "Shards"
 msgstr "Parçalar"
@@ -6165,11 +6140,8 @@ msgstr "Araçlar"
 msgid "Total"
 msgstr ""
 
-msgid "Total arnebia spent on items used: {n}"
-msgstr "Kullanılan eşyalara harcanan toplam arnebia: {n}"
-
-msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
-msgstr "Toplam gider: {n} arnebia (tükenen eşyalar, kayıtlı fiyatlarıyla)"
+msgid "Total expenses: {n} arnebia (bought at the shops)"
+msgstr ""
 
 msgid "Travel"
 msgstr "Yolculuk"
@@ -6800,9 +6772,6 @@ msgstr ""
 
 msgid "about to be killed by someone else"
 msgstr "başkası tarafından öldürülmek üzere"
-
-msgid "about {price}"
-msgstr "yaklaşık {price}"
 
 msgid "accepted into the team: {names}"
 msgstr ""
@@ -11597,9 +11566,6 @@ msgstr ""
 msgid "{item}: {n} gold coins"
 msgstr ""
 
-msgid "{item}: {n} used x {price} = {cost} arnebia"
-msgstr "{item}: {n} kullanıldı x {price} = {cost} arnebia"
-
 msgid "{item}: {why}"
 msgstr ""
 
@@ -12116,6 +12082,9 @@ msgstr ""
 msgid "{n} {item} (you had {have})"
 msgstr ""
 
+msgid "{n} {item} for {cost} arnebia"
+msgstr ""
+
 msgid "{n} {item} stay in the bag"
 msgstr ""
 
@@ -12447,6 +12416,15 @@ msgstr ""
 msgid "{w} by {h} tiles, {n} exits."
 msgstr "{w} x {h} kare, {n} çıkış."
 
+#~ msgid " (estimated: it includes shards)"
+#~ msgstr " (tahmini: parçaları da içerir)"
+
+#~ msgid " - estimated: it includes shards"
+#~ msgstr " - tahmini: parçaları da içerir"
+
+#~ msgid " - {n} used up with no stored price, not counted"
+#~ msgstr " - kayıtlı fiyatı olmayan {n} tükenen, sayılmadı"
+
 #~ msgid ""
 #~ "&Construction builds a day (the game allows 2; free, each pays contribution and arnebia):"
 #~ msgstr ""
@@ -12454,6 +12432,9 @@ msgstr "{w} x {h} kare, {n} çıkış."
 
 #~ msgid "&Names or ids (separated by commas):"
 #~ msgstr "Adlar veya kimlikler (virgülle ayrılmış): (&N)"
+
+#~ msgid "(and {n} more with no price then)"
+#~ msgstr "(ve o sırada fiyatı olmayan {n} tane daha)"
 
 #~ msgid "(no notes)"
 #~ msgstr "(not yok)"
@@ -12472,6 +12453,19 @@ msgstr "{w} x {h} kare, {n} çıkış."
 #~ msgstr ""
 #~ "Başka bir program {keys} tuşunu kullanıyor, bu yüzden {action} her yerde çalışmayacak."
 
+#~ msgid ""
+#~ "Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
+#~ msgstr ""
+#~ "Dükkanlarda ve yol ücretlerinde ödenen arnebia: {n} (satın alınan eşya, tükenince gider sayılır)"
+
+#~ msgid ""
+#~ "Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
+#~ msgstr ""
+#~ "Tükenen eşyalara harcanan arnebia (kayıtlı fiyatlardan; satın alınan eşyalar burada sayılmaz):"
+
+#~ msgid "At the shops' fixed prices:"
+#~ msgstr "Dükkanların sabit fiyatlarıyla:"
+
 #~ msgid "Couldn't assign {binding} to {key}."
 #~ msgstr "{binding}, {key} tuşuna atanamadı."
 
@@ -12487,6 +12481,9 @@ msgstr "{w} x {h} kare, {n} çıkış."
 #~ msgid "Keep away from bosses"
 #~ msgstr "Patronlardan uzak dur"
 
+#~ msgid "No price stored, not counted: {list}"
+#~ msgstr "Kayıtlı fiyatı yok, sayılmadı: {list}"
+
 #~ msgid ""
 #~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 #~ msgstr ""
@@ -12496,6 +12493,9 @@ msgstr "{w} x {h} kare, {n} çıkış."
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
 #~ "Kaydedilen atamalar oyundaki yuvalarının yerine geçer. Değiştirme olarak işaretli yuvalar şu anki atamalarını korur."
+
+#~ msgid "Shard prices change at the Shard Market, so these prices are estimated:"
+#~ msgstr "Parça fiyatları Parça pazarında değiştiği için bu fiyatlar tahminidir:"
 
 #~ msgid "Tell the Gang chat of each boss seen (in English)"
 #~ msgstr "Görülen her patronu Gang sohbetine bildir (İngilizce)"
@@ -12514,6 +12514,12 @@ msgstr "{w} x {h} kare, {n} çıkış."
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "Karakter {skill} becerisini öğrenmemiş."
 
+#~ msgid "Total arnebia spent on items used: {n}"
+#~ msgstr "Kullanılan eşyalara harcanan toplam arnebia: {n}"
+
+#~ msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
+#~ msgstr "Toplam gider: {n} arnebia (tükenen eşyalar, kayıtlı fiyatlarıyla)"
+
 #~ msgid ""
 #~ "Uncle Farmer {v} is out (you have {cur}).\n"
 #~ "\n"
@@ -12528,6 +12534,9 @@ msgstr "{w} x {h} kare, {n} çıkış."
 #~ "{notes}\n"
 #~ "\n"
 #~ "Şimdi güncellensin mi? Uncle Farmer kapanır, güncellenir ve yeniden açılır; karakterlerin, planların, betiklerin ve ayarların olduğu gibi kalır."
+
+#~ msgid "about {price}"
+#~ msgstr "yaklaşık {price}"
 
 #~ msgid "demonized elites, left alone as the character settings say"
 #~ msgstr "şeytanlaşmış elitler, karakter ayarlarının dediği gibi dokunulmuyor"
@@ -12556,3 +12565,6 @@ msgstr "{w} x {h} kare, {n} çıkış."
 
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "{item} çantada yok."
+
+#~ msgid "{item}: {n} used x {price} = {cost} arnebia"
+#~ msgstr "{item}: {n} kullanıldı x {price} = {cost} arnebia"

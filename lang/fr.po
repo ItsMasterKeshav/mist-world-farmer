@@ -11,9 +11,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 
-msgid " (estimated: it includes shards)"
-msgstr " (estimation : comprend des shards)"
-
 msgid " (locked here)"
 msgstr " (verrouillé ici)"
 
@@ -26,11 +23,8 @@ msgstr " ({rate} par heure)"
 msgid " ({rate} casts an hour)"
 msgstr " ({rate} sorts lancés par heure)"
 
-msgid " - estimated: it includes shards"
-msgstr " - estimation : comprend des shards"
-
-msgid " - {n} used up with no stored price, not counted"
-msgstr " - {n} utilisés sans prix enregistré, non comptés"
+msgid " - {n} bought with no stored price, not counted"
+msgstr " - {n} achetés sans prix enregistré, non comptés"
 
 msgid "\"{keys}\": a shortcut needs a key besides Ctrl, Alt and Shift."
 msgstr ""
@@ -903,9 +897,6 @@ msgstr "(Repris de {twin}, de même taille.)"
 msgid "(a development build)"
 msgstr "(une version de développement)"
 
-msgid "(and {n} more with no price then)"
-msgstr "(et {n} de plus sans prix à ce moment)"
-
 msgid "(no plan yet)"
 msgstr "(pas encore de plan)"
 
@@ -1340,15 +1331,8 @@ msgstr "Zone &autour de moi"
 msgid "Arnebia"
 msgstr "Arnebia"
 
-msgid ""
-"Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
-msgstr ""
-"Arnebia dépensés en boutique et en transports : {n} (un objet acheté devient une dépense une fois utilisé)"
-
-msgid ""
-"Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
-msgstr ""
-"Arnebia dépensés en objets utilisés (d'après les prix enregistrés ; les objets achetés ne sont pas comptés ici) :"
+msgid "Arnebia paid out while farming, fares included: {n}"
+msgstr "Arnebia payés pendant le farming, trajets compris : {n}"
 
 msgid "Arnebia the payer always &keeps:"
 msgstr "Arnebia que le payeur &garde toujours :"
@@ -1384,9 +1368,6 @@ msgstr "À un endroit de mon choix"
 
 msgid "At the &end of the chain:"
 msgstr "À la &fin de la chaîne :"
-
-msgid "At the shops' fixed prices:"
-msgstr "Aux prix fixes des boutiques :"
 
 msgid "Attack keys: enter keys separated by spaces, for example: j y . h"
 msgstr ""
@@ -3874,9 +3855,6 @@ msgstr "Aucun plan pour l'instant"
 msgid "No plans yet. Press New plan to make one."
 msgstr "Aucun plan pour l'instant. Appuyez sur Nouveau plan pour en créer un."
 
-msgid "No price stored, not counted: {list}"
-msgstr "Sans prix enregistré, non comptés : {list}"
-
 msgid "No release of Uncle Farmer can be seen on GitHub yet."
 msgstr "Aucune version d'Uncle Farmer n'est encore visible sur GitHub."
 
@@ -4991,10 +4969,6 @@ msgstr ""
 
 msgid "Shard Market price when last seen: {price} arnebia"
 msgstr "Prix au Shard Market la dernière fois : {price} arnebia"
-
-msgid "Shard prices change at the Shard Market, so these prices are estimated:"
-msgstr ""
-"Les prix des shards changent au Shard Market, ces prix sont donc estimés :"
 
 msgid "Shards"
 msgstr "Shards"
@@ -6335,12 +6309,8 @@ msgstr "Outils"
 msgid "Total"
 msgstr "Total"
 
-msgid "Total arnebia spent on items used: {n}"
-msgstr "Total d'arnebia dépensés en objets utilisés : {n}"
-
-msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
-msgstr ""
-"Dépenses totales : {n} arnebia (objets utilisés, à leurs prix enregistrés)"
+msgid "Total expenses: {n} arnebia (bought at the shops)"
+msgstr "Dépenses totales : {n} arnebia (achats en boutique)"
 
 msgid "Travel"
 msgstr "Trajets"
@@ -6989,9 +6959,6 @@ msgstr ""
 
 msgid "about to be killed by someone else"
 msgstr "sur le point d'être tués par quelqu'un d'autre"
-
-msgid "about {price}"
-msgstr "environ {price}"
 
 msgid "accepted into the team: {names}"
 msgstr "acceptés dans l'équipe : {names}"
@@ -11927,9 +11894,6 @@ msgstr ""
 msgid "{item}: {n} gold coins"
 msgstr "{item} : {n} pièces d'or"
 
-msgid "{item}: {n} used x {price} = {cost} arnebia"
-msgstr "{item} : {n} utilisés x {price} = {cost} arnebia"
-
 msgid "{item}: {why}"
 msgstr "{item} : {why}"
 
@@ -12461,6 +12425,9 @@ msgstr "{n} {gem} déposés au Storehouse"
 msgid "{n} {item} (you had {have})"
 msgstr "{n} {item} (vous en aviez {have})"
 
+msgid "{n} {item} for {cost} arnebia"
+msgstr "{n} {item} pour {cost} arnebia"
+
 msgid "{n} {item} stay in the bag"
 msgstr "{n} {item} restent dans le sac"
 
@@ -12802,6 +12769,15 @@ msgstr ""
 msgid "{w} by {h} tiles, {n} exits."
 msgstr "{w} sur {h} cases, {n} sorties."
 
+#~ msgid " (estimated: it includes shards)"
+#~ msgstr " (estimation : comprend des shards)"
+
+#~ msgid " - estimated: it includes shards"
+#~ msgstr " - estimation : comprend des shards"
+
+#~ msgid " - {n} used up with no stored price, not counted"
+#~ msgstr " - {n} utilisés sans prix enregistré, non comptés"
+
 #~ msgid "&Characters, in order:"
 #~ msgstr "&Personnages, dans l'ordre :"
 
@@ -12812,6 +12788,9 @@ msgstr "{w} sur {h} cases, {n} sorties."
 
 #~ msgid "&Names or ids (separated by commas):"
 #~ msgstr "&Noms ou ids (séparés par des virgules) :"
+
+#~ msgid "(and {n} more with no price then)"
+#~ msgstr "(et {n} de plus sans prix à ce moment)"
 
 #~ msgid ""
 #~ "A key that works from anywhere acts on the game in front when it is one of yours (the Games list selects it), and from any other program on the game selected in the list."
@@ -12827,6 +12806,19 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgstr ""
 #~ "Un autre programme utilise {keys} : {action} ne fonctionnera pas partout."
 
+#~ msgid ""
+#~ "Arnebia paid out at shops and for fares: {n} (a bought item is an expense once it is used up)"
+#~ msgstr ""
+#~ "Arnebia dépensés en boutique et en transports : {n} (un objet acheté devient une dépense une fois utilisé)"
+
+#~ msgid ""
+#~ "Arnebia spent on items used up (from the stored prices; bought items are not counted here):"
+#~ msgstr ""
+#~ "Arnebia dépensés en objets utilisés (d'après les prix enregistrés ; les objets achetés ne sont pas comptés ici) :"
+
+#~ msgid "At the shops' fixed prices:"
+#~ msgstr "Aux prix fixes des boutiques :"
+
 #~ msgid "Couldn't assign {binding} to {key}."
 #~ msgstr "Impossible d'assigner {binding} à {key}."
 
@@ -12839,6 +12831,9 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgid "Keep away from bosses"
 #~ msgstr "Rester loin des boss"
 
+#~ msgid "No price stored, not counted: {list}"
+#~ msgstr "Sans prix enregistré, non comptés : {list}"
+
 #~ msgid ""
 #~ "Pause the card while a&way from the monsters: town trips, the walk back after a death, the end of farming (each pause costs a minute of the card; never in a dungeon)"
 #~ msgstr ""
@@ -12848,6 +12843,10 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ "Saved bindings replace their game slots. Slots marked Leave unchanged keep their current bindings."
 #~ msgstr ""
 #~ "Les affectations enregistrées remplacent celles des emplacements du jeu. Les emplacements marqués Laisser inchangé gardent leur affectation actuelle."
+
+#~ msgid "Shard prices change at the Shard Market, so these prices are estimated:"
+#~ msgstr ""
+#~ "Les prix des shards changent au Shard Market, ces prix sont donc estimés :"
 
 #~ msgid "Tell the Gang chat of each boss seen (in English)"
 #~ msgstr "Prévenir le chat Gang de chaque boss vu (en anglais)"
@@ -12867,10 +12866,20 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "Le personnage n'a pas appris {skill}."
 
+#~ msgid "Total arnebia spent on items used: {n}"
+#~ msgstr "Total d'arnebia dépensés en objets utilisés : {n}"
+
+#~ msgid "Total expenses: {n} arnebia (items used up, at their stored prices)"
+#~ msgstr ""
+#~ "Dépenses totales : {n} arnebia (objets utilisés, à leurs prix enregistrés)"
+
 #~ msgid ""
 #~ "When a chest, airship, cable car or dungeon menu does nothing, try once &more with the arrow keys and Enter"
 #~ msgstr ""
 #~ "Quand le menu d'un coffre, d'un aéronef, d'un téléphérique ou d'un donjon ne fait rien, réessayer une fois avec les flèches et &Entrée"
+
+#~ msgid "about {price}"
+#~ msgstr "environ {price}"
 
 #~ msgid "going into a dungeon"
 #~ msgstr "entrée dans un donjon"
@@ -12907,6 +12916,9 @@ msgstr "{w} sur {h} cases, {n} sorties."
 
 #~ msgid "{item} is missing from the bag."
 #~ msgstr "{item} manque dans le sac."
+
+#~ msgid "{item}: {n} used x {price} = {cost} arnebia"
+#~ msgstr "{item} : {n} utilisés x {price} = {cost} arnebia"
 
 #~ msgid ""
 #~ "{name}'s game was lost: opening it again and carrying on where the run was ({n} of {most} today)."

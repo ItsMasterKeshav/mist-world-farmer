@@ -32,6 +32,15 @@
   message goes to or who is trusted.
 - Another server's players are no longer taken for this one's after a switch in the same game.
 
+**Results: only what was bought is an expense**
+
+- Every potion drunk was an expense at the shop's price, though most are made, given, won in events or
+  exchanged for gang points: net earnings came out too low. Total expenses is now what the bot bought
+  at the shops during the run, with the supplies the run bought by itself before or after farming.
+- Items used up and items taken out of the storehouse are listed without a price, in farming and in the
+  other jobs.
+- Earlier results are shown the same way.
+
 **French: what was still in English**
 
 - The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.
