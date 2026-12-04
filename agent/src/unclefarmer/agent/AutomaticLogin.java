@@ -473,7 +473,7 @@ final class AutomaticLogin {
         try {
             Field fv = window.getClass().getDeclaredField("v");
             fv.setAccessible(true);
-            fv.setBoolean(null, true);
+            fv.setBoolean(null, window.isActive());
         } catch (Throwable ignored) { }
         try {
             Field fe = window.getClass().getDeclaredField("e");
