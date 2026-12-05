@@ -1,0 +1,220 @@
+"""npccheck.py: on each talk, whether the NPC would have been found without its name. Nothing else changes."""
+
+from __future__ import annotations
+
+import os
+from typing import Any
+
+import pytest
+
+from conftest import JsonOnly, as_bot, stand_in
+from test_dialogs import DlgBot, FakeNpcBot, entry
+from unclefarmer import gamelang, jsonio, knowledge, paths, report, settings
+from unclefarmer.engine import npccheck
+from unclefarmer.engine.botparts.base import NPC_HP
+
+MID = 1081
+DATA: list[dict[str, Any]] = [
+    {"map": MID, "name": "Shard Broker", "x": 364, "y": 171, "role": "shard_market"},
+    {"map": MID, "name": "Ansible Storehouse", "x": 344, "y": 160, "role": "storehouse"},
+    {"map": MID, "name": "Soul Storehouse", "x": 344, "y": 160, "role": "storehouse"},
+    {"map": MID, "name": "Airship Administrator", "x": 345, "y": 219, "role": "airship"},
+    {"map": MID, "name": "Airship Administrator", "x": 332, "y": 102, "role": "airship"},
+    {"map": 9999, "name": "Forger", "x": 1, "y": 1, "role": "forger"}]
+
+
+@pytest.fixture(autouse=True)
+def data(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    monkeypatch.setattr(knowledge, "data", stand_in(knowledge.data, lambda: {"npcs": DATA}))
+    monkeypatch.setattr(gamelang, "language", stand_in(gamelang.language, lambda: "english"))
+    lines: list[str] = []
+
+    def write(line: str, level: str = "INFO") -> None:
+        lines.append(line)
+    monkeypatch.setattr(npccheck.applog, "write", write)
+    return lines
+
+
+def being(pid: int, name: str, x: float, y: float, **more: Any) -> dict[str, Any]:
+    return {"id": pid, "name": name, "x": x, "y": y, "kind": "npc", "side": -1, "hp": NPC_HP, "maxhp": NPC_HP, "model": 400, **more}
+
+
+def talk(*beings: dict[str, Any], name: str = "Shard Broker", at: tuple[float, float] | None = (364, 171), npc: int = 0,
+         service: int | None = 31, whose: int | None = -5) -> None:
+    """The bot talked to beings[npc], found by that name, with all of them in sight."""
+    b = DlgBot()
+    b.__dict__.update(_snap_map_id=MID, _snap_seen=list(beings), profile_key=settings.character_profile("Hero", 5, "S1"))
+    top: dict[str, Any] = {"rows": []}
+    if service is not None:
+        top.update(service=service, npc=whose)
+    npccheck.note(as_bot(b), beings[npc], name, at, {"open": 1, "top": top})
+
+
+def rows() -> dict[str, Any]:
+    npccheck.store.save()
+    return jsonio.read(file())["npcs"]
+
+
+def file() -> str:
+    return os.path.join(paths.PROFILES, npccheck.FILE)
+
+
+BROKER = being(-5, "Shard Broker", 364.0, 171.0, model=312)
+
+
+# ---------------------------------------------------------------- what is noted
+def test_an_npc_alone_at_its_cell_with_its_service_agrees(data: list[str]) -> None:
+    talk(BROKER, being(-6, "Forger", 359, 176))
+    row = rows()["1081|Shard Broker|364,171"]
+    assert row["place"] == {"alone": 1} and row["menu"] == {"its own": 1} and row["fits"] == {"as expected": 1}
+    assert row["service"] == {"31": 1} and row["model"] == {"312": 1} and row["cells"] == {"364,171": 1}
+    assert row["servers"] == {"S1": 1} and row["packs"] == {"english": 1} and row["role"] == "shard_market"
+    assert not data                                                     # nothing to say in the log
+
+
+def test_two_npcs_on_one_cell_are_told_by_the_service() -> None:
+    store, soul = being(-7, "Ansible Storehouse", 344, 160), being(-8, "Soul Storehouse", 344, 160)
+    talk(store, soul, name="Ansible Storehouse", at=(344, 160), service=21, whose=-7)
+    talk(store, soul, name="Soul Storehouse", at=(344, 160), npc=1, service=26, whose=-8)
+    got = rows()
+    for name, other in (("Ansible Storehouse", "Soul Storehouse"), ("Soul Storehouse", "Ansible Storehouse")):
+        row = got["1081|%s|344,160" % name]
+        assert row["place"] == {"among others": 1} and row["others"] == [other] and row["fits"] == {"as expected": 1}
+
+
+def test_an_npc_away_from_its_cell_is_said_once(data: list[str]) -> None:
+    for _time in range(3):
+        talk(being(-5, "Shard Broker", 368, 171))
+    talk(being(-5, "Shard Broker", 368, 171), being(-9, "Guest", 364, 171))
+    row = rows()["1081|Shard Broker|364,171"]
+    assert row["place"] == {"nobody": 3, "another one": 1} and row["others"] == ["Guest"] and row["cells"] == {"368,171": 4}
+    assert len(data) == 2 and "stands at 368,171 on map 1081, not at its cell 364,171" in data[0] and "Guest" in data[1]
+
+
+def test_players_pets_and_ducks_on_the_cell_are_no_npcs() -> None:
+    talk(BROKER, being(77, "Bob", 364, 171, kind="player"), being(78, "Toad belongs to Bob", 364, 171),
+         being(-9, "Duck", 364, 171, hp=1000, maxhp=1000), being(-10, "Wolf", 364, 171, kind="monster", hp=500, maxhp=500))
+    assert rows()["1081|Shard Broker|364,171"]["place"] == {"alone": 1}
+
+
+def test_another_s_menu_and_an_unexpected_service_are_said(data: list[str]) -> None:
+    talk(BROKER, service=13, whose=-6)
+    row = rows()["1081|Shard Broker|364,171"]
+    assert row["menu"] == {"another's": 1} and row["fits"] == {"unexpected": 1}
+    assert len(data) == 2 and "service 13, not 31" in data[1]
+
+
+def test_an_older_agent_s_menu_says_nothing(data: list[str]) -> None:
+    talk({k: v for k, v in BROKER.items() if k != "model"}, service=None)
+    row = rows()["1081|Shard Broker|364,171"]
+    assert row["menu"] == {"not said": 1} and row["fits"] == {"not listed": 1} and not row["service"] and not row["model"]
+    assert not data
+
+
+def test_two_of_a_name_are_told_by_the_place_asked_for() -> None:
+    north, south = being(-11, "Airship Administrator", 345, 219), being(-12, "Airship Administrator", 332, 102)
+    talk(north, south, name="Airship Administrator", at=(332, 103), npc=1, service=13, whose=-12)
+    talk(north, name="Airship Administrator", at=None, service=13, whose=-11)
+    got = rows()
+    assert got["1081|Airship Administrator|332,102"]["place"] == {"alone": 1}
+    assert got["1081|Airship Administrator|345,219"]["place"] == {"no known cell": 1}        # noted where it stands
+
+
+def test_an_npc_the_data_lacks_is_noted_by_the_place_asked_for() -> None:
+    talk(being(-13, "Circle", 50, 60), name="Circle", at=(50, 60), service=9, whose=-13)
+    row = rows()["1081|Circle|50,60"]
+    assert row["place"] == {"alone": 1} and row["fits"] == {"not listed": 1} and row["service"] == {"9": 1} and "role" not in row
+
+
+def test_a_treasure_chest_is_not_noted() -> None:
+    talk(being(-14, "Chest", 50, 60, kind="monster", side=-2), name="Chest", at=(50, 60))
+    npccheck.store.save()
+    assert not os.path.exists(file())
+
+
+# ---------------------------------------------------------------- it never costs a talk
+def test_the_check_presses_nothing_and_asks_the_game_nothing() -> None:
+    asked: list[str] = []
+
+    def answer(line: str) -> dict[str, Any]:
+        asked.append(line)
+        return {}
+    b = DlgBot(top={"rows": [[entry("x")]], "row": 0, "col": 0, "service": 31, "npc": -5})
+    b.a = JsonOnly(answer)
+    b.__dict__.update(_snap_map_id=MID, _snap_seen=[BROKER])
+    npccheck.note(as_bot(b), BROKER, "Shard Broker", None, {"open": 1, "top": b.top})
+    assert not asked and not b.keys
+    assert "1081|Shard Broker|364,171" in rows()
+
+
+def test_a_talk_that_opens_a_menu_is_checked_and_one_that_doesn_t_is_not(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[tuple[str, Any]] = []
+
+    def note(b: Any, npc: dict[str, Any], name: str, at: Any, dialog: dict[str, Any]) -> None:
+        seen.append((name, dialog["top"]["service"]))
+    monkeypatch.setattr(npccheck, "note", note)
+    menu = {"open": 1, "top": {"rows": [[entry("x")]], "row": 0, "col": 0, "service": 31, "npc": -5}}
+    for opened in (menu, None):
+        b = FakeNpcBot()
+        b.approach_result = being(-5, "Shard Broker", 1, 1)
+        b.wait_dialog = lambda seconds=3.0, want_open=True, opened=opened: opened
+        assert b.talk("Shard Broker") is (opened is not None)
+    assert seen == [("Shard Broker", 31)]
+
+
+def test_a_failure_in_it_is_carried_on_from(monkeypatch: pytest.MonkeyPatch, allow_ignored_failures: None) -> None:
+    def broken(*_a: object) -> Any:
+        raise KeyError("x")
+    monkeypatch.setattr(npccheck, "known", broken)
+    talk(BROKER)                                                        # no exception
+    assert not npccheck.store.new
+
+
+def test_without_a_reading_there_is_nothing_to_note() -> None:
+    npccheck.note(as_bot(DlgBot()), BROKER, "Shard Broker", (364, 171), {"open": 1, "top": {}})
+    assert not npccheck.store.new
+
+
+# ---------------------------------------------------------------- the file
+def test_counts_add_up_over_sessions_and_the_file_is_private() -> None:
+    talk(BROKER)
+    rows()
+    first = rows()["1081|Shard Broker|364,171"]["first"]
+    npccheck.store = npccheck.Store()
+    talk(BROKER)
+    talk(BROKER)
+    row = rows()["1081|Shard Broker|364,171"]
+    assert row["talks"] == 3 and row["place"] == {"alone": 3} and row["first"] == first
+    assert not any(npccheck.FILE in p for p, _n in report.files_for(1)) and settings.profiles() == []
+
+
+def test_a_held_file_keeps_the_counts_for_later(monkeypatch: pytest.MonkeyPatch) -> None:
+    talk(BROKER)
+    rows()
+    talk(BROKER)
+    real = jsonio.read
+
+    def held(*_a: object, **_k: object) -> Any:
+        raise PermissionError("held")
+    monkeypatch.setattr(jsonio, "read", held)
+    npccheck.store.save()
+    monkeypatch.setattr(jsonio, "read", real)
+    talk(BROKER)
+    assert rows()["1081|Shard Broker|364,171"]["talks"] == 3
+
+
+def test_a_broken_file_is_kept_aside_and_a_newer_one_left_alone() -> None:
+    with open(file(), "w", encoding="utf-8") as f:
+        f.write("{not json")
+    talk(BROKER)
+    assert rows()["1081|Shard Broker|364,171"]["talks"] == 1 and os.path.exists(file() + ".corrupt")
+    jsonio.save(file(), {"format": 2, "npcs": "something else"})
+    talk(BROKER)
+    npccheck.store.save()
+    assert jsonio.read(file()) == {"format": 2, "npcs": "something else"}
+
+
+def test_an_entry_edited_by_hand_begins_again() -> None:
+    jsonio.save(file(), {"format": 1, "npcs": {"1081|Shard Broker|364,171": {"talks": "many", "place": 3}}})
+    talk(BROKER)
+    assert rows()["1081|Shard Broker|364,171"]["talks"] == 1

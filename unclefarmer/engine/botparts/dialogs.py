@@ -12,7 +12,7 @@ from typing import Any
 
 from ... import applog, atlas, jsonio as json, knowledge, travel
 from ...i18n import _
-from .. import menus, team
+from .. import menus, npccheck, team
 from .base import (Stopped, is_respawn_menu, note_failure, steps)
 from ...link import GameLink
 from .parts import as_bot, Parts
@@ -368,7 +368,9 @@ class DialogsMixin(Parts):
             if not self.select_target(npc, by_keys=attempt == 2):
                 continue
             self.key(self.p.get("enter_key", "enter"))
-            if self.wait_dialog(3.0):
+            d = self.wait_dialog(3.0)
+            if d:
+                npccheck.note(as_bot(self), npc, name, at, d)
                 return True
         self.talk_problem = "no answer"
         self.log(_("{npc} didn't answer", npc=name), speak=True)
