@@ -1387,19 +1387,29 @@ def test_arnebia_multi_enhancers_save_load_and_parse(tmp_path: Any) -> None:
     script_file = tmp_path / "arnebia_transfer.mwf"
     arnebia.save_settings(str(script_file), {
         "account_email": "test@example.com",
-        "enhancer_chars": ["EnhOne", "EnhTwo", "EnhThree"],
         "breaker_char": "BrkOne",
+        "breaker_shard_action": "sell",
+        "enhancers": [
+            {"name": "EnhOne", "enabled": True, "gear_level": 30, "enhance_up_to": 5, "keep_arnebia": 20000},
+            {"name": "EnhSkip", "enabled": False, "gear_level": 45, "enhance_up_to": 6, "keep_arnebia": 50000},
+            {"name": "EnhTwo", "enabled": True, "gear_level": 60, "enhance_up_to": 7, "keep_arnebia": 10000,
+             "enhance_where": "other_gang", "gang_name": "42"},
+        ],
     })
     text = script_file.read_text(encoding="utf-8")
-    main, subs, _on_stop = S.parse(text)
+    _main, subs, _on_stop = S.parse(text)
     assert "transfer_one" in subs
-    assert text.count("call transfer_one") == 3
+    assert text.count("call transfer_one") == 2
     assert 'login "EnhOne"' in text
+    assert 'set breaker_shard_action = "sell"' in text
 
     cfg = arnebia.load_settings(str(script_file))
-    assert cfg["enhancer_chars"] == ["EnhOne", "EnhTwo", "EnhThree"]
-    assert cfg["enhancer_char"] == "EnhOne"
-    assert cfg["breaker_char"] == "BrkOne"
+    assert cfg["breaker_shard_action"] == "sell"
+    assert [e["name"] for e in cfg["enhancers"]] == ["EnhOne", "EnhSkip", "EnhTwo"]
+    assert cfg["enhancers"][1]["enabled"] is False
+    assert cfg["enhancers"][2]["gear_level"] == 60
+    assert cfg["enhancers"][2]["gang_name"] == "42"
+    assert cfg["enhancer_chars"] == ["EnhOne", "EnhTwo"]
 
 
 def test_arnebia_dialog_enhancer_tab(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1416,15 +1426,31 @@ def test_arnebia_dialog_enhancer_tab(tmp_path: Any, monkeypatch: pytest.MonkeyPa
             assert dlg.nb.GetPageCount() == 2
             assert dlg.nb.GetPageText(0) == "General"
             assert dlg.nb.GetPageText(1) == "Enhancer"
+            assert isinstance(dlg.breaker_char, wx.TextCtrl)
 
-            dlg.enhancers = ["Alpha", "Beta"]
+            dlg.enhancers = [
+                {"name": "Alpha", "enabled": True, "gear_level": 30, "target_weapon": "Bow of chaser",
+                 "enhance_up_to": 5, "keep_arnebia": 20000, "enhance_where": "gang", "gang_name": ""},
+                {"name": "Beta", "enabled": True, "gear_level": 45, "target_weapon": "Crossbow",
+                 "enhance_up_to": 6, "keep_arnebia": 30000, "enhance_where": "city", "gang_name": ""},
+            ]
             dlg._fill_enhancers(0)
             assert dlg.enhancer_list.GetCount() == 2
+            dlg.toggle_enhancer(0)
+            assert dlg.enhancers[0]["enabled"] is False
+            assert "[Disabled]" in dlg.enhancer_list.GetString(0)
             dlg.move_enhancer(1)
-            assert dlg.enhancers == ["Beta", "Alpha"]
+            assert [e["name"] for e in dlg.enhancers] == ["Beta", "Alpha"]
             dlg.enhancer_list.SetSelection(0)
             dlg.remove_enhancer()
-            assert dlg.enhancers == ["Alpha"]
+            assert [e["name"] for e in dlg.enhancers] == ["Alpha"]
+
+            with arnebia.EnhancerEditor(dlg) as ed:
+                assert isinstance(ed.name_ctrl, wx.TextCtrl)
+                assert hasattr(ed, "gear_level")
+                assert hasattr(ed, "enhance_up_to")
+                assert hasattr(ed, "keep_arnebia")
+                assert hasattr(ed, "where")
         finally:
             dlg.Destroy()
     finally:

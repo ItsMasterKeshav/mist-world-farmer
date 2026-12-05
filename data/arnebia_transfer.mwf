@@ -58,6 +58,9 @@ set keep_arnebia = 0
 # Total slots to fill in Soul Storehouse before switching to Breaker:
 set target_storehouse_slots = 30
 
+# What Breaker does with crystal shards after breaking ("store" or "sell"):
+set breaker_shard_action = "store"
+
 # Enhancer characters list (comma-separated, processed in order):
 set enhancer_chars = ""
 # ----------------------------------------------------------
@@ -308,9 +311,14 @@ sub transfer_one
     say Bag weapons broken down at Blacksmith.
     set initial_shards = bag("Weapon Enhance Crystal Shard")
     if initial_shards > 0
-      say Depositing {initial_shards} crystal shards into Ansible Space-Time Storehouse.
       travel 1041
-      deposit initial_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+      if breaker_shard_action == "sell"
+        say Selling {initial_shards} crystal shards at Shard Market.
+        sell initial_shards "Weapon Enhance Crystal Shard"
+      else
+        say Depositing {initial_shards} crystal shards into Ansible Space-Time Storehouse.
+        deposit initial_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+      end
     end
   end
 
@@ -334,12 +342,17 @@ sub transfer_one
         say Weapons broken down at Blacksmith.
       end
 
-      # Weapon Enhance Crystal Shards ko Breaker ke character storehouse (Ansible Space-Time Storehouse) me deposit karo
+      # Weapon Enhance Crystal Shards ko Breaker ke character storehouse me deposit ya Shard Market par sell karo
       set current_shards = bag("Weapon Enhance Crystal Shard")
       if current_shards > 0
-        say Depositing {current_shards} shards into Ansible Space-Time Storehouse.
         travel 1041
-        deposit current_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+        if breaker_shard_action == "sell"
+          say Selling {current_shards} shards at Shard Market.
+          sell current_shards "Weapon Enhance Crystal Shard"
+        else
+          say Depositing {current_shards} shards into Ansible Space-Time Storehouse.
+          deposit current_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+        end
       end
 
       # Soul Storehouse ko scan karo: kya Soul Storehouse me abhi bhi weapons bache hain?
@@ -364,11 +377,15 @@ sub transfer_one
     breakdown "{target_weapon}"
   end
 
-  # Safety check 2: agar bag me koi shard bacha ho to Ansible Space-Time Storehouse me dal do
+  # Safety check 2: agar bag me koi shard bacha ho to store ya sell karo
   set leftover_breaker_shards = bag("Weapon Enhance Crystal Shard")
   if leftover_breaker_shards > 0
     travel 1041
-    deposit leftover_breaker_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+    if breaker_shard_action == "sell"
+      sell leftover_breaker_shards "Weapon Enhance Crystal Shard"
+    else
+      deposit leftover_breaker_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+    end
   end
 
   say Breaker finished all breaking and storing. Handing back over to Enhancer!

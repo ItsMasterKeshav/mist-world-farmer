@@ -1364,6 +1364,8 @@ def sell(b: Bot, item: str, n: int | None=None):
     if have <= 0:
         return 0
     n = have if n is None else min(n, have)
+    if role == "shard_market":
+        return sell_shards(b, [item], at_most={item.lower(): n})
     visit(b, role, candidates=buyers or None)
     try:
         d = b.dialog()
