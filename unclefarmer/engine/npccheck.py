@@ -15,6 +15,11 @@ Before anything is decided by them, they are checked against the name, on every 
 Only what the bot has read anyway is looked at: no key, no reading of the game, no request. The counts
 stay on this PC, in profiles/_learned_npc_checks.json: NPCs, cells and numbers, no player, no character,
 no word of a menu. What doesn't agree is also said in the day's log, once. Never raises.
+
+The blind test (a developer's: UNCLEFARMER_NPCS_BLIND=1 in the environment, nothing in the app sets it)
+does the choosing that way, with no name to fall back on: the NPC is the one at the cell, its first menu
+must be its own and of the right service, and one that isn't is closed, nothing chosen in it, and the
+next one there asked. The day's log says of each whether the name agrees.
 """
 
 from __future__ import annotations
@@ -52,6 +57,9 @@ SERVICES = {
 }
 # Of the data's storehouses, the one that isn't one: on the cell of the other, with a service of its own.
 BY_ENTRY = {"soul storehouse": 26}
+
+BLIND_ENV = "UNCLEFARMER_NPCS_BLIND"
+WANDERS = {"traveling_merchant": 10.0}     # a role that walks about its cell: how far it is looked for
 
 ALONE, AMONG, OTHER, NOBODY, UNKNOWN = "alone", "among others", "another one", "nobody", "no known cell"
 OWN, NOT_OWN, NOT_SAID = "its own", "another's", "not said"
@@ -94,6 +102,49 @@ def by_place(entities: list[dict[str, Any]], cell: tuple[float, float] | None,
     if len(others) == len(there):
         return (OTHER if others else NOBODY), others
     return (AMONG if others else ALONE), others
+
+
+def service_of(name: str, role: str) -> int | None:
+    """The service number its first menu should have, None when it isn't known for this kind."""
+    return BY_ENTRY.get(name.strip().lower(), SERVICES.get(role))
+
+
+# ---------------------------------------------------------------- the blind test
+def blind() -> bool:
+    return os.environ.get(BLIND_ENV) == "1"
+
+
+def without_name(b: Bot, snap: dict[str, Any], name: str, at: tuple[float, float] | None) -> dict[str, Any] | None:
+    """The NPC at the cell the data gives for what was asked for, its name not looked at; not one whose
+    menu was already the wrong one (refuse)."""
+    here: dict[str, Any] = snap.get("map") or {}
+    cell, role = known(int(here.get("id") or 0), name, at)
+    if cell is None:
+        return None
+    refused: set[int] = b.__dict__.get("npcs_refused") or set()
+    reach = WANDERS.get(role, SPOT)
+    entities: list[dict[str, Any]] = snap.get("entities") or []
+    there = [(math.hypot(e["x"] - cell[0], e["y"] - cell[1]), int(e["id"]), e) for e in entities
+             if is_npc(e) and int(e["id"]) not in refused]
+    near = min((t for t in there if t[0] <= reach), key=lambda t: t[:2], default=None)
+    return near[2] if near else None
+
+
+def confirmed(b: Bot, npc: dict[str, Any], name: str, at: tuple[float, float] | None, dialog: dict[str, Any]) -> bool:
+    """The open menu is the one asked for, by its numbers alone. When it isn't, the NPC is not taken
+    again for this talk. Either way the day's log says whether the name agrees."""
+    top: dict[str, Any] = dialog.get("top") or {}
+    mid = int(b.__dict__.get("_snap_map_id") or 0)
+    _cell, role = known(mid, name, at)
+    wanted, service, whose = service_of(name, role), top.get("service"), top.get("npc")
+    yes = whose in (None, 0, npc.get("id")) and (wanted is None or service == wanted)
+    same = name.strip().lower() in {str(npc.get(k) or "").strip().lower() for k in ("name", "server_name")}
+    applog.write("NPC blind test: %s on map %d: %s (service %s, wanted %s) %s: %s" % (
+        name, mid, npc.get("name"), service, "any" if wanted is None else wanted, "taken" if yes else "left",
+        "right" if yes == same else "WRONG"))
+    if not yes:
+        b.__dict__.setdefault("npcs_refused", set()).add(int(npc["id"]))
+    return yes
 
 
 def _add(dst: dict[str, Any], src: dict[str, Any]) -> None:
@@ -224,7 +275,7 @@ def _note(b: Bot, npc: dict[str, Any], name: str, at: tuple[float, float] | None
     top: dict[str, Any] = dialog.get("top") or {}
     whose, service = top.get("npc"), top.get("service")
     menu = NOT_SAID if not whose else OWN if whose == npc["id"] else NOT_OWN
-    wanted = BY_ENTRY.get(name.strip().lower(), SERVICES.get(role))
+    wanted = service_of(name, role)
     fits = UNLISTED if wanted is None or service is None else FITS if service == wanted else DOESNT_FIT
     x, y = (int(round(cell[0])), int(round(cell[1]))) if cell else stands
     key = "%d|%s|%d,%d" % (mid, name.strip(), x, y)

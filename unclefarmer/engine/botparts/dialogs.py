@@ -284,6 +284,8 @@ class DialogsMixin(Parts):
         only one that close to near - two NPCs share a name (a city's two airship administrators
         fly to different cities), and the one in sight is not the one at the spot we want."""
         snap = self.snap()
+        if npccheck.blind():
+            return npccheck.without_name(as_bot(self), snap, name, near)
         me = snap["self"]
         x0, y0 = near if near else (me["x"], me["y"])
         hits = [e for e in snap["entities"] if (e.get("name") or "").strip().lower() == name.strip().lower()]
@@ -343,18 +345,35 @@ class DialogsMixin(Parts):
     def talk(self, name: str, at: tuple[float, float] | None = None, stand: tuple[float, float] | None = None) -> bool:
         """Walk next to the NPC, select it with the target keys and press Enter. True once its
         dialog is open."""
+        if not npccheck.blind():
+            return self._talk(name, at, stand) is not None
+        # the blind test: a menu that isn't the one asked for is closed, and the next NPC there asked
+        self.__dict__["npcs_refused"] = set()
+        for _there in range(4):
+            opened = self._talk(name, at, stand)
+            if opened is None:
+                return False
+            if npccheck.confirmed(as_bot(self), opened[0], name, at, opened[1]):
+                return True
+            self.close_dialogs()
+        self.talk_problem = "not found"
+        return False
+
+    def _talk(self, name: str, at: tuple[float, float] | None,
+              stand: tuple[float, float] | None) -> tuple[dict[str, Any], dict[str, Any]] | None:
+        """(the NPC, its open dialog), or None: talk_problem says why."""
         self.talk_problem = None
         npc = self.approach(name, at, stand)
         if npc is None:
             self.talk_problem = "not found"
-            return False
+            return None
         me = self.me()
         if math.hypot(me["x"] - npc["x"], me["y"] - npc["y"]) > 5:
             # the walk ended short of it (stuck): from here the target keys only reach the NPCs
             # round us, and three rounds of them were wasted before every "didn't answer"
             self.talk_problem = "out of reach"
             self.log(_("couldn't get to {npc}", npc=name), speak=True)
-            return False
+            return None
         self.close_dialogs()
         # The target keys must pick NPCs now; whoever called talk() puts the mode back once the
         # dialog is closed (set_modes() runs again before the next fight).
@@ -371,10 +390,10 @@ class DialogsMixin(Parts):
             d = self.wait_dialog(3.0)
             if d:
                 npccheck.note(as_bot(self), npc, name, at, d)
-                return True
+                return npc, d
         self.talk_problem = "no answer"
         self.log(_("{npc} didn't answer", npc=name), speak=True)
-        return False
+        return None
 
     def approach(self, name: str, at: tuple[float, float] | None = None, stand: tuple[float, float] | None = None) -> dict[str, Any] | None:
         """Walk up to the NPC on this map, into talking range. The NPC as the game sees it, or None

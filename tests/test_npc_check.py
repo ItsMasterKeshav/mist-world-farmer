@@ -218,3 +218,78 @@ def test_an_entry_edited_by_hand_begins_again() -> None:
     jsonio.save(file(), {"format": 1, "npcs": {"1081|Shard Broker|364,171": {"talks": "many", "place": 3}}})
     talk(BROKER)
     assert rows()["1081|Shard Broker|364,171"]["talks"] == 1
+
+
+# ---------------------------------------------------------------- the blind test
+class BlindBot(FakeNpcBot):
+    """Beings with menus of their own; walking always gets there."""
+
+    def __init__(self, beings: list[dict[str, Any]], services: dict[int, int]) -> None:
+        super().__init__()
+        self.entities, self.services = beings, services
+        self.asked: list[int] = []
+
+    def snap(self) -> dict[str, Any]:
+        self.__dict__.update(_snap_map_id=MID, _snap_seen=self.entities)
+        return {"self": self.me(), "map": {"id": MID}, "entities": list(self.entities)}
+
+    def me(self) -> dict[str, Any]:
+        return {"x": 344.0, "y": 161.0}
+
+    def approach(self, name: str, at: tuple[float, float] | None = None, stand: tuple[float, float] | None = None) -> dict[str, Any] | None:
+        return self.find_npc(name, at, self.NPC_SPOT if at else None)
+
+    def wait_dialog(self, seconds: float = 3.0, want_open: bool = True) -> dict[str, Any] | None:
+        npc = self.selects[-1]
+        self.asked.append(npc["id"])
+        return {"open": 1, "top": {"rows": [], "npc": npc["id"], "service": self.services[npc["id"]]}}
+
+
+@pytest.fixture
+def blind(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(npccheck.BLIND_ENV, "1")
+
+
+def trio() -> tuple[list[dict[str, Any]], dict[int, int]]:
+    """Three on one cell, named in a language nobody knows."""
+    return [being(-7, "aaa", 344, 160), being(-8, "bbb", 344, 160), being(-9, "ccc", 344, 160)], {-7: 26, -8: 27, -9: 21}
+
+
+def test_blind_the_service_tells_who_is_who_on_one_cell(blind: None) -> None:
+    for name, right in (("Ansible Storehouse", -9), ("Soul Storehouse", -7)):
+        b = BlindBot(*trio())
+        assert b.talk(name, at=(344, 160)) is True
+        assert b.asked[-1] == right and len(set(b.asked)) == len(b.asked)       # each one asked once at most
+        assert b.closed >= len(b.asked) - 1                                     # the wrong menus closed, nothing chosen
+
+
+def test_blind_a_name_is_never_looked_at(blind: None) -> None:
+    far = being(-20, "Ansible Storehouse", 300, 160)                            # the right name, the wrong place
+    b = BlindBot([far], {-20: 21})
+    assert b.talk("Ansible Storehouse", at=(344, 160)) is False and b.talk_problem == "not found" and not b.asked
+
+
+def test_blind_nobody_there_with_the_service_is_a_failure(blind: None) -> None:
+    beings, services = trio()
+    b = BlindBot(beings[:2], services)
+    assert b.talk("Ansible Storehouse", at=(344, 160)) is False and sorted(b.asked) == [-8, -7]
+
+
+def test_blind_the_log_says_when_the_name_disagrees(blind: None, data: list[str]) -> None:
+    b = BlindBot([being(-5, "Ansible Storehouse", 344, 160)], {-5: 21})
+    assert b.talk("Ansible Storehouse", at=(344, 160))
+    assert BlindBot(*trio()).talk("Ansible Storehouse", at=(344, 160))
+    told = [line for line in data if line.startswith("NPC blind test")]
+    assert told[0].endswith("taken: right") and told[-1].endswith("taken: WRONG")        # (a name in another language is, too)
+
+
+def test_blind_each_talk_begins_afresh(blind: None) -> None:
+    b = BlindBot(*trio())
+    assert b.talk("Ansible Storehouse", at=(344, 160)) and b.talk("Soul Storehouse", at=(344, 160))
+
+
+def test_the_blind_test_is_off_unless_asked_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(npccheck.BLIND_ENV, raising=False)
+    beings, services = trio()
+    b = BlindBot([*beings, being(-20, "Ansible Storehouse", 344, 162)], {**services, -20: 99})
+    assert b.talk("Ansible Storehouse", at=(344, 160)) is True and b.asked == [-20]       # by its name, as ever
