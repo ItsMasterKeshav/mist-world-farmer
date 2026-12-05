@@ -1379,3 +1379,55 @@ def test_a_stop_time_reached_later_in_a_hand_written_script_waits_for_its_own_mi
     S.Runner(as_bot(bot), 'stop_when clock == "23:00" : it is 23:00').run()
     cond, _message = bot.watches[0]
     assert cond() is False                           # not at once: tomorrow's 23:00
+
+
+def test_arnebia_multi_enhancers_save_load_and_parse(tmp_path: Any) -> None:
+    from mistworldfarmer.gui import arnebia
+
+    script_file = tmp_path / "arnebia_transfer.mwf"
+    arnebia.save_settings(str(script_file), {
+        "account_email": "test@example.com",
+        "enhancer_chars": ["EnhOne", "EnhTwo", "EnhThree"],
+        "breaker_char": "BrkOne",
+    })
+    text = script_file.read_text(encoding="utf-8")
+    main, subs, _on_stop = S.parse(text)
+    assert "transfer_one" in subs
+    assert text.count("call transfer_one") == 3
+    assert 'login "EnhOne"' in text
+
+    cfg = arnebia.load_settings(str(script_file))
+    assert cfg["enhancer_chars"] == ["EnhOne", "EnhTwo", "EnhThree"]
+    assert cfg["enhancer_char"] == "EnhOne"
+    assert cfg["breaker_char"] == "BrkOne"
+
+
+def test_arnebia_dialog_enhancer_tab(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    wx = pytest.importorskip("wx")
+    from mistworldfarmer.gui import arnebia
+
+    script_file = tmp_path / "arnebia_transfer.mwf"
+    monkeypatch.setattr(arnebia, "script_file_path", lambda: str(script_file))
+    app = wx.App.Get() or wx.App(False)
+    frame = wx.Frame(None)
+    try:
+        dlg = arnebia.ArnebiaTransferDialog(frame)
+        try:
+            assert dlg.nb.GetPageCount() == 2
+            assert dlg.nb.GetPageText(0) == "General"
+            assert dlg.nb.GetPageText(1) == "Enhancer"
+
+            dlg.enhancers = ["Alpha", "Beta"]
+            dlg._fill_enhancers(0)
+            assert dlg.enhancer_list.GetCount() == 2
+            dlg.move_enhancer(1)
+            assert dlg.enhancers == ["Beta", "Alpha"]
+            dlg.enhancer_list.SetSelection(0)
+            dlg.remove_enhancer()
+            assert dlg.enhancers == ["Alpha"]
+        finally:
+            dlg.Destroy()
+    finally:
+        frame.Destroy()
+        wx.YieldIfNeeded()
+        del app

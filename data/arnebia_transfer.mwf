@@ -57,14 +57,23 @@ set keep_arnebia = 0
 
 # Total slots to fill in Soul Storehouse before switching to Breaker:
 set target_storehouse_slots = 30
+
+# Enhancer characters list (comma-separated, processed in order):
+set enhancer_chars = ""
 # ----------------------------------------------------------
 
 login ""
 
-set current_round = 0
-set initial_arnebia = -1
+# --- ENHANCER RUNS ---
+set enhancer_char = ""
+call transfer_one
+# --- END ENHANCER RUNS ---
 
-repeat
+sub transfer_one
+  set current_round = 0
+  set initial_arnebia = -1
+
+  repeat
   # --- STEP 1: ENHANCER (Buy, Craft, Enhance & Fill Soul Storehouse) ---
   switch_character "{enhancer_char}"
   say Enhancer {enhancer_char} logged in. Checking settings...
@@ -366,9 +375,9 @@ repeat
 
   set current_round = current_round + 1
   say Cycle {current_round} complete. Arnebia collected!
-
-  if enhancer_out_of_budget == 1
-    say Enhancer Arnebia reserve reached and all remaining weapons broken. Arnebia transfer complete!
-    break
+    if enhancer_out_of_budget == 1
+      say Enhancer Arnebia reserve reached and all remaining weapons broken. Arnebia transfer complete!
+      break
+    end
   end
 end

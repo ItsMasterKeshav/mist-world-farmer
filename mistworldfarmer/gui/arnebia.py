@@ -11,7 +11,7 @@ from .. import paths, settings
 from ..engine import plan as plans
 from ..i18n import _
 from ..knowledge import DEFAULT_WEAPONS
-from .common import Dialog, group, info, ok_cancel
+from .common import ContextAction, Dialog, buttons, error, group, info, labeled, ok_cancel, opens, popup_actions
 from .scripts import ScriptDialog
 
 WHERE_CHOICES = (
@@ -110,6 +110,7 @@ def load_settings(path: str) -> dict[str, Any]:
         "relay_type": "direct",
         "server_name": "S2",
         "enhancer_char": "",
+        "enhancer_chars": [],
         "breaker_char": "",
         "gear_level": 30,
         "character_class": "auto",
@@ -145,6 +146,16 @@ def load_settings(path: str) -> dict[str, Any]:
     cfg["enhancer_char"] = _clean_char_name(cfg.get("enhancer_char", ""))
     cfg["breaker_char"] = _clean_char_name(cfg.get("breaker_char", ""))
 
+    m_enhancers = re.search(r'^\s*set\s+enhancer_chars\s*=\s*["\']?([^"\'\r\n]*)["\']?', text, re.MULTILINE | re.IGNORECASE)
+    enhancer_list: list[str] = []
+    if m_enhancers:
+        enhancer_list = [_clean_char_name(part) for part in m_enhancers.group(1).split(",") if _clean_char_name(part)]
+    if not enhancer_list and cfg["enhancer_char"] and cfg["enhancer_char"] != "{enhancer_char}":
+        enhancer_list = [cfg["enhancer_char"]]
+    cfg["enhancer_chars"] = enhancer_list
+    if enhancer_list and not cfg["enhancer_char"]:
+        cfg["enhancer_char"] = enhancer_list[0]
+
     for int_key in ("gear_level", "crystal_level", "weapon_count", "shard_count", "enhance_up_to", "keep_arnebia"):
         m = re.search(r'^\s*set\s+' + int_key + r'\s*=\s*(\d+)', text, re.MULTILINE | re.IGNORECASE)
         if m:
@@ -174,6 +185,15 @@ def load_settings(path: str) -> dict[str, Any]:
     return cfg
 
 
+def _enhancer_runs_block(enhancers: list[str]) -> str:
+    lines = ["# --- ENHANCER RUNS ---"]
+    for ch in enhancers or [""]:
+        lines.append(f'set enhancer_char = "{ch}"')
+        lines.append("call transfer_one")
+    lines.append("# --- END ENHANCER RUNS ---")
+    return "\n".join(lines)
+
+
 def save_settings(path: str, cfg: dict[str, Any]) -> None:
     tmpl = _template_path()
     text = ""
@@ -190,7 +210,23 @@ def save_settings(path: str, cfg: dict[str, Any]) -> None:
         except Exception:
             return
 
-    for key, val in cfg.items():
+    out_cfg = dict(cfg)
+    raw_list = out_cfg.get("enhancer_chars")
+    enhancers: list[str] = []
+    if isinstance(raw_list, (list, tuple)):
+        enhancers = [_clean_char_name(x) for x in raw_list if _clean_char_name(x)]
+    elif isinstance(raw_list, str) and raw_list.strip():
+        enhancers = [_clean_char_name(x) for x in raw_list.split(",") if _clean_char_name(x)]
+    single_enhancer = _clean_char_name(str(out_cfg.get("enhancer_char", "")))
+    if not enhancers and single_enhancer:
+        enhancers = [single_enhancer]
+    if enhancers:
+        out_cfg["enhancer_char"] = enhancers[0]
+        out_cfg["enhancer_chars"] = ", ".join(enhancers)
+    elif "enhancer_chars" in out_cfg:
+        out_cfg["enhancer_chars"] = ""
+
+    for key, val in out_cfg.items():
         if isinstance(val, str):
             replacement = f'set {key} = "{val}"'
         else:
@@ -201,7 +237,19 @@ def save_settings(path: str, cfg: dict[str, Any]) -> None:
         else:
             text = replacement + "\n" + text
 
-    enhancer = str(cfg.get("enhancer_char", "")).strip()
+    runs_block = _enhancer_runs_block(enhancers)
+    runs_pat = r'# --- ENHANCER RUNS ---.*?# --- END ENHANCER RUNS ---'
+    if re.search(runs_pat, text, re.DOTALL):
+        text = re.sub(runs_pat, lambda _m, r=runs_block: r, text, count=1, flags=re.DOTALL)
+    elif len(enhancers) > 1 and "sub transfer_one" not in text:
+        m_loop = re.search(r'^\s*set\s+current_round\s*=\s*0\b', text, re.MULTILINE)
+        if m_loop:
+            head = text[:m_loop.start()].rstrip()
+            body = text[m_loop.start():].rstrip()
+            indented = "\n".join(("  " + line if line.strip() else "") for line in body.splitlines())
+            text = f"{head}\n\n{runs_block}\n\nsub transfer_one\n{indented}\nend\n"
+
+    enhancer = str(out_cfg.get("enhancer_char", "")).strip()
     if enhancer:
         login_replacement = f'login "{enhancer}"'
         login_pattern = r'^\s*login\s+["\']?([^"\']*)["\']?'
@@ -211,6 +259,31 @@ def save_settings(path: str, cfg: dict[str, Any]) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+
+
+class EnhancerEditor(Dialog):
+    """Add or edit one Enhancer character for Arnebia Transfer."""
+
+    def __init__(self, parent: wx.Window, chars: list[str], current: str = "") -> None:
+        super().__init__(parent, title=_("Enhancer character") if current else _("Add Enhancer character"))
+        root = wx.BoxSizer(wx.VERTICAL)
+        f = group(self, root, _("Enhancer"))
+        self.name_ctrl = f.combo(_("&Enhancer character:"), current or (chars[0] if chars else ""), chars)
+        ok_cancel(self, root, _("&OK"))
+        self.SetSizerAndFit(root)
+        self.SetMinSize(wx.Size(420, -1))
+        self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
+        self.name_ctrl.SetFocus()
+        self.value = ""
+
+    def on_ok(self, _evt: wx.CommandEvent) -> None:
+        name = _clean_char_name(self.name_ctrl.GetValue())
+        if not name:
+            error(self, _("Please enter the enhancer character name."))
+            self.name_ctrl.SetFocus()
+            return
+        self.value = name
+        self.EndModal(wx.ID_OK)
 
 
 class ArnebiaTransferDialog(Dialog):
@@ -232,7 +305,11 @@ class ArnebiaTransferDialog(Dialog):
         saved_emails = sorted({em for _c, em in auto_profiles if em})
 
         cfg_email = str(self.cfg.get("account_email", "")).strip()
-        cfg_enhancer = _clean_char_name(str(self.cfg.get("enhancer_char", "")).strip())
+        cfg_enhancers = [
+            _clean_char_name(c) for c in (self.cfg.get("enhancer_chars") or [])
+            if _clean_char_name(c) and _clean_char_name(c) != "{enhancer_char}"
+        ]
+        cfg_enhancer = cfg_enhancers[0] if cfg_enhancers else _clean_char_name(str(self.cfg.get("enhancer_char", "")).strip())
         cfg_breaker = _clean_char_name(str(self.cfg.get("breaker_char", "")).strip())
 
         server_val = str(self.cfg.get("server", "")).strip().upper()
@@ -262,27 +339,36 @@ class ArnebiaTransferDialog(Dialog):
 
         clean_chars = self.get_clean_chars_for(server_val, cfg_email)
 
-        if not cfg_enhancer or cfg_enhancer == "{enhancer_char}":
-            cfg_enhancer = clean_chars[0] if clean_chars else ""
+        if not cfg_enhancers:
+            if cfg_enhancer and cfg_enhancer != "{enhancer_char}":
+                cfg_enhancers = [cfg_enhancer]
+            elif clean_chars:
+                cfg_enhancers = [clean_chars[0]]
+        self.enhancers: list[str] = list(cfg_enhancers)
+        first_enhancer = self.enhancers[0] if self.enhancers else ""
 
         if not cfg_breaker or cfg_breaker == "{breaker_char}":
             if len(clean_chars) > 1:
-                cfg_breaker = next((c for c in clean_chars if c.casefold() != cfg_enhancer.casefold()), clean_chars[1])
+                cfg_breaker = next((c for c in clean_chars if c.casefold() != first_enhancer.casefold()), clean_chars[1])
             else:
                 cfg_breaker = ""
 
         root = wx.BoxSizer(wx.VERTICAL)
+        self.nb = wx.Notebook(self)
+
+        # --- Tab 1: General ---
+        tab_gen = wx.Panel(self.nb)
+        g_box = wx.BoxSizer(wx.VERTICAL)
 
         # Group 1: Account and Characters
-        f1 = group(self, root, _("Account and Characters"))
+        f1 = group(tab_gen, g_box, _("Account and Characters"))
         self.account_email = f1.combo(_("&Account / Email:"), cfg_email, saved_emails)
         self.server_name = f1.choice(_("&Server:"), list(SERVER_CHOICES), server_idx)
         self.relay_type = f1.choice(_("Connection &Line / Relay:"), list(RELAY_CHOICES), relay_idx)
-        self.enhancer_char = f1.combo(_("&Enhancer character:"), cfg_enhancer, clean_chars)
         self.breaker_char = f1.combo(_("&Breaker character:"), cfg_breaker, clean_chars)
 
         # Group 2: Gear, Class and Enhancing
-        f2 = group(self, root, _("Gear, Class and Enhancing"))
+        f2 = group(tab_gen, g_box, _("Gear, Class and Enhancing"))
         gear_lvl = self.cfg.get("gear_level", 30)
         lvl_idx = LEVEL_VALUES.index(gear_lvl) if gear_lvl in LEVEL_VALUES else 1
         self.gear_level = f2.choice(_("&Gear level:"), list(LEVEL_CHOICES), lvl_idx)
@@ -302,18 +388,39 @@ class ArnebiaTransferDialog(Dialog):
         self.keep_arnebia = f2.number(_("Arnebia to &keep on Enhancer (stop when remaining <= this):"), self.cfg.get("keep_arnebia", 0), 0, 2000000000)
 
         # Group 3: Location
-        f3 = group(self, root, _("Crafting and Enhancing Location"))
+        f3 = group(tab_gen, g_box, _("Crafting and Enhancing Location"))
         where_val = self.cfg.get("enhance_where", "gang")
         where_idx = WHERE_VALUES.index(where_val) if where_val in WHERE_VALUES else 0
         self.where = f3.choice(_("Cra&ftsman location:"), list(WHERE_CHOICES), where_idx)
         self.gang_name = f3.text(_("&Gang number or name (for another gang):"), str(self.cfg.get("gang_name", "")))
         self.gang_name.Enable(where_idx == 1)
 
+        tab_gen.SetSizer(g_box)
+        self.nb.AddPage(tab_gen, _("General"))
+
+        # --- Tab 2: Enhancer (Add / Edit / Remove / Reorder) ---
+        tab_enh = wx.Panel(self.nb)
+        e_box = wx.BoxSizer(wx.VERTICAL)
+        self.enhancer_list = labeled(tab_enh, e_box, _("&Enhancer characters in execution order:"),
+                                     lambda w: wx.ListBox(w, size=wx.Size(-1, 220)), 1)
+        buttons(tab_enh, e_box,
+                (opens(_("&Add")), lambda e: self.edit_enhancer()),
+                (opens(_("&Edit")), lambda e: self.edit_enhancer(self.enhancer_list.GetSelection())),
+                (_("&Remove"), lambda e: self.remove_enhancer()))
+        buttons(tab_enh, e_box,
+                (_("Move &up"), lambda e: self.move_enhancer(-1)),
+                (_("Move &down"), lambda e: self.move_enhancer(1)))
+        self.enhancer_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self.edit_enhancer(self.enhancer_list.GetSelection()))
+        self.enhancer_list.Bind(wx.EVT_CONTEXT_MENU, self.enhancer_context_menu)
+        tab_enh.SetSizer(e_box)
+        self.nb.AddPage(tab_enh, _("Enhancer"))
+        self._fill_enhancers()
+
+        root.Add(self.nb, 1, wx.EXPAND | wx.ALL, 8)
+
         self.account_email.Bind(wx.EVT_COMBOBOX, self.on_account_email_changed)
         self.account_email.Bind(wx.EVT_TEXT, self.on_account_email_changed)
         self.server_name.Bind(wx.EVT_CHOICE, self.on_server_changed)
-        self.enhancer_char.Bind(wx.EVT_COMBOBOX, self.on_enhancer_char_changed)
-        self.enhancer_char.Bind(wx.EVT_TEXT, self.on_enhancer_char_changed)
 
         self.gear_level.Bind(wx.EVT_CHOICE, self.on_gear_or_class_changed)
         self.char_class.Bind(wx.EVT_CHOICE, self.on_gear_or_class_changed)
@@ -321,10 +428,60 @@ class ArnebiaTransferDialog(Dialog):
 
         ok_cancel(self, root, _("&Save"), extra=[(_("&Start"), self.on_start), (_("Edit &raw script"), self.on_raw_script)])
         self.SetSizerAndFit(root)
-        self.SetMinSize(wx.Size(560, 560))
+        self.SetMinSize(wx.Size(600, 600))
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
         self.Bind(wx.EVT_CHAR_HOOK, self.on_char_hook)
         self.account_email.SetFocus()
+
+    def _fill_enhancers(self, select: int = 0) -> None:
+        self.enhancer_list.Set([f"{i + 1}. {name}" for i, name in enumerate(self.enhancers)])
+        if self.enhancers:
+            self.enhancer_list.SetSelection(max(0, min(select, len(self.enhancers) - 1)))
+
+    def enhancer_context_menu(self, event: wx.ContextMenuEvent) -> None:
+        pos = event.GetPosition()
+        if pos != wx.DefaultPosition:
+            index = self.enhancer_list.HitTest(self.enhancer_list.ScreenToClient(pos))
+            self.enhancer_list.SetSelection(index)
+        selected = 0 <= self.enhancer_list.GetSelection() < len(self.enhancers)
+        entries: list[ContextAction] = [
+            (opens(_("&Edit")), lambda e: self.edit_enhancer(self.enhancer_list.GetSelection()), selected),
+            (_("&Remove"), lambda e: self.remove_enhancer(), selected),
+        ]
+        popup_actions(self.enhancer_list, entries)
+
+    def _current_chars(self) -> list[str]:
+        sel_srv = self.server_name.GetSelection()
+        srv_val = SERVER_VALUES[sel_srv] if 0 <= sel_srv < len(SERVER_VALUES) else "S2"
+        email = self.account_email.GetValue().strip()
+        return self.get_clean_chars_for(srv_val, email)
+
+    def edit_enhancer(self, index: int | None = None) -> None:
+        if index is not None and not 0 <= index < len(self.enhancers):
+            return
+        current = self.enhancers[index] if index is not None else ""
+        with EnhancerEditor(self, self._current_chars(), current) as d:
+            if d.ShowModal() != wx.ID_OK:
+                return
+            if index is None:
+                self.enhancers.append(d.value)
+                index = len(self.enhancers) - 1
+            else:
+                self.enhancers[index] = d.value
+            self._fill_enhancers(index)
+
+    def remove_enhancer(self) -> None:
+        i = self.enhancer_list.GetSelection()
+        if 0 <= i < len(self.enhancers):
+            self.enhancers.pop(i)
+            self._fill_enhancers(i)
+
+    def move_enhancer(self, direction: int) -> None:
+        i = self.enhancer_list.GetSelection()
+        target = i + direction
+        if 0 <= i < len(self.enhancers) and 0 <= target < len(self.enhancers):
+            self.enhancers[i], self.enhancers[target] = self.enhancers[target], self.enhancers[i]
+            self._fill_enhancers(target)
 
     def get_clean_chars_for(self, srv: str, email: str = "") -> list[str]:
         auto_profiles = settings.automatic_login_profiles()
@@ -353,15 +510,7 @@ class ArnebiaTransferDialog(Dialog):
         email = self.account_email.GetValue().strip().casefold()
         chars = self.get_clean_chars_for(srv_val, email)
         if chars:
-            current_enhancer = self.enhancer_char.GetValue().strip()
-            self.enhancer_char.Clear()
-            for ch in chars:
-                self.enhancer_char.Append(ch)
-            if current_enhancer:
-                self.enhancer_char.ChangeValue(current_enhancer)
-            else:
-                self.enhancer_char.ChangeValue(chars[0])
-
+            first_enhancer = self.enhancers[0] if self.enhancers else ""
             current_breaker = self.breaker_char.GetValue().strip()
             self.breaker_char.Clear()
             for ch in chars:
@@ -369,7 +518,8 @@ class ArnebiaTransferDialog(Dialog):
             if current_breaker:
                 self.breaker_char.ChangeValue(current_breaker)
             elif len(chars) > 1:
-                self.breaker_char.ChangeValue(chars[1])
+                other = next((c for c in chars if c.casefold() != first_enhancer.casefold()), chars[1])
+                self.breaker_char.ChangeValue(other)
             else:
                 self.breaker_char.ChangeValue(chars[0])
         evt.Skip()
@@ -387,39 +537,16 @@ class ArnebiaTransferDialog(Dialog):
             srv_val = SERVER_VALUES[sel_srv] if 0 <= sel_srv < len(SERVER_VALUES) else "S2"
             chars = self.get_clean_chars_for(srv_val, email)
             if chars:
-                current_enhancer = self.enhancer_char.GetValue().strip()
+                first_enhancer = self.enhancers[0] if self.enhancers else ""
                 current_breaker = self.breaker_char.GetValue().strip()
-                self.enhancer_char.Clear()
                 self.breaker_char.Clear()
                 for ch in chars:
-                    self.enhancer_char.Append(ch)
                     self.breaker_char.Append(ch)
-                if current_enhancer:
-                    self.enhancer_char.ChangeValue(current_enhancer)
-                else:
-                    self.enhancer_char.ChangeValue(chars[0])
                 if current_breaker:
                     self.breaker_char.ChangeValue(current_breaker)
                 elif len(chars) > 1:
-                    other = next((c for c in chars if c.casefold() != self.enhancer_char.GetValue().strip().casefold()), chars[1])
+                    other = next((c for c in chars if c.casefold() != first_enhancer.casefold()), chars[1])
                     self.breaker_char.ChangeValue(other)
-        evt.Skip()
-
-    def on_enhancer_char_changed(self, evt: wx.Event) -> None:
-        char_val = self.enhancer_char.GetValue().strip().casefold()
-        if char_val:
-            auto_profiles = settings.automatic_login_profiles()
-            match = next(((c, em) for c, em in auto_profiles
-                          if settings.profile_name(c).casefold() == char_val
-                          or settings.profile_display(c).casefold() == char_val
-                          or c.casefold() == char_val), None)
-            if match:
-                c, match_email = match
-                if match_email and match_email.casefold() != self.account_email.GetValue().strip().casefold():
-                    self.account_email.ChangeValue(match_email)
-                server = settings.profile_server(c)
-                if server in SERVER_VALUES:
-                    self.server_name.SetSelection(SERVER_VALUES.index(server))
         evt.Skip()
 
     def on_gear_or_class_changed(self, evt: wx.Event) -> None:
@@ -442,18 +569,20 @@ class ArnebiaTransferDialog(Dialog):
         email = self.account_email.GetValue().strip()
         if not email:
             info(self, _("Account email is required. Please enter an email."))
+            self.nb.SetSelection(0)
             self.account_email.SetFocus()
             return False
 
-        enhancer = self.enhancer_char.GetValue().strip()
-        if not enhancer:
-            info(self, _("Enhancer character is required."))
-            self.enhancer_char.SetFocus()
+        if not self.enhancers:
+            info(self, _("Please add at least one Enhancer character."))
+            self.nb.SetSelection(1)
+            self.enhancer_list.SetFocus()
             return False
 
         breaker = self.breaker_char.GetValue().strip()
         if not breaker:
             info(self, _("Breaker character is required."))
+            self.nb.SetSelection(0)
             self.breaker_char.SetFocus()
             return False
 
@@ -511,7 +640,13 @@ class ArnebiaTransferDialog(Dialog):
         relay_idx = RELAY_VALUES.index(relay_val) if relay_val in RELAY_VALUES else 0
         self.relay_type.SetSelection(relay_idx)
 
-        self.enhancer_char.SetValue(str(self.cfg.get("enhancer_char", "")))
+        self.enhancers = [
+            _clean_char_name(c) for c in (self.cfg.get("enhancer_chars") or [])
+            if _clean_char_name(c)
+        ]
+        if not self.enhancers and self.cfg.get("enhancer_char"):
+            self.enhancers = [_clean_char_name(str(self.cfg.get("enhancer_char", "")))]
+        self._fill_enhancers()
         self.breaker_char.SetValue(str(self.cfg.get("breaker_char", "")))
 
         gear_lvl = self.cfg.get("gear_level", 30)
@@ -553,7 +688,8 @@ class ArnebiaTransferDialog(Dialog):
 
         full_server = srv_val if relay_val == "direct" else f"{srv_val}_relay"
 
-        enhancer = _clean_char_name(self.enhancer_char.GetValue())
+        enhancers = [_clean_char_name(c) for c in self.enhancers if _clean_char_name(c)]
+        enhancer = enhancers[0] if enhancers else ""
         breaker = _clean_char_name(self.breaker_char.GetValue())
 
         return {
@@ -562,6 +698,7 @@ class ArnebiaTransferDialog(Dialog):
             "relay_type": relay_val,
             "server_name": full_server,
             "enhancer_char": enhancer,
+            "enhancer_chars": enhancers,
             "breaker_char": breaker,
             "gear_level": gear_lvl,
             "character_class": cls_val,
