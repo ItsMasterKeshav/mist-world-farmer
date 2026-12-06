@@ -48,9 +48,10 @@ OTHERS_MOST = 6             # names kept of who else stands there
 ENTRIES_MOST = 2000         # NPCs kept
 
 # The service number of the first menu, by the data's role: the same in both cities surveyed on
-# 2026-12-02. 13 is the general menu and 30 the buyers': shared by several kinds, the cell tells them.
+# 2026-12-02, and in the seven others on 2026-12-06. 13 is the general menu and 30 the buyers': shared by several kinds,
+# the cell tells them. Not the priests: a class master in one city, bounties or missions in another (24, 53, 13).
 SERVICES = {
-    "storehouse": 21, "gang_entrance": 23, "priest": 24, "market": 27, "bank": 29, "fish_buyer": 30, "herb_buyer": 30,
+    "storehouse": 21, "gang_entrance": 23, "market": 27, "bank": 29, "fish_buyer": 30, "herb_buyer": 30,
     "ore_buyer": 30, "shard_market": 31, "gem_craftsman": 37, "chef": 38, "forger": 40, "artificer": 41, "recycle": 42,
     "board": 64, "pet_trainer": 65, "airship": 13, "armor_merchant": 13, "blacksmith": 13, "grocer": 13,
     "instructor": 13, "jewelry_merchant": 13, "potions": 13, "traveling_merchant": 13, "weapon_merchant": 13,
