@@ -20,10 +20,10 @@ set blue_potion_buy = 30
 login "{character_name}"
 
 sub buy_small_potions
-  if bag("Small Red Potion") < red_potion_min
+  if bag("Small Red Potion") <= red_potion_min
     buy red_potion_buy "Small Red Potion"
   end
-  if bag("Small Blue Potion") < blue_potion_min
+  if bag("Small Blue Potion") <= blue_potion_min
     buy blue_potion_buy "Small Blue Potion"
   end
   repair_blacksmith

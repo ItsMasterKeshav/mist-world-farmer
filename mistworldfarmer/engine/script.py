@@ -2501,7 +2501,7 @@ class Runner:
                 pass
             return False
 
-        need_pants = not _has_long_pants()
+        need_pants = (not getattr(self, "_elder_pants_checked", False)) and (not _has_long_pants())
         need_aura = ("hunter" in cls_name) and not _has_aura()
         if not need_pants and not need_aura:
             return
@@ -2530,6 +2530,7 @@ class Runner:
                                 b.choose(town.CONFIRM)
                                 b.sleep(0.3)
                             break
+                self._elder_pants_checked = True
                 b.close_dialogs()
 
             if need_aura and _talk_elder():
@@ -2551,6 +2552,7 @@ class Runner:
                                     b.choose(town.CONFIRM)
                                     b.sleep(0.3)
                                 break
+                self._elder_pants_checked = True
                 b.close_dialogs()
         except Exception as e:
             b.close_dialogs()
