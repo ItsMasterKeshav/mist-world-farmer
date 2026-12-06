@@ -2278,7 +2278,7 @@ class Runner:
                             have_pts = int(m_pts.group(1))
                     need_pts = max(0, 5 - have_pts)
                     b.log(_("Talent points checked: {have} (need {need} more)", have=have_pts, need=need_pts))
-                    for _ in range(need_pts):
+                    for _i in range(need_pts):
                         cd = b.dialog()
                         ctop = cd.get("top") if cd.get("open") else None
                         if not ctop or (b.find_entry(ctop, r"^\s*start\s+cultivating\b") is None and b.find_entry(ctop, r"^\s*cultivate\s+talent\s+points\b") is None):
@@ -2638,7 +2638,7 @@ class Runner:
         if skin_cnt >= 10 and (cur_lv <= 0 or cur_lv <= 20):
             try:
                 town.visit(b, "Mage Aratta", candidates=[(1001, "Mage Aratta", 51, 85)])
-                for _ in range(skin_cnt // 10):
+                for _i in range(skin_cnt // 10):
                     d = b.dialog()
                     top = d.get("top") if d.get("open") else None
                     if not top or b.find_entry(top, r"(?i)deliver\s+10\s+snake\s*skins") is None:
