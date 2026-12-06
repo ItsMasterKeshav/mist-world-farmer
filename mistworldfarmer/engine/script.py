@@ -2128,7 +2128,11 @@ class Runner:
                             d = b.dialog()
                             top = d.get("top") if d.get("open") else None
                             if not top:
-                                break
+                                if b.talk("Traveling Merchant"):
+                                    d = b.dialog()
+                                    top = d.get("top") if d.get("open") else None
+                                if not top:
+                                    break
             b.close_dialogs()
         except Exception as e:
             b.close_dialogs()
@@ -2562,7 +2566,7 @@ class Runner:
                 name = str(r.get("name") or "").strip()
                 uid = r.get("uid")
                 if name and isinstance(uid, int) and ("pants" in name.lower() or "leggings" in name.lower()):
-                    b.a.json("gearwear", uid=uid)
+                    b.a.send(f"gearwear {uid} on")
                     b.log(_("Equipped {item} from Celestial Elder", item=name))
                     b.sleep(0.15)
         except Exception:
@@ -2636,9 +2640,11 @@ class Runner:
         cur_lv = int(self.names().get("level") or 0)
         _skin_name, skin_cnt = _bag_qty("Snakeskin")
         if skin_cnt >= 10 and (cur_lv <= 0 or cur_lv <= 20):
+            pairs = skin_cnt // 10
+            b.log(_("Snakeskin in bag: {cnt} ({pairs} pair(s) of 10 to deliver)", cnt=skin_cnt, pairs=pairs))
             try:
                 town.visit(b, "Mage Aratta", candidates=[(1001, "Mage Aratta", 51, 85)])
-                for _i in range(skin_cnt // 10):
+                for _i in range(pairs):
                     d = b.dialog()
                     top = d.get("top") if d.get("open") else None
                     if not top or b.find_entry(top, r"(?i)deliver\s+10\s+snake\s*skins") is None:
