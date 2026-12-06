@@ -1,0 +1,163 @@
+# ============================================================
+# Small Character Leveling Script (Level 6 -> Level 30)
+# Route: Karon Village (1001) -> Mario Basin (1021) -> Karst Cave (5061)
+# ============================================================
+
+# ----------------- CONFIGURATION SETTINGS -----------------
+set account_email = ""
+set server = "S2"
+set relay_type = "direct"
+set server_name = "S2"
+set character_name = ""
+set target_level = 30
+set gear_source = "store_then_shop"
+set red_potion_min = 20
+set red_potion_buy = 30
+set blue_potion_min = 20
+set blue_potion_buy = 30
+# ----------------------------------------------------------
+
+login "{character_name}"
+
+sub buy_small_potions
+  if bag("Small Red Potion") < red_potion_min
+    buy red_potion_buy "Small Red Potion"
+  end
+  if bag("Small Blue Potion") < blue_potion_min
+    buy blue_potion_buy "Small Blue Potion"
+  end
+  repair_blacksmith
+end
+
+sub check_lv15_gear
+  if level >= 15 and lv15_geared == 0
+    say Level {level} reached! Getting Level 15 equipment ({gear_source})...
+    equip_lv15 "{gear_source}"
+    set lv15_geared = 1
+  end
+end
+
+set lv15_geared = 0
+say Starting Leveling script for {character_name} (Target: Level {target_level}).
+
+if level >= target_level
+  say {character_name} is already Level {level} (>= {target_level}). Stopping!
+else
+  call buy_small_potions
+  call check_lv15_gear
+
+  # --- STAGES 1-3: Karon Village (1001) ONLY while level < 13 (never revisit 1001 at Lv 13+) ---
+  if level < 13
+    travel 1001
+    equip_karon_gear
+
+    # Stage 1: Little Girl Event & Chest
+    if level < 10
+      say Stage 1: Checking Little Girl in Karon Village (1001)...
+      little_girl_quest
+      say Stage 1 check complete.
+    end
+
+    # Stage 2: Learn/Calibrate Skills & Talents, then Rat Quest (8 rats in Granary 1003) x3
+    say Stage 2: Checking skills, talents, and Rat Quest in Karon Village (1001)...
+    learn_karon_skills
+    call buy_small_potions
+    rat_quest
+    say Stage 2 (Rat Quest) check complete.
+
+    # Stage 2.5: Level 10 Celestial Elder (Collect Long Pants & Strong-Arm Aura)
+    if level >= 10
+      celestial_elder_lv10
+      equip_karon_gear
+    end
+
+    # Stage 3: Well (1004) / Anaconda up to Level 13 + Mahogany Necklace (never fight village rooster/hen/chick)
+    say Stage 3: Leveling to 13 in well (1004)...
+    repeat
+      if level >= 13 or level >= target_level
+        break
+      end
+      call buy_small_potions
+      if level >= 10
+        celestial_elder_lv10
+      end
+      travel 1004
+      farm map=1004 minutes=2
+      travel 1001
+      karon_well_exchange
+      equip_karon_gear
+    end
+    say Stage 3 complete (Level {level}).
+  end
+
+  call buy_small_potions
+  call check_lv15_gear
+
+  # --- STAGE 4: Mario Basin (1021) - Master 30-Monster Mission x8 ---
+  if level < 24
+    say Stage 4: Running Master 30-Monster Mission 8 times in Mario Basin (1021)...
+    repeat 8
+      if level >= target_level
+        break
+      end
+      call check_lv15_gear
+      call buy_small_potions
+      travel 1021
+      talk "Master Catherine"
+      farm map=1021 kills=30
+      travel 1021
+      talk "Master Catherine"
+    end
+    say Stage 4 complete (Level {level}).
+  end
+
+  call check_lv15_gear
+  call buy_small_potions
+
+  # --- STAGE 5: Mario Basin (1021) - Mayor Maureen Mission ---
+  if level < 27
+    say Stage 5: Completing Mayor Maureen mission in Mario Basin (1021)...
+    travel 1021
+    talk "Mayor Maureen"
+    farm map=1021 kills=20
+    travel 1021
+    talk "Mayor Maureen"
+    say Stage 5 complete (Level {level}).
+  end
+
+  call check_lv15_gear
+  call buy_small_potions
+
+  # --- STAGE 6: Uncle Wang 50-Monster Mission in Karst Cave (5061) x2 ---
+  if level < target_level
+    say Stage 6: Running Uncle Wang 50-Monster Mission 2 times in Karst Cave (5061)...
+    repeat 2
+      if level >= target_level
+        break
+      end
+      call buy_small_potions
+      travel 1021
+      talk "Uncle Wang"
+      travel 5061
+      farm map=5061 kills=50
+      travel 1021
+      talk "Uncle Wang"
+    end
+  end
+
+  # --- STAGE 7: Finish remaining XP up to Target Level in Karst Cave ---
+  if level < target_level
+    say Finishing remaining XP to Level {target_level} in Karst Cave (5061)...
+    repeat
+      if level >= target_level
+        break
+      end
+      call buy_small_potions
+      travel 5061
+      farm map=5061 minutes=5 until=(level >= target_level)
+    end
+  end
+
+  travel 1021
+  say Level {level} reached! Small character leveling complete!
+end

@@ -93,7 +93,7 @@ PEN = {1: 4.0, 2: 1.5, 3: 0.5}
 # walks, stands and fights only on the islands and bridges round it - unless that would cut the
 # walkable ground into parts it can't cross between (Deep underground, Demon Castle): there the
 # lava stays walkable, as before.
-HAZARD_LABELS = frozenset({"lava lake", "magma", "magma pool", "magma hell"})
+HAZARD_LABELS = frozenset({"lava lake", "magma", "magma pool", "magma hell", "river underground"})
 HAZARD_PART = 50    # parts of walkable ground this big count when checking that nothing is cut off
 _PEN_C = (ctypes.c_double * 16)(*[PEN.get(i, 0.0) for i in range(16)])   # for the C searches
 

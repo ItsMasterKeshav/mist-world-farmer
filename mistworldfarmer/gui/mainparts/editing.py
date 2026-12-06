@@ -136,6 +136,17 @@ class EditingMixin(FrameParts):
                 d.save()
         self.fill_runs()
 
+    def open_leveling_settings(self) -> None:
+        from ..leveling import LevelingDialog
+        start_now = False
+        with LevelingDialog(self) as d:
+            if d.ShowModal() == wx.ID_OK:
+                d.save()
+                start_now = bool(getattr(d, "start_requested", False))
+        self.fill_runs(("script", "leveling_30"))
+        if start_now and hasattr(self, "start"):
+            self.start(item=("script", "leveling_30"))
+
     def open_multi_gathering(self) -> None:
         from ..multi_gathering import MultiGatheringDialog
         with MultiGatheringDialog(self) as d:
@@ -156,6 +167,8 @@ class EditingMixin(FrameParts):
                 if d.ShowModal() == wx.ID_OK:
                     d.save()
             self.fill_runs(("script", "arnebia_transfer"))
+        elif item[0] == "script" and item[1] == "leveling_30":
+            self.open_leveling_settings()
         else:
             with ScriptDialog(self, item[1]) as d:
                 d.ShowModal()

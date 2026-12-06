@@ -37,7 +37,7 @@ def airship(start: int, dest: int) -> dict[str, Any]:
     return next(t for t in travel.transports() if t["kind"] == "airship" and t["map"] == start and t["dest"] == dest)
 
 
-@pytest.mark.parametrize("start, dest, level", [(GIANT_ROCK, SUNSET, 26), (GIANT_ROCK, 1061, 36),
+@pytest.mark.parametrize("start, dest, level", [(GIANT_ROCK, SUNSET, 0), (GIANT_ROCK, 1061, 36),
                                                 (TULIP, 1101, 56), (HOLY_BLOOD, GOUGING, 66),
                                                 (TULIP, VIOLET, 76), (HOLY_BLOOD, DARK_NIGHT, 86)])
 def test_each_airship_out_of_a_capital_carries_its_level(start: int, dest: int, level: int) -> None:

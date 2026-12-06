@@ -161,7 +161,7 @@ numpy==2.5.5 \
     --hash=sha256:ef2a874cc70e2132c1c499268bdc34e211a715e481bc33c97b8a0190f2559295 \
     --hash=sha256:fd47c92e0d1e53f9498b1a30305072434fbae6b5a305cbcab514f959e9ce0fab
     # via
-    #   unclefarmer
+    #   mistworldfarmer
     #   wxpython
 orjson==3.13.0 \
     --hash=sha256:6adcaa85d79977659a448b4123a88eb33511a11ed2db243535ad7ea88a6668e0 \
@@ -169,7 +169,7 @@ orjson==3.13.0 \
     --hash=sha256:83705c12b4afde10c62a5dd3fe6fdb21b7900bd0dcd5af1c85612ae94d0ee590 \
     --hash=sha256:d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f \
     --hash=sha256:f5c05a8fee59309f537590a1ff12d3c1009c485e96a50a9ac60dd085c09d0fc0
-    # via unclefarmer
+    # via mistworldfarmer
 packageurl-python==0.17.6 \
     --hash=sha256:1252ce3a102372ca6f86eb968e16f9014c4ba511c5c37d95a7f023e2ca6e5c25 \
     --hash=sha256:31a85c2717bc41dd818f3c62908685ff9eebcb68588213745b14a6ee9e7df7c9
@@ -218,7 +218,7 @@ py-spy==0.4.4 \
 pydantic==2.14.4 \
     --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc \
     --hash=sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba
-    # via unclefarmer
+    # via mistworldfarmer
 pydantic-core==2.50.5 \
     --hash=sha256:09c732c097816c89d46ddb70f89d72e853e3a1bbac6475961c60a88aad9fe612 \
     --hash=sha256:0d4edc3350e21e0ef773ef9395227ca072832f05e484cadcf4d8663b63a231c0 \
@@ -335,7 +335,7 @@ wxpython==4.3.2 \
     --hash=sha256:8ef1bca30118e11926f3e19d5fab9f9720b795bf674cf5482989bca5399fc736 \
     --hash=sha256:e9c5bedb76ca280cfc568d657e0daadfbb9a0151022db5e430bcddd291f39069 \
     --hash=sha256:ee020117de744d57c125cad214debfc1fe91fec659b9a259676a948c004d1637
-    # via unclefarmer
+    # via mistworldfarmer
 yappi==1.7.6 \
     --hash=sha256:53b8b8b6ad4f42cb82107c9fa96d103de33f76785e0ce84f5a326e66efc80f64 \
     --hash=sha256:5d1d7ba37477da04cc1005784036a535ec5e053cfa09aec7d20e5bc436aedb8c \

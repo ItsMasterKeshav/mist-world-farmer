@@ -85,6 +85,7 @@ ACTIONS: tuple[Action, ...] = (
     Action("tools_craftgear", T, N_("Craft e&quipment"), "Ctrl+Shift+Q"),
     Action("tools_enhance", T, N_("&Equipment Enhancer"), "Ctrl+Shift+E"),
     Action("tools_arnebia", T, N_("&Arnebia Transfer"), ""),
+    Action("tools_leveling", T, N_("&Leveling up to 30"), ""),
     Action("tools_chores", T, N_("&Daily chores"), "Ctrl+Shift+D"),
     Action("tools_gather", T, N_("Gathe&ring"), "Ctrl+Shift+F"),
     Action("tools_multi_gather", T, N_("&Multi Gathering"), ""),
