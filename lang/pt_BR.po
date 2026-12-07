@@ -2093,6 +2093,9 @@ msgstr "Morte"
 msgid "Deaths before stopping:"
 msgstr "Mortes antes de parar:"
 
+msgid "Deaths: {n}"
+msgstr ""
+
 msgid "Default for &this one"
 msgstr "Padrão para &esta"
 
@@ -2179,6 +2182,15 @@ msgstr "Tempo de coleta a reservar (minutos):"
 
 msgid "Drop time used after reaching safety (seconds):"
 msgstr "Tempo de coleta consumido após chegar a um local seguro (segundos):"
+
+msgid "Drop time used: {used}"
+msgstr ""
+
+msgid "Drop time used: {used} (the game gives {day} a day)"
+msgstr ""
+
+msgid "Drop time used: {used} ({n} of the runs don't say)"
+msgstr ""
 
 msgid "Drop time:"
 msgstr "Tempo de coleta:"
@@ -2408,6 +2420,12 @@ msgid ""
 msgstr ""
 "Cartões de experiência a manter ativos durante a coleta (o mais forte marcado que estiver na bolsa primeiro)"
 
+msgid "Experience lost (deaths): {n}"
+msgstr ""
+
+msgid "Experience lost: {n}"
+msgstr ""
+
 msgid "Expert"
 msgstr "Especialista"
 
@@ -2437,6 +2455,9 @@ msgstr "Plano de coleta"
 
 msgid "Farming spot"
 msgstr "Local de coleta"
+
+msgid "Farming time: {used}, {kills} kills, {deaths} deaths"
+msgstr ""
 
 msgid "Feed the pet a Rice Roll"
 msgstr "Alimentar o mascote com um rolinho de arroz"
@@ -2646,9 +2667,6 @@ msgstr "Gem Breaker"
 
 msgid "Gem Maker"
 msgstr "Criador de gemas"
-
-msgid "Gem Maker, Equipment Enhancer and chores"
-msgstr "Criador de Gemas, Aprimorador de Equipamentos e tarefas"
 
 msgid "Gems"
 msgstr "Gemas"
@@ -3728,10 +3746,6 @@ msgstr "Próximo painel"
 msgid "No"
 msgstr "Não"
 
-msgid "No Gem Maker, Equipment Enhancer or chores runs."
-msgstr ""
-"Nenhuma execução do Criador de Gemas, Aprimorador de Equipamentos ou tarefas."
-
 msgid "No bot is running."
 msgstr "Nenhum bot está em execução."
 
@@ -3812,6 +3826,9 @@ msgstr ""
 
 msgid "No other character has settings yet."
 msgstr "Nenhum outro personagem tem configurações ainda."
+
+msgid "No other jobs."
+msgstr ""
 
 msgid "No pet"
 msgstr "Sem mascote"
@@ -4091,6 +4108,10 @@ msgstr "Outros itens"
 
 msgid "Other items picked up:"
 msgstr "Outros itens coletados:"
+
+msgid ""
+"Other jobs (Gem Maker, selling, restocking, chores, runs that never farmed...)"
+msgstr ""
 
 msgid "Our blue potions"
 msgstr "Nossas poções azuis"
@@ -4666,6 +4687,9 @@ msgstr "Executando {what}"
 msgid "Runs from source: it never updates itself (use git pull)."
 msgstr ""
 "Executado a partir do código-fonte: não se atualiza automaticamente (use git pull)."
+
+msgid "Runs that never farmed"
+msgstr ""
 
 msgid "Runs: {n}"
 msgstr "Execuções: {n}"
@@ -6196,6 +6220,13 @@ msgstr ""
 msgid "Time (HH:MM):"
 msgstr "Horário (HH:MM):"
 
+msgid "Time apart from jobs and pauses: {run}"
+msgstr ""
+
+msgid ""
+"Time apart from jobs and pauses: {run}, of which {other} trips and waits"
+msgstr ""
+
 msgid "Time between potions (seconds):"
 msgstr "Intervalo entre poções (segundos):"
 
@@ -6206,9 +6237,6 @@ msgstr ""
 
 msgid "Time remaining: {left}"
 msgstr "Tempo restante: {left}"
-
-msgid "Time used: {used}, {kills} kills, {deaths} deaths"
-msgstr "Tempo usado: {used}, {kills} abates, {deaths} mortes"
 
 msgid "Time: hours go from 0 to 23 and minutes from 0 to 59"
 msgstr "Horário: horas de 0 a 23 e minutos de 0 a 59"
@@ -11907,6 +11935,9 @@ msgstr "{name} (besta de fusão)"
 msgid "{name} (level {level})"
 msgstr "{name} (nível {level})"
 
+msgid "{name} (never farmed)"
+msgstr ""
+
 msgid "{name} (pet)"
 msgstr "{name} (mascote)"
 
@@ -12217,6 +12248,9 @@ msgstr "{n} mortes"
 
 msgid "{n} experience"
 msgstr "{n} de experiência"
+
+msgid "{n} experience lost"
+msgstr ""
 
 msgid "{n} failures in a row - stopping {item}"
 msgstr "{n} falhas seguidas — interrompendo {item}"
@@ -12712,6 +12746,9 @@ msgstr "{w} por {h} casas, {n} saídas."
 #~ msgid "Couldn't set the quick phrase on {key}."
 #~ msgstr "Não foi possível definir a frase rápida em {key}."
 
+#~ msgid "Gem Maker, Equipment Enhancer and chores"
+#~ msgstr "Criador de Gemas, Aprimorador de Equipamentos e tarefas"
+
 #~ msgid "Healing teammates while following"
 #~ msgstr "Curando companheiros de equipe enquanto segue alguém"
 
@@ -12720,6 +12757,10 @@ msgstr "{w} por {h} casas, {n} saídas."
 
 #~ msgid "Keep away from bosses"
 #~ msgstr "Manter distância dos chefes"
+
+#~ msgid "No Gem Maker, Equipment Enhancer or chores runs."
+#~ msgstr ""
+#~ "Nenhuma execução do Criador de Gemas, Aprimorador de Equipamentos ou tarefas."
 
 #~ msgid "No price stored, not counted: {list}"
 #~ msgstr "Preço não salvo, não contabilizado: {list}"
@@ -12754,6 +12795,9 @@ msgstr "{w} por {h} casas, {n} saídas."
 
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "O personagem não aprendeu {skill}."
+
+#~ msgid "Time used: {used}, {kills} kills, {deaths} deaths"
+#~ msgstr "Tempo usado: {used}, {kills} abates, {deaths} mortes"
 
 #~ msgid "Total arnebia spent on items used: {n}"
 #~ msgstr "Total de arnebia gasta em itens consumidos: {n}"

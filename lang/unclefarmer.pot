@@ -2035,6 +2035,9 @@ msgstr ""
 msgid "Deaths before stopping:"
 msgstr ""
 
+msgid "Deaths: {n}"
+msgstr ""
+
 msgid "Default for &this one"
 msgstr ""
 
@@ -2118,6 +2121,15 @@ msgid "Drop time to save (minutes):"
 msgstr ""
 
 msgid "Drop time used after reaching safety (seconds):"
+msgstr ""
+
+msgid "Drop time used: {used}"
+msgstr ""
+
+msgid "Drop time used: {used} (the game gives {day} a day)"
+msgstr ""
+
+msgid "Drop time used: {used} ({n} of the runs don't say)"
 msgstr ""
 
 msgid "Drop time:"
@@ -2341,6 +2353,12 @@ msgid ""
 "Experience cards to keep running while farming (the strongest ticked one in the bag first)"
 msgstr ""
 
+msgid "Experience lost (deaths): {n}"
+msgstr ""
+
+msgid "Experience lost: {n}"
+msgstr ""
+
 msgid "Expert"
 msgstr ""
 
@@ -2369,6 +2387,9 @@ msgid "Farming plan"
 msgstr ""
 
 msgid "Farming spot"
+msgstr ""
+
+msgid "Farming time: {used}, {kills} kills, {deaths} deaths"
 msgstr ""
 
 msgid "Feed the pet a Rice Roll"
@@ -2570,9 +2591,6 @@ msgid "Gem Breaker"
 msgstr ""
 
 msgid "Gem Maker"
-msgstr ""
-
-msgid "Gem Maker, Equipment Enhancer and chores"
 msgstr ""
 
 msgid "Gems"
@@ -3617,9 +3635,6 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-msgid "No Gem Maker, Equipment Enhancer or chores runs."
-msgstr ""
-
 msgid "No bot is running."
 msgstr ""
 
@@ -3694,6 +3709,9 @@ msgid ""
 msgstr ""
 
 msgid "No other character has settings yet."
+msgstr ""
+
+msgid "No other jobs."
 msgstr ""
 
 msgid "No pet"
@@ -3957,6 +3975,10 @@ msgid "Other items"
 msgstr ""
 
 msgid "Other items picked up:"
+msgstr ""
+
+msgid ""
+"Other jobs (Gem Maker, selling, restocking, chores, runs that never farmed...)"
 msgstr ""
 
 msgid "Our blue potions"
@@ -4503,6 +4525,9 @@ msgid "Running {what}"
 msgstr ""
 
 msgid "Runs from source: it never updates itself (use git pull)."
+msgstr ""
+
+msgid "Runs that never farmed"
 msgstr ""
 
 msgid "Runs: {n}"
@@ -5933,6 +5958,13 @@ msgstr ""
 msgid "Time (HH:MM):"
 msgstr ""
 
+msgid "Time apart from jobs and pauses: {run}"
+msgstr ""
+
+msgid ""
+"Time apart from jobs and pauses: {run}, of which {other} trips and waits"
+msgstr ""
+
 msgid "Time between potions (seconds):"
 msgstr ""
 
@@ -5941,9 +5973,6 @@ msgid ""
 msgstr ""
 
 msgid "Time remaining: {left}"
-msgstr ""
-
-msgid "Time used: {used}, {kills} kills, {deaths} deaths"
 msgstr ""
 
 msgid "Time: hours go from 0 to 23 and minutes from 0 to 59"
@@ -11339,6 +11368,9 @@ msgstr ""
 msgid "{name} (level {level})"
 msgstr ""
 
+msgid "{name} (never farmed)"
+msgstr ""
+
 msgid "{name} (pet)"
 msgstr ""
 
@@ -11634,6 +11666,9 @@ msgid "{n} deaths"
 msgstr ""
 
 msgid "{n} experience"
+msgstr ""
+
+msgid "{n} experience lost"
 msgstr ""
 
 msgid "{n} failures in a row - stopping {item}"

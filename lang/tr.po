@@ -2063,6 +2063,9 @@ msgstr "Ölüm"
 msgid "Deaths before stopping:"
 msgstr "Durmadan önceki ölümler:"
 
+msgid "Deaths: {n}"
+msgstr ""
+
 msgid "Default for &this one"
 msgstr "&Bunun için varsayılan"
 
@@ -2147,6 +2150,15 @@ msgstr "Saklanacak ganimet süresi (dakika):"
 
 msgid "Drop time used after reaching safety (seconds):"
 msgstr "Güvenli yere vardıktan sonra kullanılan ganimet süresi (saniye):"
+
+msgid "Drop time used: {used}"
+msgstr ""
+
+msgid "Drop time used: {used} (the game gives {day} a day)"
+msgstr ""
+
+msgid "Drop time used: {used} ({n} of the runs don't say)"
+msgstr ""
 
 msgid "Drop time:"
 msgstr "Ganimet süresi:"
@@ -2374,6 +2386,12 @@ msgid ""
 msgstr ""
 "Farm sırasında açık tutulacak deneyim kartları (önce çantadaki en güçlü işaretli kart)"
 
+msgid "Experience lost (deaths): {n}"
+msgstr ""
+
+msgid "Experience lost: {n}"
+msgstr ""
+
 msgid "Expert"
 msgstr "Uzman"
 
@@ -2403,6 +2421,9 @@ msgstr "Farm planı"
 
 msgid "Farming spot"
 msgstr "Farm noktası"
+
+msgid "Farming time: {used}, {kills} kills, {deaths} deaths"
+msgstr ""
 
 msgid "Feed the pet a Rice Roll"
 msgstr "Evcil hayvana Pirinç Rulosu yedir"
@@ -2611,9 +2632,6 @@ msgstr ""
 
 msgid "Gem Maker"
 msgstr "Mücevher Yapıcı"
-
-msgid "Gem Maker, Equipment Enhancer and chores"
-msgstr "Mücevher Yapıcı, Ekipman Geliştirici ve günlük işler"
 
 msgid "Gems"
 msgstr "Mücevherler"
@@ -3682,9 +3700,6 @@ msgstr "Sonraki panel"
 msgid "No"
 msgstr "Hayır"
 
-msgid "No Gem Maker, Equipment Enhancer or chores runs."
-msgstr "Mücevher Yapıcı, Ekipman Geliştirici ya da günlük iş çalışması yok."
-
 msgid "No bot is running."
 msgstr "Hiçbir bot çalışmıyor."
 
@@ -3764,6 +3779,9 @@ msgstr ""
 
 msgid "No other character has settings yet."
 msgstr "Henüz başka hiçbir karakterin ayarı yok."
+
+msgid "No other jobs."
+msgstr ""
 
 msgid "No pet"
 msgstr "Evcil hayvan yok"
@@ -4036,6 +4054,10 @@ msgstr "Diğer eşyalar"
 
 msgid "Other items picked up:"
 msgstr "Alınan diğer eşyalar:"
+
+msgid ""
+"Other jobs (Gem Maker, selling, restocking, chores, runs that never farmed...)"
+msgstr ""
 
 msgid "Our blue potions"
 msgstr "Mavi iksirlerimiz"
@@ -4602,6 +4624,9 @@ msgstr "{what} çalışıyor"
 
 msgid "Runs from source: it never updates itself (use git pull)."
 msgstr "Kaynaktan çalışıyor: kendini hiç güncellemez (git pull kullan)."
+
+msgid "Runs that never farmed"
+msgstr ""
 
 msgid "Runs: {n}"
 msgstr "Çalışmalar: {n}"
@@ -6080,6 +6105,13 @@ msgstr ""
 msgid "Time (HH:MM):"
 msgstr "Saat (SS:DD):"
 
+msgid "Time apart from jobs and pauses: {run}"
+msgstr ""
+
+msgid ""
+"Time apart from jobs and pauses: {run}, of which {other} trips and waits"
+msgstr ""
+
 msgid "Time between potions (seconds):"
 msgstr "İksirler arasındaki süre (saniye):"
 
@@ -6090,9 +6122,6 @@ msgstr ""
 
 msgid "Time remaining: {left}"
 msgstr "Kalan süre: {left}"
-
-msgid "Time used: {used}, {kills} kills, {deaths} deaths"
-msgstr "Geçen süre: {used}, {kills} öldürme, {deaths} ölüm"
 
 msgid "Time: hours go from 0 to 23 and minutes from 0 to 59"
 msgstr "Saat: saatler 0-23, dakikalar 0-59 arası olmalı"
@@ -11687,6 +11716,9 @@ msgstr ""
 msgid "{name} (level {level})"
 msgstr "{name} (seviye {level})"
 
+msgid "{name} (never farmed)"
+msgstr ""
+
 msgid "{name} (pet)"
 msgstr ""
 
@@ -11992,6 +12024,9 @@ msgstr "{n} ölüm"
 
 msgid "{n} experience"
 msgstr "{n} deneyim"
+
+msgid "{n} experience lost"
+msgstr ""
 
 msgid "{n} failures in a row - stopping {item}"
 msgstr "art arda {n} başarısızlık - {item} durduruluyor"
@@ -12476,6 +12511,9 @@ msgstr "{w} x {h} kare, {n} çıkış."
 #~ msgid "Couldn't set the quick phrase on {key}."
 #~ msgstr "{key} tuşuna hızlı ifade konamadı."
 
+#~ msgid "Gem Maker, Equipment Enhancer and chores"
+#~ msgstr "Mücevher Yapıcı, Ekipman Geliştirici ve günlük işler"
+
 #~ msgid "Healing teammates while following"
 #~ msgstr "Takip ederken takım arkadaşlarını iyileştirme"
 
@@ -12484,6 +12522,9 @@ msgstr "{w} x {h} kare, {n} çıkış."
 
 #~ msgid "Keep away from bosses"
 #~ msgstr "Patronlardan uzak dur"
+
+#~ msgid "No Gem Maker, Equipment Enhancer or chores runs."
+#~ msgstr "Mücevher Yapıcı, Ekipman Geliştirici ya da günlük iş çalışması yok."
 
 #~ msgid "No price stored, not counted: {list}"
 #~ msgstr "Kayıtlı fiyatı yok, sayılmadı: {list}"
@@ -12517,6 +12558,9 @@ msgstr "{w} x {h} kare, {n} çıkış."
 
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "Karakter {skill} becerisini öğrenmemiş."
+
+#~ msgid "Time used: {used}, {kills} kills, {deaths} deaths"
+#~ msgstr "Geçen süre: {used}, {kills} öldürme, {deaths} ölüm"
 
 #~ msgid "Total arnebia spent on items used: {n}"
 #~ msgstr "Kullanılan eşyalara harcanan toplam arnebia: {n}"
