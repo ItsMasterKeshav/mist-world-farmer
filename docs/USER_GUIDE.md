@@ -205,6 +205,10 @@ The game names everything by a number: each item, monster, skill and talent. Unc
 
 Nothing about you is in it: no character, no player, no pet's name, no chat, no position. It stays on your PC; nothing is sent. If you send it to the developers (in a GitHub issue or the players' group, for example), its numbers go into the table that comes with the bot, so every player's bot knows them.
 
+### The NPCs the bot has talked to
+
+An NPC's name depends on the game's language pack, its place and its menu's service number don't. Each time the bot talks to an NPC, which it still finds by its name, it notes in `profiles\_learned_npc_checks.json` whether the place and the number would have given the same one: the NPC, its map and cell, the numbers, the game's language and the server. No player, no character and no menu text is in it, and nothing is sent. Sent to the developers, it shows where the names can be done without.
+
 ## Plans
 
 A plan tells Uncle Farmer where to farm, when to stop, and where to go when the run ends. These three parts each have their own tab.

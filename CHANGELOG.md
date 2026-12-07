@@ -24,6 +24,13 @@
   opens only each NPC's first menu.
 - Needs the new agent: let Uncle Farmer reinstall it and restart the game.
 
+**On the way to finding NPCs in any language**
+
+- Each time the bot talks to an NPC, it notes whether it would have found the same one without its
+  name: by its place, and by the number of the service its menu belongs to. Nothing changes in what it
+  does, no key is pressed for it and nothing is asked of the server. The counts stay on your PC
+  (profiles\_learned_npc_checks.json: NPCs, places and numbers, no player, no character).
+
 **Private chats: names instead of numbers**
 
 - A conversation you began showed the other player's id when the game hadn't shown them yet. Everyone

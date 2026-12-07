@@ -200,6 +200,8 @@ def user_dirs(_user_base: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(learnids, "_notes", learnids.Notes())
     from unclefarmer import playernames
     monkeypatch.setattr(playernames, "store", playernames.Store())       # and the players' names
+    from unclefarmer.engine import npccheck
+    monkeypatch.setattr(npccheck, "store", npccheck.Store())             # and the NPCs talked to
 
 
 @pytest.fixture
