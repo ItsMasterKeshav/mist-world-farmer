@@ -12,8 +12,8 @@ from typing import Any
 
 from ... import applog, atlas, jsonio as json, knowledge, travel
 from ...i18n import _
-from .. import menus, team
-from .base import (Stopped, is_respawn_menu, note_failure, steps)
+from .. import menus, npccheck, team
+from .base import (Stopped, is_respawn_menu, note_failure, snap_map, steps)
 from ...link import GameLink
 from .parts import as_bot, Parts
 
@@ -291,6 +291,8 @@ class DialogsMixin(Parts):
         only one that close to near - two NPCs share a name (a city's two airship administrators
         fly to different cities), and the one in sight is not the one at the spot we want."""
         snap = self.snap()
+        if npccheck.blind() and npccheck.in_data(int(snap_map(snap) or 0), name):
+            return npccheck.without_name(as_bot(self), snap, name, near)
         me = snap["self"]
         x0, y0 = near if near else (me["x"], me["y"])
         name_clean = name.strip().lower()
@@ -356,18 +358,49 @@ class DialogsMixin(Parts):
     def talk(self, name: str, at: tuple[float, float] | None = None, stand: tuple[float, float] | None = None) -> bool:
         """Walk next to the NPC, select it with the target keys and press Enter. True once its
         dialog is open."""
+        if not npccheck.blind() or not npccheck.in_data(self.map_id(), name):
+            return self._talk(name, at, stand) is not None       # (the blind test: what the data lacks, by its name)
+        try:
+            return self._talk_blind(name, at, stand)
+        finally:
+            self.__dict__["npcs_refused"] = set()       # nobody is left out of what comes after
+
+    def _talk_blind(self, name: str, at: tuple[float, float] | None, stand: tuple[float, float] | None) -> bool:
+        """The blind test (npccheck): a menu that isn't the one asked for is closed, nothing chosen in it,
+        and so is an NPC there that says nothing; the next NPC there is asked, while there is one. A
+        second look never walks the town for it."""
+        self.__dict__["npcs_refused"] = set()
+        for there in range(4):
+            if there and self.find_npc(name, at, self.NPC_SPOT if at else None) is None:
+                break
+            opened = self._talk(name, at, stand)
+            if opened is None:
+                last: dict[str, Any] | None = self.__dict__.get("_talked_to")
+                if self.talk_problem != "no answer" or last is None:
+                    return False
+                npccheck.refuse(as_bot(self), last)
+                continue
+            if npccheck.confirmed(as_bot(self), opened[0], name, at, opened[1]):
+                return True
+            self.close_dialogs()
+            self.talk_problem = "not found"
+        return False
+
+    def _talk(self, name: str, at: tuple[float, float] | None,
+              stand: tuple[float, float] | None) -> tuple[dict[str, Any], dict[str, Any]] | None:
+        """(the NPC, its open dialog), or None: talk_problem says why."""
         self.talk_problem = None
         npc = self.approach(name, at, stand)
         if npc is None:
             self.talk_problem = "not found"
-            return False
+            return None
         me = self.me()
         if math.hypot(me["x"] - npc["x"], me["y"] - npc["y"]) > 5:
             # the walk ended short of it (stuck): from here the target keys only reach the NPCs
             # round us, and three rounds of them were wasted before every "didn't answer"
             self.talk_problem = "out of reach"
             self.log(_("couldn't get to {npc}", npc=name), speak=True)
-            return False
+            return None
         self.close_dialogs()
         # The target keys must pick NPCs now; whoever called talk() puts the mode back once the
         # dialog is closed (set_modes() runs again before the next fight).
@@ -376,26 +409,25 @@ class DialogsMixin(Parts):
             self.log(_("couldn't switch the target key to NPCs"), speak=True)
         for attempt in range(3):
             npc = self.find_npc(name, at, self.NPC_SPOT if at else None) or npc
-            if npc:
-                self.select_target(npc, by_keys=(attempt >= 2))
-                self.sleep(0.08)
+            self.__dict__["_talked_to"] = npc          # for the blind test: whom a "no answer" is about
+            # the last try with the game's own target keys: whatever selecting by id leaves out,
+            # the keys did it before (live 2026-10-22 a Cable Car manager never answered)
+            if not self.select_target(npc, by_keys=attempt == 2):
+                continue
             self.key(self.p.get("enter_key", "enter"))
-            if self.wait_dialog(2.0):
-                return True
+            d = self.wait_dialog(3.0)
+            if d:
+                npccheck.note(as_bot(self), npc, name, at, d)
+                return npc, d
             try:
                 inp = self.a.json("input")
                 if inp.get("ok") and inp.get("open"):
                     self.a.send("typeesc")
             except Exception:
                 pass
-            if attempt == 1 and at:
-                m = atlas.model(self.map_id())
-                s = m.nearest_walkable(int(at[0]), int(at[1]), 1)
-                if s:
-                    self.walk_to(s)
         self.talk_problem = "no answer"
         self.log(_("{npc} didn't answer", npc=name), speak=True)
-        return False
+        return None
 
     def approach(self, name: str, at: tuple[float, float] | None = None, stand: tuple[float, float] | None = None) -> dict[str, Any] | None:
         """Walk up to the NPC on this map, into talking range. The NPC as the game sees it, or None

@@ -205,6 +205,10 @@ The game names everything by a number: each item, monster, skill and talent. Mis
 
 Nothing about you is in it: no character, no player, no pet's name, no chat, no position. It stays on your PC; nothing is sent. If you send it to the developers (in a GitHub issue or the players' group, for example), its numbers go into the table that comes with the bot, so every player's bot knows them.
 
+### The NPCs the bot has talked to
+
+An NPC's name depends on the game's language pack, its place and its menu's service number don't. Each time the bot talks to an NPC, which it still finds by its name, it notes in `profiles\_learned_npc_checks.json` whether the place and the number would have given the same one: the NPC, its map and cell, the numbers, the game's language and the server. No player, no character and no menu text is in it, and nothing is sent. Sent to the developers, it shows where the names can be done without.
+
 ## Plans
 
 A plan tells Mist World Farmer where to farm, when to stop, and where to go when the run ends. These three parts each have their own tab.
@@ -2481,7 +2485,7 @@ You can also open its list with **Alt+Down Arrow** and select someone from:
 - Players you've chatted with.
 - Players currently visible in the game.
 
-A player's name works if the game has shown it since you opened it: they were in sight, said something in a channel you receive, or messaged with you. A game ID works for any player.
+A player's name works if the game has shown it since you opened it: they were in sight, said something in a channel you receive, messaged with you, or are in your friends list and you opened that list (offline friends too). A game ID works for any player.
 
 **Names and numbers**
 

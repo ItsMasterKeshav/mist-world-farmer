@@ -17,15 +17,25 @@
   pack shows another, players' class, team and name colour, what lies on the ground, how fast the game
   would walk you, which NPC and service a menu belongs to, and the menus the game drops without a word.
 - The first login of a game is joined at once: the agent could miss the first second or two of it.
+- The voice sockets the game leaves open at each login are closed, as was meant: they were never
+  found, and stayed with their threads until the game closed.
 - Scripts: `survey` goes from each NPC to the nearest one left instead of by name, four to five times
   less walking in a city, presses no entry that holds or explores something, and with `brief` after it
   opens only each NPC's first menu.
 - Needs the new agent: let Uncle Farmer reinstall it and restart the game.
 
+**On the way to finding NPCs in any language**
+
+- Each time the bot talks to an NPC, it notes whether it would have found the same one without its
+  name: by its place, and by the number of the service its menu belongs to. Nothing changes in what it
+  does, no key is pressed for it and nothing is asked of the server. The counts stay on your PC
+  (profiles\_learned_npc_checks.json: NPCs, places and numbers, no player, no character).
+
 **Private chats: names instead of numbers**
 
 - A conversation you began showed the other player's id when the game hadn't shown them yet. Everyone
-  who says something in a channel is known by name now, the name you typed to begin stays, and a number
+  who says something in a channel is known by name now, your friends too once you have opened the
+  game's friends list (offline ones as well), the name you typed to begin stays, and a number
   turns into the name as soon as the game shows it.
 - Names are kept from one session to the next, on your PC only (profiles\_player_names.json: ids, names
   and servers, never a message, never in a report). A kept name is only shown: it never decides who a

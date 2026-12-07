@@ -69,6 +69,7 @@ def data(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
     # first time inside this test it would come from the copy (shards.json alone) and stay empty
     # for every test after it.
     knowledge.data()
+    knowledge.shop_lists()
     atlas.kind(1041)
     shutil.copy(REAL, tmp_path / "shards.json")
     monkeypatch.setattr(paths, "DATA", str(tmp_path))
