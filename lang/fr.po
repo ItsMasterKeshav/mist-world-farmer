@@ -2102,6 +2102,9 @@ msgstr "Mort"
 msgid "Deaths before stopping:"
 msgstr "Morts avant l'arrêt :"
 
+msgid "Deaths: {n}"
+msgstr "Morts : {n}"
+
 msgid "Default for &this one"
 msgstr "Par défaut pour &celle-ci"
 
@@ -2187,6 +2190,15 @@ msgstr "Temps de drop à garder (minutes) :"
 
 msgid "Drop time used after reaching safety (seconds):"
 msgstr "Temps de drop compté après la mise à l'abri (secondes) :"
+
+msgid "Drop time used: {used}"
+msgstr "Temps de drop utilisé : {used}"
+
+msgid "Drop time used: {used} (the game gives {day} a day)"
+msgstr "Temps de drop utilisé : {used} (le jeu en donne {day} par jour)"
+
+msgid "Drop time used: {used} ({n} of the runs don't say)"
+msgstr "Temps de drop utilisé : {used} ({n} des parties ne le disent pas)"
 
 msgid "Drop time:"
 msgstr "Temps de drop :"
@@ -2416,6 +2428,12 @@ msgid ""
 msgstr ""
 "Cartes d'expérience à garder actives pendant le farming (la plus forte cochée du sac d'abord)"
 
+msgid "Experience lost (deaths): {n}"
+msgstr "Expérience perdue (morts) : {n}"
+
+msgid "Experience lost: {n}"
+msgstr "Expérience perdue : {n}"
+
 msgid "Expert"
 msgstr "Expert"
 
@@ -2445,6 +2463,9 @@ msgstr "Plan de farming"
 
 msgid "Farming spot"
 msgstr "Lieu de farm"
+
+msgid "Farming time: {used}, {kills} kills, {deaths} deaths"
+msgstr "Temps de farm : {used}, {kills} kills, {deaths} morts"
 
 msgid "Feed the pet a Rice Roll"
 msgstr "Donner un Rice Roll au familier"
@@ -2656,9 +2677,6 @@ msgstr "Gem Breaker"
 
 msgid "Gem Maker"
 msgstr "Gem Maker"
-
-msgid "Gem Maker, Equipment Enhancer and chores"
-msgstr "Gem Maker, Equipment Enhancer et tâches"
 
 msgid "Gems"
 msgstr "Gemmes"
@@ -3693,8 +3711,9 @@ msgstr "Mes propres points, dans l'ordre, en boucle"
 msgid "NPCs"
 msgstr "PNJ"
 
-msgid "Names or &ids who may join (separated by commas):"
-msgstr "Noms ou &ids autorisés à rejoindre (séparés par des virgules) :"
+msgid "Names or &ids who may join (separated by spaces or commas):"
+msgstr ""
+"Noms ou &ids autorisés à rejoindre (séparés par des espaces ou des virgules) :"
 
 msgid "Nearby"
 msgstr "Proximité"
@@ -3747,9 +3766,6 @@ msgstr "Panneau suivant"
 
 msgid "No"
 msgstr "Non"
-
-msgid "No Gem Maker, Equipment Enhancer or chores runs."
-msgstr "Aucune partie de Gem Maker, d'Equipment Enhancer ni de corvées."
 
 msgid "No bot is running."
 msgstr "Aucun bot n'est en cours."
@@ -3836,6 +3852,9 @@ msgstr ""
 
 msgid "No other character has settings yet."
 msgstr "Aucun autre personnage n'a encore de réglages."
+
+msgid "No other jobs."
+msgstr "Aucun autre travail."
 
 msgid "No pet"
 msgstr "Aucun familier"
@@ -4117,6 +4136,11 @@ msgstr "Autres objets"
 
 msgid "Other items picked up:"
 msgstr "Autres objets ramassés :"
+
+msgid ""
+"Other jobs (Gem Maker, selling, restocking, chores, runs that never farmed...)"
+msgstr ""
+"Autres travaux (Gem Maker, ventes, réapprovisionnement, corvées, parties sans farm...)"
 
 msgid "Our blue potions"
 msgstr "Nos potions bleues"
@@ -4701,6 +4725,9 @@ msgstr "En cours : {what}"
 msgid "Runs from source: it never updates itself (use git pull)."
 msgstr ""
 "Lancé depuis la source : aucune mise à jour automatique (utilisez git pull)."
+
+msgid "Runs that never farmed"
+msgstr "Parties sans farm"
 
 msgid "Runs: {n}"
 msgstr "Parties : {n}"
@@ -6249,6 +6276,14 @@ msgstr ""
 msgid "Time (HH:MM):"
 msgstr "Heure (HH:MM) :"
 
+msgid "Time apart from jobs and pauses: {run}"
+msgstr "Temps hors travaux et pauses : {run}"
+
+msgid ""
+"Time apart from jobs and pauses: {run}, of which {other} trips and waits"
+msgstr ""
+"Temps hors travaux et pauses : {run}, dont {other} de trajets et d'attentes"
+
 msgid "Time between potions (seconds):"
 msgstr "Délai entre les potions (secondes) :"
 
@@ -6259,9 +6294,6 @@ msgstr ""
 
 msgid "Time remaining: {left}"
 msgstr "Temps restant : {left}"
-
-msgid "Time used: {used}, {kills} kills, {deaths} deaths"
-msgstr "Temps passé : {used}, {kills} kills, {deaths} morts"
 
 msgid "Time: hours go from 0 to 23 and minutes from 0 to 59"
 msgstr "Heure : les heures vont de 0 à 23 et les minutes de 0 à 59"
@@ -12019,6 +12051,9 @@ msgstr "{name} (fusion beast)"
 msgid "{name} (level {level})"
 msgstr "{name} (niveau {level})"
 
+msgid "{name} (never farmed)"
+msgstr "{name} (sans farm)"
+
 msgid "{name} (pet)"
 msgstr "{name} (familier)"
 
@@ -12335,6 +12370,9 @@ msgstr "{n} morts"
 
 msgid "{n} experience"
 msgstr "{n} d'expérience"
+
+msgid "{n} experience lost"
+msgstr "{n} d'expérience perdue"
 
 msgid "{n} failures in a row - stopping {item}"
 msgstr "{n} échecs de suite : arrêt pour {item}"
@@ -12830,11 +12868,17 @@ msgstr "{w} sur {h} cases, {n} sorties."
 #~ msgid "Couldn't set the quick phrase on {key}."
 #~ msgstr "Impossible de placer la phrase rapide sur {key}."
 
+#~ msgid "Gem Maker, Equipment Enhancer and chores"
+#~ msgstr "Gem Maker, Equipment Enhancer et tâches"
+
 #~ msgid "Items"
 #~ msgstr "Objets"
 
 #~ msgid "Keep away from bosses"
 #~ msgstr "Rester loin des boss"
+
+#~ msgid "No Gem Maker, Equipment Enhancer or chores runs."
+#~ msgstr "Aucune partie de Gem Maker, d'Equipment Enhancer ni de corvées."
 
 #~ msgid "No price stored, not counted: {list}"
 #~ msgstr "Sans prix enregistré, non comptés : {list}"
@@ -12870,6 +12914,9 @@ msgstr "{w} sur {h} cases, {n} sorties."
 
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "Le personnage n'a pas appris {skill}."
+
+#~ msgid "Time used: {used}, {kills} kills, {deaths} deaths"
+#~ msgstr "Temps passé : {used}, {kills} kills, {deaths} morts"
 
 #~ msgid "Total arnebia spent on items used: {n}"
 #~ msgstr "Total d'arnebia dépensés en objets utilisés : {n}"

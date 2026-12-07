@@ -701,14 +701,20 @@ class FarmingMixin(Parts):
         minutes it keeps running after we leave (drop_tail_seconds). None when there is no such
         stop, or the sheet doesn't say."""
         plan_keep = getattr(self, "drop_keep", None)
+        tally = getattr(self, "tally", None)
         if plan_keep is None and not self.p.get("stop_on_drop_time", True):
+            if tally is not None:
+                tally.drop_stop(None)
             return None
         left = sheet.get("drop_seconds", -1)
         if not isinstance(left, (int, float)) or left < 0:
             return None
         left -= sheet.get("age", 0)
         keep = 60 * (plan_keep if plan_keep is not None else self.p.get("drop_keep_minutes", 0))
-        return left, left - self.p.get("drop_tail_seconds", 300) - keep
+        margin = self.p.get("drop_tail_seconds", 300) + keep
+        if tally is not None:
+            tally.drop_stop(margin)          # the results' Time remaining counts down to it too
+        return left, left - margin
 
     def drop_before_start(self) -> None:
         """Before a farming run sets out (with level_before_start): the drop time is already down

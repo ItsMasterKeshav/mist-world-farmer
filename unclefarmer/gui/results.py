@@ -3,8 +3,8 @@ in the last 7 or 30 days, or ever.
 
 A read-only text, one fact per line, so a screen reader can walk it line by line. It follows a
 running bot by itself (every 10 seconds) and speaks only when asked. Farming and the jobs that
-aren't farming (Gem Maker, Equipment Enhancer, chores) are shown apart: shards made into gems are
-no loot, and the time a job takes is no farming time.
+aren't farming (Gem Maker, selling, restocking, chores, the XP loser, a run that never farmed) are
+shown apart: shards made into gems are no loot, and the time a job takes is no farming time.
 """
 
 from __future__ import annotations
@@ -64,7 +64,8 @@ class ResultsDialog(Dialog):
                                                 _("All time")], 0)
         self.days: list[str] = []
         self.day = form.choice(_("&Day:"), [_("no runs yet")], 0)
-        self.what = form.choice(_("S&how:"), [_("Farming"), _("Gem Maker, Equipment Enhancer and chores")], 0)
+        self.what = form.choice(_("S&how:"), [_("Farming"), _("Other jobs (Gem Maker, selling, restocking, chores, "
+                                                               "runs that never farmed...)")], 0)
         root.Add(form.grid, 0, wx.EXPAND | wx.ALL, 10)
         root.Add(wx.StaticText(self, label=_("&Results:")), 0, wx.LEFT, 10)
         self.text = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP)

@@ -2089,6 +2089,9 @@ msgstr "Maut"
 msgid "Deaths before stopping:"
 msgstr "Rokne se pehle kitni maut:"
 
+msgid "Deaths: {n}"
+msgstr "Maut: {n}"
+
 msgid "Default for &this one"
 msgstr "Is ke liye &default"
 
@@ -2173,6 +2176,15 @@ msgstr "Drop ka waqt mahfooz karne ke liye (minute):"
 
 msgid "Drop time used after reaching safety (seconds):"
 msgstr "Mehfooz jagah pohanchne ke baad drop time istemal (second):"
+
+msgid "Drop time used: {used}"
+msgstr "Drop time istemal hua: {used}"
+
+msgid "Drop time used: {used} (the game gives {day} a day)"
+msgstr "Drop time istemal hua: {used} (game din mein {day} deta hai)"
+
+msgid "Drop time used: {used} ({n} of the runs don't say)"
+msgstr "Drop time istemal hua: {used} ({n} runs nahin batate)"
 
 msgid "Drop time:"
 msgstr "Drop time:"
@@ -2401,6 +2413,12 @@ msgid ""
 msgstr ""
 "Farming ke dauran chalne wale experience cards (bag mein sab se taqatwar tick wala pehle)"
 
+msgid "Experience lost (deaths): {n}"
+msgstr "Experience gayi (maut): {n}"
+
+msgid "Experience lost: {n}"
+msgstr "Experience gayi: {n}"
+
 msgid "Expert"
 msgstr "Expert"
 
@@ -2430,6 +2448,9 @@ msgstr "Kheti ka mansooba"
 
 msgid "Farming spot"
 msgstr "Kheti ki jagah"
+
+msgid "Farming time: {used}, {kills} kills, {deaths} deaths"
+msgstr "Farming ka waqt: {used}, {kills} kills, {deaths} maut"
 
 msgid "Feed the pet a Rice Roll"
 msgstr "Pet ko Rice Roll khilayein"
@@ -2639,9 +2660,6 @@ msgstr "Gem Breaker"
 
 msgid "Gem Maker"
 msgstr "Gem Maker"
-
-msgid "Gem Maker, Equipment Enhancer and chores"
-msgstr "Gem Maker, Equipment Enhancer aur roz ke kaam"
 
 msgid "Gems"
 msgstr "Gems"
@@ -3674,8 +3692,8 @@ msgstr "Mere apne points, tarteeb se, baar baar"
 msgid "NPCs"
 msgstr "NPCs"
 
-msgid "Names or &ids who may join (separated by commas):"
-msgstr "Shamil ho sakne wale names ya &ids (comma se alag):"
+msgid "Names or &ids who may join (separated by spaces or commas):"
+msgstr "Shamil ho sakne wale names ya &ids (space ya comma se alag):"
 
 msgid "Nearby"
 msgstr "Aas paas"
@@ -3728,9 +3746,6 @@ msgstr "Agla panel"
 
 msgid "No"
 msgstr "Nahin"
-
-msgid "No Gem Maker, Equipment Enhancer or chores runs."
-msgstr "Gem Maker, Equipment Enhancer ya roz ke kaam ka koi run nahi."
 
 msgid "No bot is running."
 msgstr "Koi bot nahi chal raha."
@@ -3814,6 +3829,9 @@ msgstr ""
 
 msgid "No other character has settings yet."
 msgstr "Abhi kisi aur character ki settings nahi hain."
+
+msgid "No other jobs."
+msgstr "Koi aur kaam nahin."
 
 msgid "No pet"
 msgstr "Koi pet nahi"
@@ -4094,6 +4112,11 @@ msgstr "Doosri cheezein"
 
 msgid "Other items picked up:"
 msgstr "Doosri cheezein mili:"
+
+msgid ""
+"Other jobs (Gem Maker, selling, restocking, chores, runs that never farmed...)"
+msgstr ""
+"Doosre kaam (Gem Maker, bechna, restock, chores, bina farming wale runs...)"
 
 msgid "Our blue potions"
 msgstr "Hamare neele potions"
@@ -4667,6 +4690,9 @@ msgstr "{what} chal raha hai"
 msgid "Runs from source: it never updates itself (use git pull)."
 msgstr ""
 "Source se chal raha hai: yeh khud update nahi hota (git pull istemal karein)."
+
+msgid "Runs that never farmed"
+msgstr "Bina farming wale runs"
 
 msgid "Runs: {n}"
 msgstr "Runs: {n}"
@@ -6198,6 +6224,13 @@ msgstr ""
 msgid "Time (HH:MM):"
 msgstr "Waqt (HH:MM):"
 
+msgid "Time apart from jobs and pauses: {run}"
+msgstr "Kaam aur pause ke ilawa waqt: {run}"
+
+msgid ""
+"Time apart from jobs and pauses: {run}, of which {other} trips and waits"
+msgstr "Kaam aur pause ke ilawa waqt: {run}, jis mein {other} safar aur intezar"
+
 msgid "Time between potions (seconds):"
 msgstr "Potions ke darmiyan waqt (second):"
 
@@ -6208,9 +6241,6 @@ msgstr ""
 
 msgid "Time remaining: {left}"
 msgstr "Baqi waqt: {left}"
-
-msgid "Time used: {used}, {kills} kills, {deaths} deaths"
-msgstr "Laga waqt: {used}, {kills} kills, {deaths} maut"
 
 msgid "Time: hours go from 0 to 23 and minutes from 0 to 59"
 msgstr "Waqt: ghante 0 se 23 aur minute 0 se 59 tak hote hain"
@@ -11937,6 +11967,9 @@ msgstr "{name} (fusion beast)"
 msgid "{name} (level {level})"
 msgstr "{name} (level {level})"
 
+msgid "{name} (never farmed)"
+msgstr "{name} (koi farming nahin)"
+
 msgid "{name} (pet)"
 msgstr "{name} (pet)"
 
@@ -12249,6 +12282,9 @@ msgstr "{n} maut"
 
 msgid "{n} experience"
 msgstr "{n} tajurba"
+
+msgid "{n} experience lost"
+msgstr "{n} experience gayi"
 
 msgid "{n} failures in a row - stopping {item}"
 msgstr "lagatar {n} failures - {item} rok rahe hain"
@@ -12749,6 +12785,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 #~ msgid "Couldn't set the quick phrase on {key}."
 #~ msgstr "{key} par quick phrase nahi laga sake."
 
+#~ msgid "Gem Maker, Equipment Enhancer and chores"
+#~ msgstr "Gem Maker, Equipment Enhancer aur roz ke kaam"
+
 #~ msgid "Healing teammates while following"
 #~ msgstr "Peeche chalte hue teammates ki shifa"
 
@@ -12757,6 +12796,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 
 #~ msgid "Keep away from bosses"
 #~ msgstr "Bosses se door rahein"
+
+#~ msgid "No Gem Maker, Equipment Enhancer or chores runs."
+#~ msgstr "Gem Maker, Equipment Enhancer ya roz ke kaam ka koi run nahi."
 
 #~ msgid "No price stored, not counted: {list}"
 #~ msgstr "Koi qeemat mahfooz nahi, gina nahi gaya: {list}"
@@ -12793,6 +12835,9 @@ msgstr "{w} bar {h} tiles, {n} exits."
 
 #~ msgid "The character hasn't learned {skill}."
 #~ msgstr "Character ne {skill} nahi seekhi."
+
+#~ msgid "Time used: {used}, {kills} kills, {deaths} deaths"
+#~ msgstr "Laga waqt: {used}, {kills} kills, {deaths} maut"
 
 #~ msgid "Total arnebia spent on items used: {n}"
 #~ msgstr "Istemal shuda cheezon par kul kharch arnebia: {n}"
