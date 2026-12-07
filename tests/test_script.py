@@ -1723,3 +1723,45 @@ def test_equip_lv15_skips_storehouse_and_shop_when_all_lv15_worn(monkeypatch) ->
 
     r._do_equip_lv15(S.Node("equip_lv15", 1, {}), bot, {"source": "store_then_shop"})
     assert visited == []
+
+
+def test_celestial_elder_lv10_learns_skill_for_priest(monkeypatch, tmp_path) -> None:
+    from types import SimpleNamespace
+    monkeypatch.setattr(S.paths, "PROFILES", str(tmp_path))
+
+    chosen: list[str] = []
+    menu_root = {"rows": [[{"options": ["Learn Supporting Skill"]}]]}
+    menu_sub = {"rows": [[{"options": ["Divine Blessing (Lv 10)"]}], [{"options": ["Back"]}]]}
+    state = {"top": menu_root, "open": 1}
+
+    def _choose(pat: str):
+        chosen.append(pat)
+        state["top"] = menu_sub
+        return True
+
+    def _choose_at(_b, top, r_idx: int, c_idx: int) -> bool:
+        chosen.append(top["rows"][r_idx][c_idx]["options"][0])
+        return True
+
+    bot = SimpleNamespace(
+        character="priestchar",
+        p={},
+        vars={},
+        map_id=lambda: 1001,
+        talk=lambda _npc: True,
+        dialog=lambda: state,
+        wait_dialog=lambda _s: state,
+        find_entry=lambda top, pat: (0, 0) if top is menu_root and "learn" in pat.lower() else None,
+        choose=_choose,
+        sleep=lambda _s: None,
+        close_dialogs=lambda: None,
+        log=lambda *_a, **_kw: None,
+        a=SimpleNamespace(json=lambda cmd: [{"name": "long pants", "equipped": 1}] if cmd == "mem equipment" else {"combat": []}),
+    )
+    r = S.Runner(bot, "say ok")
+    monkeypatch.setattr(r, "names", lambda: {"level": 10, "char_class": "Priest"})
+    monkeypatch.setattr(S.town.menus, "choose_at", _choose_at)
+
+    r._do_celestial_elder_lv10(S.Node("celestial_elder_lv10", 1, {}), bot, {})
+    assert "Divine Blessing (Lv 10)" in chosen
+    assert r._leveling_state(bot).get("elder_skill_done") is True

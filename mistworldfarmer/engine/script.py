@@ -2942,8 +2942,8 @@ class Runner:
 
         st = self._leveling_state(b)
         need_pants = (not getattr(self, "_elder_pants_checked", False)) and (not st.get("elder_pants_done")) and (not _has_long_pants())
-        need_aura = ("hunter" in cls_name) and not _has_aura()
-        if not need_pants and not need_aura:
+        need_skill = (not getattr(self, "_elder_skill_checked", False)) and (not st.get("elder_skill_done")) and not (("hunter" in cls_name) and _has_aura())
+        if not need_pants and not need_skill:
             return
 
         def _talk_elder() -> bool:
@@ -2974,7 +2974,7 @@ class Runner:
                 self._mark_leveling_done(b, "elder_pants_done")
                 b.close_dialogs()
 
-            if need_aura and _talk_elder():
+            if need_skill and _talk_elder():
                 d = b.dialog()
                 top = d.get("top") if d.get("open") else None
                 if top:
@@ -2984,6 +2984,7 @@ class Runner:
                         d2 = b.wait_dialog(1.5)
                         top = (d2 or b.dialog()).get("top")
                     if top:
+                        picked_skill = False
                         for pat in (r"(?i)strong-?arm\s+aura", r"(?i)\baura\b"):
                             if b.find_entry(top, pat) is not None:
                                 b.choose(pat)
@@ -2992,7 +2993,29 @@ class Runner:
                                 if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
                                     b.choose(town.CONFIRM)
                                     b.sleep(0.3)
+                                picked_skill = True
                                 break
+                        if not picked_skill:
+                            ignore_rx = re.compile(r"(?i)^\s*(?:back|cancel|exit|close|return|leave|previous|next)\b")
+                            for r_idx, row in enumerate(top.get("rows") or []):
+                                if not isinstance(row, list):
+                                    continue
+                                for c_idx, _entry in enumerate(row):
+                                    txt = self._entry_text_at(top, (r_idx, c_idx))
+                                    if not txt or ignore_rx.search(txt):
+                                        continue
+                                    if town.menus.choose_at(b, top, r_idx, c_idx):
+                                        b.sleep(0.3)
+                                        cd = b.dialog()
+                                        if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                            b.choose(town.CONFIRM)
+                                            b.sleep(0.3)
+                                        picked_skill = True
+                                        break
+                                if picked_skill:
+                                    break
+                self._elder_skill_checked = True
+                self._mark_leveling_done(b, "elder_skill_done")
                 self._elder_pants_checked = True
                 self._mark_leveling_done(b, "elder_pants_done")
                 b.close_dialogs()
