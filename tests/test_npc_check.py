@@ -20,6 +20,7 @@ DATA: list[dict[str, Any]] = [
     {"map": MID, "name": "Soul Storehouse", "x": 344, "y": 160, "role": "storehouse"},
     {"map": MID, "name": "Airship Administrator", "x": 345, "y": 219, "role": "airship"},
     {"map": MID, "name": "Airship Administrator", "x": 332, "y": 102, "role": "airship"},
+    {"map": MID, "name": "Traveling Merchant", "x": 341, "y": 158, "role": "traveling_merchant"},
     {"map": 9999, "name": "Forger", "x": 1, "y": 1, "role": "forger"}]
 
 
@@ -293,3 +294,37 @@ def test_the_blind_test_is_off_unless_asked_for(monkeypatch: pytest.MonkeyPatch)
     beings, services = trio()
     b = BlindBot([*beings, being(-20, "Ansible Storehouse", 344, 162)], {**services, -20: 99})
     assert b.talk("Ansible Storehouse", at=(344, 160)) is True and b.asked == [-20]       # by its name, as ever
+
+
+def guard(pid: int, x: float, y: float) -> dict[str, Any]:
+    return being(pid, "Guard", x, y, kind="other", side=0, model=800)
+
+
+def test_a_guard_on_the_cell_is_one_of_those_there() -> None:
+    talk(BROKER, guard(-30, 364, 172))
+    assert rows()["1081|Shard Broker|364,171"]["place"] == {"among others": 1}
+
+
+def test_a_summon_or_a_trap_is_no_guard() -> None:
+    talk(BROKER, being(-31, "Totem", 364, 171, kind="other", side=0, hp=500, maxhp=500),
+         being(-32, "Fire", 364, 171, kind="other", side=1))
+    assert rows()["1081|Shard Broker|364,171"]["place"] == {"alone": 1}
+
+
+def test_the_traveling_merchant_is_known_by_its_model_wherever_it_walks(data: list[str]) -> None:
+    merchant = being(-33, "Traveling Merchant", 377, 158, model=398)
+    talk(merchant, being(-34, "Civilian", 341, 158), name="Traveling Merchant", at=None, service=13, whose=-33)
+    row = rows()["1081|Traveling Merchant|341,158"]
+    assert row["place"] == {"alone": 1} and row["cells"] == {"377,158": 1} and not data
+
+
+def test_blind_a_guard_is_talked_to_and_says_nothing(blind: None) -> None:
+    b = BlindBot([guard(-35, 345, 160)], {})
+    b.wait_dialog = lambda seconds=3.0, want_open=True: None              # a guard has no menu
+    assert b.talk("Guard", at=(345, 160)) is False and b.talk_problem == "no answer" and b.selects
+
+
+def test_blind_the_traveling_merchant_is_found_far_from_its_cell(blind: None) -> None:
+    merchant = being(-33, "Traveling Merchant", 347, 159, model=398)                 # 6 steps from its cell
+    b = BlindBot([being(-34, "Civilian", 341, 158), merchant], {-33: 13, -34: 13})
+    assert b.talk("Traveling Merchant") is True and b.asked == [-33]

@@ -60,7 +60,10 @@ SERVICES = {
 BY_ENTRY = {"soul storehouse": 26}
 
 BLIND_ENV = "UNCLEFARMER_NPCS_BLIND"
-WANDERS = {"traveling_merchant": 10.0}     # a role that walks about its cell: how far it is looked for
+# A kind that walks about its town, by the model only it has: the Traveling Merchant was 36 steps from its
+# cell, and 398 in all four cities it was seen in (surveys of 2026-12-02 to 06). Other walkers (the
+# villagers: Little Jack) share their model with many, and the bot has no business with them.
+WALKS = {"traveling_merchant": 398}
 
 ALONE, AMONG, OTHER, NOBODY, UNKNOWN = "alone", "among others", "another one", "nobody", "no known cell"
 OWN, NOT_OWN, NOT_SAID = "its own", "another's", "not said"
@@ -68,13 +71,17 @@ FITS, DOESNT_FIT, UNLISTED = "as expected", "unexpected", "not listed"
 
 
 def is_npc(e: dict[str, Any]) -> bool:
-    """A town NPC or object, as the survey takes them; not a duck (a thousand HP, and it wanders)."""
+    """A town NPC or object, as the survey takes them; a town guard too, which the game counts with what
+    stands on neither side (kind other, side 0, an NPC's HP; models 800 and 803 in all nine cities). Not a
+    duck (a thousand HP, and it wanders), a player or a pet."""
     if int(e.get("id") or 0) >= 0:
         return False                        # a player, or a pet
     hp = e.get("maxhp") or e.get("hp")
     if hp is not None and 0 < hp < NPC_HP // 100:
         return False
-    return e.get("kind") == "npc" if "side" in e else hp in (None, NPC_HP)
+    if "side" not in e:
+        return hp in (None, NPC_HP)
+    return e.get("kind") == "npc" or (e.get("kind") == "other" and e.get("side") == 0 and hp == NPC_HP)
 
 
 def known(mid: int, name: str, at: tuple[float, float] | None) -> tuple[tuple[float, float] | None, str]:
@@ -93,12 +100,21 @@ def known(mid: int, name: str, at: tuple[float, float] | None) -> tuple[tuple[fl
     return None, ""
 
 
+def standing(entities: list[dict[str, Any]], cell: tuple[float, float], role: str) -> list[dict[str, Any]]:
+    """The NPCs that are where one of that kind is: at the cell, or for a kind that walks about the town
+    (WALKS) anywhere in sight with its model."""
+    model = WALKS.get(role)
+    if model is not None:
+        return [e for e in entities if is_npc(e) and e.get("model") == model]
+    return [e for e in entities if is_npc(e) and math.hypot(e["x"] - cell[0], e["y"] - cell[1]) <= SPOT]
+
+
 def by_place(entities: list[dict[str, Any]], cell: tuple[float, float] | None,
-             npc: dict[str, Any]) -> tuple[str, list[str]]:
+             npc: dict[str, Any], role: str = "") -> tuple[str, list[str]]:
     """(what choosing by the cell alone would have given, the names of who else stands there)."""
     if cell is None:
         return UNKNOWN, []
-    there = [e for e in entities if is_npc(e) and math.hypot(e["x"] - cell[0], e["y"] - cell[1]) <= SPOT]
+    there = standing(entities, cell, role)
     others = [str(e.get("name") or "?").strip() for e in there if e.get("id") != npc.get("id")]
     if len(others) == len(there):
         return (OTHER if others else NOBODY), others
@@ -123,11 +139,10 @@ def without_name(b: Bot, snap: dict[str, Any], name: str, at: tuple[float, float
     if cell is None:
         return None
     refused: set[int] = b.__dict__.get("npcs_refused") or set()
-    reach = WANDERS.get(role, SPOT)
     entities: list[dict[str, Any]] = snap.get("entities") or []
-    there = [(math.hypot(e["x"] - cell[0], e["y"] - cell[1]), int(e["id"]), e) for e in entities
-             if is_npc(e) and int(e["id"]) not in refused]
-    near = min((t for t in there if t[0] <= reach), key=lambda t: t[:2], default=None)
+    there = [(math.hypot(e["x"] - cell[0], e["y"] - cell[1]), int(e["id"]), e)
+             for e in standing(entities, cell, role) if int(e["id"]) not in refused]
+    near = min(there, key=lambda t: t[:2], default=None)
     return near[2] if near else None
 
 
@@ -272,7 +287,7 @@ def _note(b: Bot, npc: dict[str, Any], name: str, at: tuple[float, float] | None
     if not role and not is_npc(npc):
         return                                # a treasure chest, which stands anywhere
     stands = (int(round(npc["x"])), int(round(npc["y"])))
-    place, others = by_place(entities, cell, npc)
+    place, others = by_place(entities, cell, npc, role)
     top: dict[str, Any] = dialog.get("top") or {}
     whose, service = top.get("npc"), top.get("service")
     menu = NOT_SAID if not whose else OWN if whose == npc["id"] else NOT_OWN
