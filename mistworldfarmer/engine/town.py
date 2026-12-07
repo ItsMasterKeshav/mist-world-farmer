@@ -543,7 +543,12 @@ def is_equipment_name(item: str) -> bool:
     clean = re.sub(r"(lzs\d*)+", "", str(item)).strip().lower()
     if any(k in clean for k in ("shard", "potion", "crystal", "scroll", "fish", "ore", "herb", "ticket", "card", "rune", "meat", "box", "key")):
         return False
-    if any(k in clean for k in ("bow", "sword", "staff", "blade", "axe", "dagger", "wand", "shield", "helm", "armor", "armour", "boots", "gloves", "belt", "ring", "necklace", "cloak", "robe", "equipment")):
+    if any(k in clean for k in (
+        "bow", "sword", "staff", "scepter", "cudgel", "stick", "blade", "axe", "dagger", "wand", "hammer",
+        "shield", "helm", "hat", "hood", "cap", "shoulder", "armor", "armour", "robe", "clothes", "shirt",
+        "pants", "trousers", "leggings", "boots", "sandals", "shoes", "gloves", "bracer", "belt",
+        "ring", "necklace", "earring", "amulet", "pendant", "cape", "cloak", "equipment",
+    )):
         return True
     return False
 
@@ -646,7 +651,7 @@ def withdraw(b: Bot, item: str, n: int, *, stock: int | None = None, storehouse:
                 return 0
         _select_storehouse_branch(b, storehouse)
         for section in storehouse_sections(item, "withdraw"):
-            if open_section(b, section):
+            if open_section(b, section) or open_section(b, section, keys=True):
                 break
         else:
             b.log(_("the storehouse menu has no item storage"), speak=True)
@@ -826,7 +831,7 @@ def storehouse_count(b: Bot, item: str = "", *, storehouse: str | None = None) -
     try:
         _select_storehouse_branch(b, storehouse)
         for section in storehouse_sections(item, "withdraw"):
-            if open_section(b, section):
+            if open_section(b, section) or open_section(b, section, keys=True):
                 break
         else:
             return 0

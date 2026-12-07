@@ -120,7 +120,7 @@ from ..settings import LEVEL_KEEP_MOST
 from ..link import AgentError
 from ..clock import CLOCK, Clock, clock_for
 from ..i18n import N_, _
-from . import (activities, bosses, chores, combat, constructionscan, crafting, dungeon, follow, keyboard, market, repair, resume,
+from . import (activities, bosses, chores, combat, constructionscan, crafting, dungeon, dungeonhold, follow, keyboard, market, repair, resume,
                survey, talents, teamlead, town, transfer, xpcard)
 from .bot import Bot, Respawned, Stopped
 from .botparts.base import GameLost, WrongCharacter
@@ -137,7 +137,7 @@ def _at(rest: str, n: int):
 BEST_MAP = "best"        # farm map=best: the best map for the character's level when the line runs
 BLOCKS = ("repeat", "while", "if", "sub", "on_stop")
 END_WORDS = ("start", "safe", "hearthstone", "here")
-COMMANDS = ("login", "switch_character", "end_at", "keep_drop", "keep_level", "travel", "go", "talk", "choose", "visit", "restock", "gem_maker", "gem_breaker", "potion_maker", "craft_equipment", "triggers", "enhance", "make_crystals", "chores", "bounties", "construction_scan", "gather", "lose_xp", "dungeon", "events", "sell_collection", "buy_collection", "market", "transfer", "sell_shards", "clean_bag", "update_shard_prices", "store_items", "survey", "follow", "come", "buy", "sell", "withdraw", "deposit", "breakdown", "equip_lv15", "equip_karon_gear", "repair_blacksmith", "little_girl_quest", "learn_karon_skills", "rat_quest", "celestial_elder_lv10", "karon_well_exchange", "walk", "farm", "key", "hold", "wait", "say", "set", "heal", "hearthstone", "manage_team",
+COMMANDS = ("login", "switch_character", "end_at", "keep_drop", "keep_level", "travel", "go", "talk", "choose", "visit", "restock", "gem_maker", "gem_breaker", "potion_maker", "craft_equipment", "triggers", "enhance", "make_crystals", "chores", "bounties", "construction_scan", "gather", "lose_xp", "dungeon", "events", "sell_collection", "buy_collection", "market", "transfer", "sell_shards", "clean_bag", "update_shard_prices", "store_items", "survey", "follow", "come", "buy", "sell", "withdraw", "deposit", "breakdown", "equip_lv15", "equip_karon_gear", "loot_lv15_cleanup", "deposit_lv15_giant_rock", "repair_blacksmith", "little_girl_quest", "learn_karon_skills", "rat_quest", "celestial_elder_lv10", "karon_well_exchange", "trini_brute_quest", "martin_karst_quest", "sunset_skills", "breezy_village_quests", "walk", "farm", "key", "hold", "wait", "say", "set", "heal", "hearthstone", "manage_team",
             "stop_when", "stop", "break", "call", "elif", "else", "end",
             "sound_watch", "sound_mute", "sound_wait", keyboard.COMMAND, "chat", "use", "wait_until") + BLOCKS
 FARM_OPTIONS = ("map", "minutes", "kills", "patrol", "area", "points", "nogo", "only", "skip", "elites", "until")
@@ -2003,21 +2003,139 @@ class Runner:
             pat = r"\s+".join(re.escape(w) for w in base_name.strip().split())
             return re.search(pat, row_name, re.I) is not None
 
+        def _lv15_priority(r: dict[str, Any]) -> tuple[int, int, int]:
+            nm_l = str(r.get("name") or "").lower()
+            m_enh = re.search(r"\+\s*(\d+)", nm_l)
+            enh = int(m_enh.group(1)) if m_enh else int(r.get("enhance") or r.get("q") or 0)
+            if "refined" in nm_l:
+                tier = 3
+            elif "great" in nm_l:
+                tier = 2
+            elif any(q in nm_l for q in ("legendary", "rare", "perfect", "epic", "flawless")):
+                tier = 1
+            else:
+                tier = 0
+            return (min(enh, 8), tier, int(r.get("p") or 0))
+
         def _is_worn_or_in_bag(base_name: str) -> tuple[bool, bool]:
             eq = _eq_rows()
             worn = any(int(r.get("equipped") or 0) > 0 and _matches_item(str(r.get("name") or ""), base_name) for r in eq)
             in_bag = any(int(r.get("equipped") or 0) <= 0 and _matches_item(str(r.get("name") or ""), base_name) for r in eq)
             return worn, in_bag
 
-        if source in ("store_then_shop", "store_only"):
-            for item_name in wanted_items:
-                worn, in_bag = _is_worn_or_in_bag(item_name)
-                if worn or in_bag:
-                    continue
+        # 1. Unequip and drop old Karon / low-quality gear first so bag & weight are free for Lv 15 gear.
+        from . import craftgear
+        old_karon_rx = re.compile(
+            r"(?i)\b(?:bamboo\s+bow|wooden\s+stick|cudgel|straw\s+sandals|straw\s+hat|"
+            r"bark\s+belt|tulle\s+cape|cotton\s+clothes|linen\s+trousers|long\s+pants|"
+            r"mahogany\s+bracelet|mahogany\s+ring)\b"
+        )
+        for r in _eq_rows():
+            nm = str(r.get("name") or "").strip()
+            uid = r.get("uid")
+            if not nm or not isinstance(uid, int):
+                continue
+            if any(k in nm.lower() for k in ("mahogany necklace", "gold ring", "jade ring")):
+                continue
+            if any(q in nm.lower() for q in ("perfect", "rare", "legendary")):
+                continue
+            if old_karon_rx.search(nm):
+                if int(r.get("equipped") or 0) != 0:
+                    try:
+                        b.a.send(f"gearwear {uid} off")
+                        b.sleep(0.15)
+                    except Exception:
+                        pass
                 try:
-                    town.withdraw(b, item_name, 1, storehouse="Ansible Space-Time Storehouse")
+                    if craftgear.throw_away(b, uid, nm):
+                        b.log(_("Dropped old equipment: {name}", name=nm))
                 except Exception:
                     pass
+        self._do_loot_lv15_cleanup(node, b, o)
+
+        # 2. Withdraw best-priority Lv 15 gear from Ansible Space-Time Storehouse (Refined > Great > Rare/Legendary/Perfect, +8 cap).
+        if source in ("store_then_shop", "store_only"):
+            opened_storage_once = False
+            try:
+                houses = [c for c in town.knowledge.service_npcs("storehouse") if "ansible space-time storehouse" in c[1].lower()]
+                if not houses:
+                    houses = [
+                        (c["map"], c["name"], c["x"], c["y"])
+                        for c in town.knowledge.data().get("npcs", [])
+                        if "ansible space-time storehouse" in c.get("name", "").lower()
+                    ]
+                if houses:
+                    def _ensure_equip_storage() -> dict[str, Any] | None:
+                        d_cur = b.dialog()
+                        if not d_cur.get("open"):
+                            town.visit(b, "storehouse", candidates=houses)
+                            d_cur = b.dialog()
+                        if not d_cur.get("open"):
+                            return None
+                        town._select_storehouse_branch(b, "Ansible Space-Time Storehouse")
+                        d_cur = b.dialog()
+                        top_cur = d_cur.get("top") if d_cur.get("open") else None
+                        if not top_cur:
+                            return None
+                        if b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
+                            for sec in town.storehouse_sections(wanted_items[0], "withdraw"):
+                                if b.find_entry(top_cur, sec) is not None:
+                                    if town.open_section(b, sec, timeout=2.5) or town.open_section(b, sec, keys=True, timeout=2.5):
+                                        break
+                            d_cur = b.dialog()
+                            top_cur = d_cur.get("top") if d_cur.get("open") else None
+                        if not top_cur or b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
+                            return None
+                        return top_cur
+
+                    for item_name in wanted_items:
+                        if b.stop_event.is_set():
+                            break
+                        eq_now = _eq_rows()
+                        best_owned = max(
+                            (_lv15_priority(r) for r in eq_now if _matches_item(str(r.get("name") or ""), item_name)),
+                            default=(-1, -1, -1),
+                        )
+                        if best_owned[0] >= 8 and best_owned[1] >= 3:
+                            continue
+                        top = _ensure_equip_storage()
+                        if not top or not isinstance(top.get("rows"), list):
+                            break
+                        opened_storage_once = True
+                        matches: list[tuple[tuple[int, int, int], int, int]] = []
+                        for r_idx, row in enumerate(top.get("rows") or []):
+                            if not isinstance(row, list):
+                                continue
+                            for c_idx, entry in enumerate(row):
+                                if not isinstance(entry, dict):
+                                    continue
+                                txt = self._entry_text_at(top, (r_idx, c_idx))
+                                if txt and _matches_item(txt, item_name):
+                                    prio = _lv15_priority({"name": txt})
+                                    if prio > best_owned:
+                                        matches.append((prio, r_idx, c_idx))
+                        if not matches:
+                            continue
+                        matches.sort(key=lambda t: t[0], reverse=True)
+                        _prio, r_idx, c_idx = matches[0]
+                        if town.menus.choose_at(b, top, r_idx, c_idx):
+                            b.sleep(0.25)
+                            cd = b.dialog()
+                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                b.choose(town.CONFIRM)
+                                b.sleep(0.2)
+                    b.close_dialogs()
+            except Exception:
+                b.close_dialogs()
+            if not opened_storage_once:
+                for item_name in wanted_items:
+                    worn, in_bag = _is_worn_or_in_bag(item_name)
+                    if worn or in_bag:
+                        continue
+                    try:
+                        town.withdraw(b, item_name, 1, storehouse="Ansible Space-Time Storehouse")
+                    except Exception:
+                        pass
 
         if source in ("store_then_shop", "shop_only"):
             for item_name in wanted_items:
@@ -2031,22 +2149,61 @@ class Runner:
 
         eq_all = _eq_rows()
         for item_name in wanted_items:
-            if any(int(r.get("equipped") or 0) > 0 and _matches_item(str(r.get("name") or ""), item_name) for r in eq_all):
-                continue
-            candidates = [r for r in eq_all if int(r.get("equipped") or 0) <= 0 and _matches_item(str(r.get("name") or ""), item_name) and isinstance(r.get("uid"), int)]
+            candidates = [r for r in eq_all if _matches_item(str(r.get("name") or ""), item_name) and isinstance(r.get("uid"), int)]
             if not candidates:
                 continue
-            candidates.sort(key=lambda r: (
-                1 if "great" in str(r.get("name") or "").lower() else 0,
-                int(r.get("p") or 0),
-            ), reverse=True)
-            uid = int(candidates[0]["uid"])
+            candidates.sort(key=_lv15_priority, reverse=True)
+            best = candidates[0]
+            if int(best.get("equipped") or 0) > 0:
+                continue
+            uid = int(best["uid"])
             try:
                 b.a.send(f"gearwear {uid} on")
                 b.sleep(0.15)
             except Exception:
                 pass
+        # 3. Drop old Karon / low-quality gear that was just replaced and unequipped.
+        self._do_loot_lv15_cleanup(node, b, o)
         b.log(_("Checked and equipped Level 15 gear for {cls}", cls=cls_name), speak=True)
+
+    def _leveling_state_path(self) -> str:
+        return os.path.join(paths.PROFILES, "leveling_state.json")
+
+    def _leveling_char_key(self, b: Bot) -> str:
+        name = getattr(b, "character", None) or self.names().get("character_name") or "default"
+        return str(name).strip().lower() or "default"
+
+    def _leveling_state(self, b: Bot) -> dict[str, Any]:
+        try:
+            with open(self._leveling_state_path(), "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                st = data.get(self._leveling_char_key(b))
+                return dict(st) if isinstance(st, dict) else {}
+        except Exception:
+            pass
+        return {}
+
+    def _mark_leveling_done(self, b: Bot, key: str, val: Any = True) -> None:
+        p = self._leveling_state_path()
+        try:
+            data: dict[str, Any] = {}
+            if os.path.isfile(p):
+                with open(p, "r", encoding="utf-8") as f:
+                    raw = json.load(f)
+                if isinstance(raw, dict):
+                    data = raw
+            ck = self._leveling_char_key(b)
+            entry = data.get(ck)
+            if not isinstance(entry, dict):
+                entry = {}
+            entry[key] = val
+            data[ck] = entry
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2, ensure_ascii=False)
+        except Exception:
+            pass
 
     def _do_equip_karon_gear(self, node: Node, b: Bot, o: dict[str, Any]):
         """Check Karon Village Traveling Merchant (1001) and bag for wearable gear up to current level (< 15)."""
@@ -2065,78 +2222,98 @@ class Runner:
         owned_names = {str(r.get("name") or "").strip().lower() for r in _eq_rows() if str(r.get("name") or "").strip()}
         owned_tokens = {_norm_tokens(ow) for ow in owned_names if ow}
         gear_rx = re.compile(
-            r"(?i)\b(?:bracelet|necklace|ring|earring|amulet|pendant|belt|boots|shoes|helm(?:et)?|hat|hood|cap|"
-            r"armor|robe|shirt|pants|leggings|shoulders|cape|cloak|gloves|bracer|sword|bow|staff|scepter|dagger|hammer)\b"
+            r"(?i)\b(?:bracelet|necklace|ring|earring|amulet|pendant|belt|boots|shoes|sandals|helm(?:et)?|hat|hood|cap|"
+            r"armor|robe|shirt|clothes|pants|trousers|leggings|shoulders|cape|cloak|gloves|bracer|sword|bow|staff|scepter|dagger|hammer|stick|cudgel)\b"
         )
         lv_rx = re.compile(r"(?i)(?:\blevel\b|\blv\.?)\s*[:=]?\s*(\d+)")
         cls_rx = re.compile(r"(?i)\bonly\s+available\s+to\s+([^;\n]+)")
 
-        try:
-            town.visit(b, "traveling_merchant", candidates=[(1001, "Traveling Merchant", 43, 78)])
-            d = b.dialog()
-            top = d.get("top") if d.get("open") else None
-            if top:
-                for sec in (r"(?i)^\s*(?:buy|purchase|shop|exchange|equipment|goods)\b",):
-                    if b.find_entry(top, sec) is not None and town.open_section(b, sec, timeout=1.2):
-                        d = b.dialog()
-                        top = d.get("top") if d.get("open") else None
-                        break
-            if top:
-                rows = top.get("rows") or []
-                for r_idx, row in enumerate(rows):
-                    if not isinstance(row, list):
-                        continue
-                    for c_idx, entry in enumerate(row):
-                        if not isinstance(entry, dict):
-                            continue
-                        opts = entry.get("options")
-                        opt_str = " ".join(str(x) for x in opts) if isinstance(opts, list) else ""
-                        label = " ".join(
-                            part for part in (
-                                opt_str,
-                                *(str(entry.get(k) or "") for k in ("text", "raw", "f", "g", "h", "i")),
-                            ) if part
-                        ).strip()
-                        if not label or not gear_rx.search(label):
-                            continue
-                        if "not for sale" in label.lower() or "anaconda" in label.lower():
-                            continue
-                        m_cls = cls_rx.search(label)
-                        if m_cls and cls_name not in m_cls.group(1).lower():
-                            continue
-                        m_lv = lv_rx.search(label)
-                        if m_lv:
-                            req_lv = int(m_lv.group(1))
-                            if req_lv > cur_lv or req_lv >= 15:
-                                continue
-                        first_opt = str(opts[0]) if isinstance(opts, list) and opts else label
-                        short_name = first_opt.split(";")[0].split("|")[0].strip().lower()
-                        short_tok = _norm_tokens(short_name)
-                        if short_tok in owned_tokens or any(short_name and (short_name in ow or ow in short_name) for ow in owned_names if ow):
-                            continue
-                        if town.menus.choose_at(b, top, r_idx, c_idx):
-                            b.sleep(0.15)
-                            flags = int(entry.get("flags") or 0)
-                            if flags & 1:
-                                town.type_number(b, 1)
-                            cd = b.dialog()
-                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
-                                b.choose(town.CONFIRM)
-                                b.sleep(0.15)
-                            owned_names.add(short_name)
-                            owned_tokens.add(short_tok)
+        # Skip walking to Traveling Merchant if we already checked at this level or already own all unlocked items.
+        expected_karon: list[tuple[int, tuple[frozenset[str], ...]]] = [
+            (1, (frozenset({"bamboo", "bow"}),) if "hunter" in cls_name else (frozenset({"wooden", "stick"}), frozenset({"cudgel"}))),
+            (2, (frozenset({"straw", "sandals"}),)),
+            (3, (frozenset({"straw", "hat"}),)),
+            (4, (frozenset({"bark", "belt"}),)),
+            (6, (frozenset({"mahogany", "bracelet"}),)),
+            (8, (frozenset({"mahogany", "ring", "left"}),)),
+            (9, (frozenset({"mahogany", "ring", "right"}),)),
+            (10, (frozenset({"tulle", "cape"}),)),
+            (12, (frozenset({"pants"}), frozenset({"linen", "trousers"}), frozenset({"long", "pants"}))),
+        ]
+        all_owned_for_lv = all(
+            (req_lv > cur_lv) or any(tok in owned_tokens for tok in toks)
+            for req_lv, toks in expected_karon
+        )
+        already_lv = getattr(self, "_karon_shop_checked_lv", None) == cur_lv
+
+        if not all_owned_for_lv and not already_lv:
+            self._karon_shop_checked_lv = cur_lv
+            try:
+                town.visit(b, "traveling_merchant", candidates=[(1001, "Traveling Merchant", 43, 78)])
+                d = b.dialog()
+                top = d.get("top") if d.get("open") else None
+                if top:
+                    for sec in (r"(?i)^\s*(?:buy|purchase|shop|exchange|equipment|goods)\b",):
+                        if b.find_entry(top, sec) is not None and town.open_section(b, sec, timeout=1.2):
                             d = b.dialog()
                             top = d.get("top") if d.get("open") else None
-                            if not top:
-                                if b.talk("Traveling Merchant"):
-                                    d = b.dialog()
-                                    top = d.get("top") if d.get("open") else None
+                            break
+                if top:
+                    rows = top.get("rows") or []
+                    for r_idx, row in enumerate(rows):
+                        if not isinstance(row, list):
+                            continue
+                        for c_idx, entry in enumerate(row):
+                            if not isinstance(entry, dict):
+                                continue
+                            opts = entry.get("options")
+                            opt_str = " ".join(str(x) for x in opts) if isinstance(opts, list) else ""
+                            label = " ".join(
+                                part for part in (
+                                    opt_str,
+                                    *(str(entry.get(k) or "") for k in ("text", "raw", "f", "g", "h", "i")),
+                                ) if part
+                            ).strip()
+                            if not label or not gear_rx.search(label):
+                                continue
+                            if "not for sale" in label.lower() or "anaconda" in label.lower():
+                                continue
+                            m_cls = cls_rx.search(label)
+                            if m_cls and cls_name not in m_cls.group(1).lower():
+                                continue
+                            m_lv = lv_rx.search(label)
+                            if m_lv:
+                                req_lv = int(m_lv.group(1))
+                                if req_lv > cur_lv or req_lv >= 15:
+                                    continue
+                            first_opt = str(opts[0]) if isinstance(opts, list) and opts else label
+                            short_name = first_opt.split(";")[0].split("|")[0].strip().lower()
+                            short_tok = _norm_tokens(short_name)
+                            if short_tok in owned_tokens or any(short_name and (short_name in ow or ow in short_name) for ow in owned_names if ow):
+                                continue
+                            if town.menus.choose_at(b, top, r_idx, c_idx):
+                                b.sleep(0.15)
+                                flags = int(entry.get("flags") or 0)
+                                if flags & 1:
+                                    town.type_number(b, 1)
+                                cd = b.dialog()
+                                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                    b.choose(town.CONFIRM)
+                                    b.sleep(0.15)
+                                owned_names.add(short_name)
+                                owned_tokens.add(short_tok)
+                                d = b.dialog()
+                                top = d.get("top") if d.get("open") else None
                                 if not top:
-                                    break
-            b.close_dialogs()
-        except Exception as e:
-            b.close_dialogs()
-            b.log(_("Karon Traveling Merchant check skipped: {err}", err=e))
+                                    if b.talk("Traveling Merchant"):
+                                        d = b.dialog()
+                                        top = d.get("top") if d.get("open") else None
+                                    if not top:
+                                        break
+                b.close_dialogs()
+            except Exception as e:
+                b.close_dialogs()
+                b.log(_("Karon Traveling Merchant check skipped: {err}", err=e))
 
         eq_all = _eq_rows()
         worn_names = {str(r.get("name") or "").strip().lower() for r in eq_all if int(r.get("equipped") or 0) > 0}
@@ -2160,32 +2337,123 @@ class Runner:
         b.log(_("Checked and equipped Karon gear for {cls} (Lv {lv})", cls=cls_name, lv=cur_lv))
 
     def _do_repair_blacksmith(self, node: Node, b: Bot, o: dict[str, Any]):
-        if not repair.broken(b):
-            return
         try:
-            town.visit(b, "blacksmith")
-            if b.choose(r"(?i)\brepair\b") is not None:
-                b.wait_dialog(1.0)
-                for _c in range(2):
-                    d = b.dialog()
-                    if not d.get("open") or not d.get("top"):
-                        break
-                    if b.find_entry(d["top"], town.CONFIRM) is not None:
-                        b.choose(town.CONFIRM)
-                        b.sleep(0.15)
-                    elif b.find_entry(d["top"], r"(?i)\brepair\s+all\b") is not None:
-                        b.choose(r"(?i)\brepair\s+all\b")
-                        b.sleep(0.15)
+            repair.read_wear(b, b.gear)
+        except Exception:
+            pass
+        now_t = clock_for(b).time()
+        broken_items = repair.broken(b)
+        warned_items = getattr(b.gear, "warned", None) or {}
+        said_no_tool = bool(getattr(b.gear, "said_no_tool", False))
+        first_check = not getattr(self, "_blacksmith_checked_on_start", False)
+        periodic = (now_t - float(getattr(self, "_last_smith_check", 0.0))) >= 300.0
+        if not broken_items and not warned_items and not said_no_tool and not first_check and not periodic:
+            return
+        self._blacksmith_checked_on_start = True
+        self._last_smith_check = now_t
+        try:
+            cur_mid = b.map_id()
+            if cur_mid not in (1001, 1021):
+                cur_lv = int(self.names().get("level") or 0)
+                cur_mid = 1001 if (cur_mid in (1002, 1003, 1004, 1005) or cur_lv < 12) else 1021
+                b.travel(cur_mid)
+            if cur_mid == 1001:
+                town.visit(b, "Blacksmith Oak", candidates=[(1001, "Blacksmith Oak", 34, 64)])
+            elif cur_mid == 1021:
+                town.visit(b, "Blacksmith Zarachi", candidates=[(1021, "Blacksmith Zarachi", 91, 298)])
+            else:
+                town.visit(b, "blacksmith")
+            repaired = 0
+            checked_all = False
+            dur_rx = re.compile(r"(?i)durability\s+([\d.]+)\s+of\s+([\d.]+)")
+            for _i in range(16):
+                d = b.dialog()
+                top = d.get("top") if d.get("open") else None
+                if not top:
+                    if cur_mid == 1001:
+                        b.talk("Blacksmith Oak")
+                    elif cur_mid == 1021:
+                        b.talk("Blacksmith Zarachi")
                     else:
+                        town.visit(b, "blacksmith")
+                    d = b.dialog()
+                    top = d.get("top") if d.get("open") else None
+                    if not top:
                         break
+                # Check if this dialog lists individual items ("Durability X of Y")
+                has_dur_rows = any(
+                    isinstance(entry, dict) and dur_rx.search(" ".join(str(x) for x in (entry.get("options") or [])))
+                    for row in (top.get("rows") or []) if isinstance(row, list)
+                    for entry in row
+                )
+                if not has_dur_rows:
+                    rep_entry = None
+                    for row in (top.get("rows") or []):
+                        if not isinstance(row, list):
+                            continue
+                        for entry in row:
+                            if isinstance(entry, dict) and any(
+                                re.search(r"(?i)^\s*repair(?:\s+all)?\b", str(x))
+                                for x in (entry.get("options") or [])
+                            ):
+                                rep_entry = entry
+                                break
+                        if rep_entry is not None:
+                            break
+                    if rep_entry is not None:
+                        b.choose(r"(?i)^\s*repair(?:\s+all)?\b")
+                        b.sleep(0.25)
+                        cd = b.dialog()
+                        if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                            b.choose(town.CONFIRM)
+                            b.sleep(0.25)
+                        repaired += 1
+                    break
+                # Blacksmith lists each item directly: "Durability X of Y"
+                target_rc: tuple[int, int] | None = None
+                for r_idx, row in enumerate(top.get("rows") or []):
+                    if not isinstance(row, list):
+                        continue
+                    for c_idx, entry in enumerate(row):
+                        if not isinstance(entry, dict):
+                            continue
+                        opts = entry.get("options") or []
+                        txt = " ".join(str(x) for x in opts)
+                        m_dur = dur_rx.search(txt)
+                        if m_dur:
+                            cur_d = float(m_dur.group(1))
+                            if cur_d < 2.0:
+                                target_rc = (r_idx, c_idx)
+                                break
+                    if target_rc is not None:
+                        break
+                if target_rc is None:
+                    checked_all = True
+                    break
+                if not town.menus.choose_at(b, top, target_rc[0], target_rc[1]):
+                    break
+                b.sleep(0.25)
+                cd = b.dialog()
+                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                    b.choose(town.CONFIRM)
+                    b.sleep(0.25)
+                repaired += 1
             b.close_dialogs()
-            b.log(_("Repaired equipment at Blacksmith"))
+            if repaired or checked_all:
+                if hasattr(b.gear, "warned"):
+                    b.gear.warned.clear()
+                b.gear.said_no_tool = False
+            if repaired:
+                b.gear.repaired_at = clock_for(b).time()
+                b.log(_("Repaired {n} equipment piece(s) at Blacksmith", n=repaired))
         except Exception as e:
             b.close_dialogs()
             b.log(_("Blacksmith repair skipped: {err}", err=e))
 
     def _do_little_girl_quest(self, node: Node, b: Bot, o: dict[str, Any]):
         """Check Little Girl on Karon Village (1001); skip cleanly if already completed."""
+        if self._leveling_state(b).get("little_girl_done"):
+            return
         try:
             town.visit(b, "Little Girl", candidates=[(1001, "Little Girl", 40, 104)])
         except Exception as e:
@@ -2203,6 +2471,7 @@ class Runner:
         ).lower()
         if any(w in texts for w in ("already", "completed", "finished", "no more", "done")):
             b.close_dialogs()
+            self._mark_leveling_done(b, "little_girl_done")
             b.log(_("Little Girl mission already done - skipping to Rat quest"), speak=True)
             return
         entered = False
@@ -2213,6 +2482,7 @@ class Runner:
                 break
         if not entered:
             b.close_dialogs()
+            self._mark_leveling_done(b, "little_girl_done")
             b.log(_("Little Girl mission unavailable or already done - skipping"), speak=True)
             return
         for _step in range(3):
@@ -2435,6 +2705,9 @@ class Runner:
                                 b.sleep(0.3)
             b.close_dialogs()
 
+        if self._leveling_state(b).get("rat_quest_done") and not _active_rat_mission():
+            return
+
         for _round in range(4):
             if b.stop_event.is_set():
                 break
@@ -2458,6 +2731,7 @@ class Runner:
                 break
             if b.find_entry(top, r"Accept the Rat Elimination Mission") is None:
                 b.close_dialogs()
+                self._mark_leveling_done(b, "rat_quest_done")
                 b.log(_("Rat Elimination Mission is no longer available - moving on"), speak=True)
                 break
             if b.choose(r"Accept the Rat Elimination Mission") is None:
@@ -2501,7 +2775,8 @@ class Runner:
                 pass
             return False
 
-        need_pants = (not getattr(self, "_elder_pants_checked", False)) and (not _has_long_pants())
+        st = self._leveling_state(b)
+        need_pants = (not getattr(self, "_elder_pants_checked", False)) and (not st.get("elder_pants_done")) and (not _has_long_pants())
         need_aura = ("hunter" in cls_name) and not _has_aura()
         if not need_pants and not need_aura:
             return
@@ -2531,6 +2806,7 @@ class Runner:
                                 b.sleep(0.3)
                             break
                 self._elder_pants_checked = True
+                self._mark_leveling_done(b, "elder_pants_done")
                 b.close_dialogs()
 
             if need_aura and _talk_elder():
@@ -2553,6 +2829,7 @@ class Runner:
                                     b.sleep(0.3)
                                 break
                 self._elder_pants_checked = True
+                self._mark_leveling_done(b, "elder_pants_done")
                 b.close_dialogs()
         except Exception as e:
             b.close_dialogs()
@@ -2662,6 +2939,762 @@ class Runner:
             except Exception as e:
                 b.close_dialogs()
                 b.log(_("{npc} skipped: {err}", npc="Mage Aratta", err=e))
+
+    def _find_active_mission(self, b: Bot, pattern: str) -> str | None:
+        """Open Action Menu -> my mission and return the first mission text matching pattern, or None."""
+        try:
+            b.close_dialogs()
+            b.key("lctrl+enter")
+            b.sleep(0.5)
+            if b.choose(r"my\s+mission") is None:
+                b.close_dialogs()
+                return None
+            d_m = b.wait_dialog(2.0)
+            top_m = (d_m or b.dialog()).get("top") or {}
+            rows = top_m.get("rows") or []
+            found: str | None = None
+            for row in rows:
+                if not isinstance(row, list):
+                    continue
+                for cell in row:
+                    if not isinstance(cell, dict):
+                        continue
+                    opts = cell.get("options") or []
+                    txt = " ".join(str(x).strip() for x in opts if str(x).strip())
+                    if txt and re.search(pattern, txt, re.I):
+                        found = txt
+                        break
+                if found:
+                    break
+            b.close_dialogs()
+            return found
+        except Exception:
+            b.close_dialogs()
+            return None
+
+    @staticmethod
+    def _talk_npc_at(b: Bot, map_id: int, npc_name: str, nx: int, ny: int) -> bool:
+        if b.map_id() == map_id:
+            try:
+                if b.talk(npc_name, at=(nx, ny)):
+                    return True
+            except Exception:
+                pass
+        town.visit(b, npc_name, candidates=[(map_id, npc_name, nx, ny)])
+        return bool(b.dialog().get("open"))
+
+    @staticmethod
+    def _entry_text_at(top: dict[str, Any], pos: tuple[int, int] | None) -> str:
+        if not pos or not isinstance(top, dict):
+            return ""
+        rows = top.get("rows") or []
+        r, c = pos
+        if 0 <= r < len(rows) and isinstance(rows[r], list) and 0 <= c < len(rows[r]):
+            cell = rows[r][c]
+            if isinstance(cell, dict):
+                return " ".join(str(x) for x in (cell.get("options") or []))
+        return ""
+
+    @staticmethod
+    def _accept_or_confirm(b: Bot) -> None:
+        b.sleep(0.3)
+        for _step in range(2):
+            cd = b.dialog()
+            top_c = cd.get("top") if cd.get("open") else None
+            if not top_c:
+                break
+            if b.find_entry(top_c, r"(?i)^\s*accept(?:\s+mission)?\b") is not None:
+                b.choose(r"(?i)^\s*accept(?:\s+mission)?\b")
+                b.sleep(0.3)
+            elif b.find_entry(top_c, town.CONFIRM) is not None:
+                b.choose(town.CONFIRM)
+                b.sleep(0.3)
+            else:
+                break
+
+    @staticmethod
+    def _quest_done_limit(text: str) -> tuple[int, int] | None:
+        """Parse 'can be completed X times' and 'you have completed Y times' -> (done, limit)."""
+        m_lim = re.search(r"(?i)can\s+be\s+completed\s+(\d+)\s+times", text)
+        m_done = re.search(r"(?i)you\s+have\s+completed\s+(\d+)\s+times", text)
+        if m_lim and m_done:
+            return int(m_done.group(1)), int(m_lim.group(1))
+        return None
+
+    @staticmethod
+    def _equip_bag_gear(b: Bot, name_pattern: str | None = None) -> None:
+        """Equip any unequipped wearable gear in mem equipment (optionally filtered by name_pattern)."""
+        gear_rx = re.compile(
+            r"(?i)\b(?:bracelet|necklace|ring|earring|amulet|pendant|belt|boots|shoes|sandals|helm(?:et)?|hat|hood|cap|"
+            r"armor|robe|shirt|clothes|pants|trousers|leggings|shoulders|cape|cloak|gloves|bracer|sword|bow|staff|scepter|dagger|hammer|stick|cudgel)\b"
+        )
+        try:
+            res = b.a.json("mem equipment")
+            eq_all = [r for r in res if jsonio.is_object(r)] if jsonio.is_array(res) else []
+            worn_names = {str(r.get("name") or "").strip().lower() for r in eq_all if int(r.get("equipped") or 0) > 0}
+            for r in eq_all:
+                if int(r.get("equipped") or 0) > 0:
+                    continue
+                name = str(r.get("name") or "").strip()
+                uid = r.get("uid")
+                if not name or not isinstance(uid, int):
+                    continue
+                if name.lower() in worn_names:
+                    continue
+                if name_pattern and not re.search(name_pattern, name, re.I):
+                    continue
+                if not gear_rx.search(name):
+                    continue
+                b.a.send(f"gearwear {uid} on")
+                b.log(_("Equipped {item}", item=name))
+                b.sleep(0.15)
+                worn_names.add(name.lower())
+        except Exception:
+            pass
+
+    @staticmethod
+    def _bag_count_ci(b: Bot, item_name: str) -> tuple[str, int]:
+        try:
+            rows = b.a.json("mem bag")
+            if jsonio.is_array(rows):
+                low = item_name.strip().lower()
+                for r in rows:
+                    if jsonio.is_object(r):
+                        nm = str(r.get("name") or "").strip()
+                        if nm.lower() == low:
+                            return nm, int(r.get("count") or 0)
+        except Exception:
+            pass
+        return item_name, 0
+
+    def _do_sunset_skills(self, node: Node, b: Bot, o: dict[str, Any]):
+        """Handle Lv 13+ gearwear, Lv 14 Master Catherine/General Paul talent, Lv 15 Master Taufan skill, Lv 25 Master Drunk skill."""
+        cur_lv = int(self.names().get("level") or 0)
+        if cur_lv < 13:
+            return
+        self._equip_bag_gear(b)
+
+        def _entry_text(entry: dict[str, Any]) -> str:
+            opts = entry.get("options")
+            opt_str = " ".join(str(x) for x in opts) if isinstance(opts, list) else ""
+            return " ".join(
+                p for p in (opt_str, *(str(entry.get(k) or "") for k in ("text", "raw", "f", "g", "h", "i"))) if p
+            ).strip()
+
+        # 1. Level 14+: Master Catherine -> Cultivate up to 28 + Learn Talent Aspect of the Wild -> General Paul Reset Talents
+        cur_gold = int(self.names().get("arnebia") or 0)
+        if cur_lv >= 14 and not getattr(self, "_catherine_wild_done", False):
+            try:
+                now_talents = talents.read(b)
+                learned_t = now_talents[0] if now_talents else []
+                active_t = now_talents[1] if now_talents else []
+                has_wild = any("aspect of the wild" in t.lower() or "aspect of the monkey" in t.lower() for t in learned_t)
+                wild_active = any("aspect of the wild" in t.lower() or "aspect of the monkey" in t.lower() for t in active_t)
+                if has_wild and wild_active:
+                    self._catherine_wild_done = True
+                elif not has_wild and cur_gold < 12000:
+                    pass  # Wait until enough Arnebia is earned for cultivation + Aspect of the Wild
+                else:
+                    if not wild_active and self._talk_npc_at(b, 1021, "Master Catherine", 110, 258):
+                        d = b.dialog()
+                        top = d.get("top") if d.get("open") else None
+                        if top and b.find_entry(top, r"^\s*cultivate\s+talent\s+point") is not None:
+                            b.choose(r"^\s*cultivate\s+talent\s+point")
+                            cd = b.wait_dialog(1.5)
+                            ctop = (cd or b.dialog()).get("top")
+                            have_pts = 0
+                            if ctop:
+                                all_txt = " ".join(_entry_text(e) for r in (ctop.get("rows") or []) if isinstance(r, list) for e in r if isinstance(e, dict))
+                                m_pts = re.search(r"(?i)(?:have\s+had|have)\s+(\d+)\s+talent\s+points", all_txt)
+                                if m_pts:
+                                    have_pts = int(m_pts.group(1))
+                            need_pts = max(0, 28 - have_pts)
+                            for _i in range(need_pts):
+                                ctop_now = b.dialog().get("top")
+                                if not ctop_now or (b.find_entry(ctop_now, r"^\s*start\s+cultivating\b") is None and b.find_entry(ctop_now, r"^\s*cultivate\s+talent\s+point") is None):
+                                    if not self._talk_npc_at(b, 1021, "Master Catherine", 110, 258):
+                                        break
+                                    ctop_now = b.dialog().get("top")
+                                if ctop_now and b.find_entry(ctop_now, r"^\s*cultivate\s+talent\s+point") is not None:
+                                    b.choose(r"^\s*cultivate\s+talent\s+point")
+                                    cd = b.wait_dialog(1.5)
+                                    ctop_now = (cd or b.dialog()).get("top")
+                                if not ctop_now or b.find_entry(ctop_now, r"^\s*start\s+cultivating\b") is None:
+                                    break
+                                b.choose(r"^\s*start\s+cultivating\b")
+                                b.sleep(0.25)
+                                pop = b.dialog()
+                                if pop.get("open") and pop.get("top") and b.find_entry(pop["top"], town.CONFIRM) is not None:
+                                    b.choose(town.CONFIRM)
+                                    b.sleep(0.25)
+                        b.close_dialogs()
+
+                    if not has_wild and self._talk_npc_at(b, 1021, "Master Catherine", 110, 258):
+                        d = b.dialog()
+                        top = d.get("top") if d.get("open") else None
+                        if top and b.find_entry(top, r"^\s*learn\s+talent\b") is not None:
+                            b.choose(r"^\s*learn\s+talent\b")
+                            d2 = b.wait_dialog(1.5)
+                            top2 = (d2 or b.dialog()).get("top")
+                            if top2 and b.find_entry(top2, r"(?i)aspect\s+of\s+the\s+wild") is not None:
+                                b.choose(r"(?i)aspect\s+of\s+the\s+wild")
+                                b.sleep(0.3)
+                                cd = b.dialog()
+                                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                    b.choose(town.CONFIRM)
+                                    b.sleep(0.3)
+                        b.close_dialogs()
+
+                    now_after = talents.read(b)
+                    want_t = list(now_after[0]) if now_after and now_after[0] else []
+                    if want_t and any("aspect of the wild" in t.lower() for t in want_t):
+                        if self._talk_npc_at(b, 1021, "General Paul", 96, 250):
+                            talents.reset(b, want_t)
+                            b.close_dialogs()
+                    self._catherine_wild_done = True
+            except Exception as e:
+                b.close_dialogs()
+                b.log(_("{npc} skipped: {err}", npc="Master Catherine", err=e))
+
+        # 2. Level 15+: Master Taufan (1021, 116, 240)
+        st_lvl = self._leveling_state(b)
+        if cur_lv >= 15 and cur_gold >= 10000 and not getattr(self, "_taufan_checked_lv15", False) and not st_lvl.get("taufan_lv15_done"):
+            try:
+                if self._talk_npc_at(b, 1021, "Master Taufan", 116, 240):
+                    d = b.dialog()
+                    top = d.get("top") if d.get("open") else None
+                    if top:
+                        learned_some = False
+                        for row in (top.get("rows") or []):
+                            if not isinstance(row, list):
+                                continue
+                            for entry in row:
+                                if not isinstance(entry, dict):
+                                    continue
+                                txt = _entry_text(entry)
+                                if re.search(r"(?i)need\s+level\s+1[0-5]\b|combat\s+skill", txt):
+                                    opts = entry.get("options") or []
+                                    if opts:
+                                        b.choose(re.escape(str(opts[0]).split(";")[0].strip()))
+                                        b.sleep(0.3)
+                                        cd = b.dialog()
+                                        if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                            b.choose(town.CONFIRM)
+                                            b.sleep(0.3)
+                                        learned_some = True
+                                        break
+                            if learned_some:
+                                break
+                        if learned_some:
+                            b.log(_("Checked/learned Level 15 skill from Master Taufan"))
+                    b.close_dialogs()
+                self._taufan_checked_lv15 = True
+                self._mark_leveling_done(b, "taufan_lv15_done")
+            except Exception as e:
+                b.close_dialogs()
+                b.log(_("{npc} skipped: {err}", npc="Master Taufan", err=e))
+
+        # 3. Level 25+: Master Drunk (1021, 222, 137)
+        if cur_lv >= 25 and not getattr(self, "_drunk_checked_lv25", False) and not st_lvl.get("drunk_lv25_done"):
+            try:
+                if self._talk_npc_at(b, 1021, "Master Drunk", 222, 137):
+                    d = b.dialog()
+                    top = d.get("top") if d.get("open") else None
+                    if top and b.find_entry(top, r"(?i)learn\s+skill") is not None:
+                        b.choose(r"(?i)learn\s+skill")
+                        d2 = b.wait_dialog(1.5)
+                        top2 = (d2 or b.dialog()).get("top")
+                        if top2:
+                            _k_nm, k_cnt = self._bag_count_ci(b, "Kumiss")
+                            _ak_nm, ak_cnt = self._bag_count_ci(b, "Alexia's Kumiss")
+                            if (k_cnt + ak_cnt) > 0 and b.find_entry(top2, r"(?i)deliver\s+kumiss") is not None:
+                                b.choose(r"(?i)deliver\s+kumiss")
+                                b.sleep(0.3)
+                                cd = b.dialog()
+                                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                    b.choose(town.CONFIRM)
+                                    b.sleep(0.3)
+                                b.log(_("Learned Level 25 skill from Master Drunk"))
+                                self._drunk_checked_lv25 = True
+                                self._mark_leveling_done(b, "drunk_lv25_done")
+                            elif b.find_entry(top2, r"(?i)deliver\s+kumiss") is None:
+                                for pat in (r"(?i)learn", r"(?i)combat\s+skill"):
+                                    if b.find_entry(top2, pat) is not None:
+                                        b.choose(pat)
+                                        b.sleep(0.3)
+                                        cd = b.dialog()
+                                        if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                            b.choose(town.CONFIRM)
+                                            b.sleep(0.3)
+                                        break
+                                self._drunk_checked_lv25 = True
+                                self._mark_leveling_done(b, "drunk_lv25_done")
+                    else:
+                        self._drunk_checked_lv25 = True
+                        self._mark_leveling_done(b, "drunk_lv25_done")
+                    b.close_dialogs()
+            except Exception as e:
+                b.close_dialogs()
+                b.log(_("{npc} skipped: {err}", npc="Master Drunk", err=e))
+
+    def _do_trini_brute_quest(self, node: Node, b: Bot, o: dict[str, Any]):
+        """Run Grand Duke Trini (1021, 93, 249) 8x30 Brute Valley (5041) mission and check Witch Saffy right ring exchange."""
+        def _trini_turn_in():
+            if not self._talk_npc_at(b, 1021, "Grand Duke Trini", 93, 249):
+                return
+            d2 = b.dialog()
+            top2 = d2.get("top") if d2.get("open") else None
+            if top2:
+                if b.find_entry(top2, r"(?i)\b(?:complete|finish|reward|turn\s+in|submit)\b") is not None:
+                    b.choose(r"(?i)\b(?:complete|finish|reward|turn\s+in|submit)\b")
+                    b.sleep(0.3)
+                elif b.find_entry(top2, r"Eliminate 30 Monsters in Brute Valley") is not None:
+                    b.close_dialogs()
+                    if self._find_active_mission(b, r"\bbrute\s+valley\b"):
+                        if self._talk_npc_at(b, 1021, "Grand Duke Trini", 93, 249):
+                            b.choose(r"Eliminate 30 Monsters in Brute Valley")
+                            b.sleep(0.3)
+                cd = b.dialog()
+                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                    b.choose(town.CONFIRM)
+                    b.sleep(0.3)
+            b.close_dialogs()
+
+        def _check_saffy_ring():
+            try:
+                eq = b.a.json("mem equipment")
+                if jsonio.is_array(eq) and any(
+                    jsonio.is_object(r)
+                    and "ring" in str(r.get("name") or "").lower()
+                    and "right" in str(r.get("name") or "").lower()
+                    and (
+                        "gold" in str(r.get("name") or "").lower()
+                        or "jade" in str(r.get("name") or "").lower()
+                        or int(r.get("equipped") or 0) > 0
+                    )
+                    for r in eq
+                ):
+                    return
+                for mat, opt_pat in (
+                    ("worthless blood", r"(?i)deliver\s+20\s+worthless\s+blood"),
+                    ("worthless jerky", r"(?i)deliver\s+20\s+worthless\s+jerky"),
+                    ("worthless pelt", r"(?i)deliver\s+20\s+worthless\s+pelts?"),
+                ):
+                    _nm, cnt = self._bag_count_ci(b, mat)
+                    if cnt >= 20 and self._talk_npc_at(b, 1021, "Witch Saffy", 308, 367):
+                        top_s = b.dialog().get("top")
+                        if top_s and b.find_entry(top_s, opt_pat) is not None:
+                            b.choose(opt_pat)
+                            b.sleep(0.3)
+                            cd = b.dialog()
+                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                b.choose(town.CONFIRM)
+                                b.sleep(0.3)
+                        b.close_dialogs()
+                        self._equip_bag_gear(b, r"right\s+hand\s+(?:gold|jade)\s+ring|right.*ring")
+                        break
+            except Exception:
+                b.close_dialogs()
+
+        if self._leveling_state(b).get("trini_brute_done") and not self._find_active_mission(b, r"\bbrute\s+valley\b"):
+            return
+
+        for _round in range(18):
+            if b.stop_event.is_set():
+                break
+            self._handle_gear_and_lv15_interrupt(node, b, o)
+            cur_lv = int(self.names().get("level") or 0)
+            active = self._find_active_mission(b, r"\bbrute\s+valley\b")
+            if active:
+                m_prog = re.search(r"(\d+)\s*/\s*30\b", active)
+                done_cnt = int(m_prog.group(1)) if m_prog else 0
+                is_done = bool(re.search(r"(?i)\b30\s*/\s*30\b|\bcomplete\b", active))
+                if not is_done and done_cnt < 30:
+                    need = max(1, 30 - done_cnt)
+                    b.log(_("Brute Valley mission active ({done}/30) - killing {need} in Brute Valley (5041)", done=done_cnt, need=need))
+                    b.farm(5041, kills=need, until=lambda: self._gear_break_or_lv15_pending(b))
+                    if self._handle_gear_and_lv15_interrupt(node, b, o):
+                        continue
+                _trini_turn_in()
+                _check_saffy_ring()
+                self._handle_gear_and_lv15_interrupt(node, b, o)
+                continue
+
+            if cur_lv >= 24 or cur_lv >= int(self.names().get("target_level") or 30):
+                break
+            if not self._talk_npc_at(b, 1021, "Grand Duke Trini", 93, 249):
+                break
+            d = b.dialog()
+            top = d.get("top") if d.get("open") else None
+            if not top:
+                break
+            pos = b.find_entry(top, r"Eliminate 30 Monsters in Brute Valley")
+            if pos is None:
+                b.close_dialogs()
+                self._mark_leveling_done(b, "trini_brute_done")
+                b.log(_("Brute Valley mission unavailable - moving on"))
+                break
+            txt = self._entry_text_at(top, pos)
+            counts = self._quest_done_limit(txt)
+            if counts and counts[0] >= counts[1]:
+                b.close_dialogs()
+                self._mark_leveling_done(b, "trini_brute_done")
+                b.log(_("Brute Valley mission completed ({done}/{limit}) - moving on", done=counts[0], limit=counts[1]))
+                break
+            b.choose(r"Eliminate 30 Monsters in Brute Valley")
+            self._accept_or_confirm(b)
+            b.close_dialogs()
+
+            b.farm(5041, kills=30, until=lambda: self._gear_break_or_lv15_pending(b))
+            if self._handle_gear_and_lv15_interrupt(node, b, o):
+                continue
+            _trini_turn_in()
+            _check_saffy_ring()
+            self._do_loot_lv15_cleanup(node, b, o)
+            self._handle_gear_and_lv15_interrupt(node, b, o)
+
+    def _gear_break_or_lv15_pending(self, b: Bot, check_lv15: bool = True) -> bool:
+        """True if gear is broken, about to break without a toolbox, or Lv 15 gear switch is pending."""
+        try:
+            if repair.broken(b):
+                return True
+        except Exception:
+            pass
+        warned = getattr(getattr(b, "gear", None), "warned", None) or {}
+        if warned:
+            try:
+                if not repair.toolboxes(b):
+                    return True
+            except Exception:
+                return True
+        if check_lv15:
+            cur_lv = int(self.names().get("level") or 0)
+            lv15_geared = int(self.vars.get("lv15_geared") or 0)
+            if cur_lv >= 15 and lv15_geared == 0 and not getattr(self, "_lv15_geared_done", False):
+                return True
+        return False
+
+    def _handle_gear_and_lv15_interrupt(self, node: Node, b: Bot, o: dict[str, Any], check_lv15: bool = True) -> bool:
+        """Repair at Blacksmith and/or switch to Lv 15 gear + Sunset skills when needed. Returns True if handled."""
+        did = False
+        cur_lv = int(self.names().get("level") or 0)
+        try:
+            is_broken = bool(repair.broken(b))
+        except Exception:
+            is_broken = False
+        warned = getattr(getattr(b, "gear", None), "warned", None) or {}
+        has_toolbox = False
+        if warned:
+            try:
+                has_toolbox = bool(repair.toolboxes(b))
+            except Exception:
+                has_toolbox = False
+        need_repair = is_broken or (bool(warned) and not has_toolbox)
+        lv15_geared = int(self.vars.get("lv15_geared") or 0)
+        need_lv15 = check_lv15 and cur_lv >= 15 and lv15_geared == 0 and not getattr(self, "_lv15_geared_done", False)
+        if need_repair:
+            b.log(_("Gear is broken or about to break - heading to Blacksmith to repair"))
+            self._do_repair_blacksmith(node, b, o)
+            did = True
+        if need_lv15:
+            b.log(_("Reached Level {lv} - switching to Lv 15 gear and Sunset skills", lv=cur_lv))
+            self._do_equip_lv15(node, b, o)
+            self._lv15_geared_done = True
+            self.vars["lv15_geared"] = 1
+            self._do_sunset_skills(node, b, o)
+            did = True
+        return did
+
+    def _do_martin_karst_quest(self, node: Node, b: Bot, o: dict[str, Any]):
+        """Run Guard Captain Martin (1021, 87, 76) 2x50 Karst Cave (5061) mission and equip rewarded Lv 15 gear."""
+        def _martin_turn_in():
+            if not self._talk_npc_at(b, 1021, "Guard Captain Martin", 87, 76):
+                return
+            d2 = b.dialog()
+            top2 = d2.get("top") if d2.get("open") else None
+            if top2:
+                if b.find_entry(top2, r"(?i)\b(?:complete|finish|reward|turn\s+in|submit)\b") is not None:
+                    b.choose(r"(?i)\b(?:complete|finish|reward|turn\s+in|submit)\b")
+                    b.sleep(0.3)
+                elif b.find_entry(top2, r"Accept the Monster Elimination Mission") is not None:
+                    b.close_dialogs()
+                    if self._find_active_mission(b, r"\bkarst\b"):
+                        if self._talk_npc_at(b, 1021, "Guard Captain Martin", 87, 76):
+                            b.choose(r"Accept the Monster Elimination Mission")
+                            b.sleep(0.3)
+                cd = b.dialog()
+                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                    b.choose(town.CONFIRM)
+                    b.sleep(0.3)
+            b.close_dialogs()
+            self._equip_bag_gear(b)
+
+        if self._leveling_state(b).get("martin_karst_done") and not self._find_active_mission(b, r"\bkarst\b"):
+            return
+
+        for _round in range(8):
+            if b.stop_event.is_set():
+                break
+            self._handle_gear_and_lv15_interrupt(node, b, o)
+            cur_lv = int(self.names().get("level") or 0)
+            active = self._find_active_mission(b, r"\bkarst\b")
+            if active:
+                m_prog = re.search(r"(\d+)\s*/\s*50\b", active)
+                done_cnt = int(m_prog.group(1)) if m_prog else 0
+                is_done = bool(re.search(r"(?i)\b50\s*/\s*50\b|\bcomplete\b", active))
+                if not is_done and done_cnt < 50:
+                    need = max(1, 50 - done_cnt)
+                    b.log(_("Karst Cave mission active ({done}/50) - killing {need} in Karst cave (5061)", done=done_cnt, need=need))
+                    b.farm(5061, kills=need, until=lambda: self._gear_break_or_lv15_pending(b))
+                    if self._handle_gear_and_lv15_interrupt(node, b, o):
+                        continue
+                _martin_turn_in()
+                self._handle_gear_and_lv15_interrupt(node, b, o)
+                continue
+
+            if cur_lv >= int(self.names().get("target_level") or 30):
+                break
+            if not self._talk_npc_at(b, 1021, "Guard Captain Martin", 87, 76):
+                break
+            d = b.dialog()
+            top = d.get("top") if d.get("open") else None
+            if not top:
+                break
+            pos = b.find_entry(top, r"Accept the Monster Elimination Mission")
+            if pos is None:
+                b.close_dialogs()
+                self._mark_leveling_done(b, "martin_karst_done")
+                b.log(_("Karst Cave mission unavailable - moving on"))
+                break
+            txt = self._entry_text_at(top, pos)
+            counts = self._quest_done_limit(txt)
+            if counts and counts[0] >= counts[1]:
+                b.close_dialogs()
+                self._mark_leveling_done(b, "martin_karst_done")
+                b.log(_("Guard Captain Martin mission completed ({done}/{limit}) - moving on", done=counts[0], limit=counts[1]))
+                break
+            b.choose(r"Accept the Monster Elimination Mission")
+            self._accept_or_confirm(b)
+            b.close_dialogs()
+
+            b.farm(5061, kills=50, until=lambda: self._gear_break_or_lv15_pending(b))
+            if self._handle_gear_and_lv15_interrupt(node, b, o):
+                continue
+            _martin_turn_in()
+            self._do_loot_lv15_cleanup(node, b, o)
+            self._handle_gear_and_lv15_interrupt(node, b, o)
+
+    def _do_breezy_village_quests(self, node: Node, b: Bot, o: dict[str, Any]):
+        """Run Uncle Wang -> 20 Bullfinches (5081) -> Alexia, Trini Lv20 Enchanted Bead -> Konanna, and non-blocking hourly barrier check."""
+        cur_lv = int(self.names().get("level") or 0)
+        if cur_lv < 20:
+            return
+
+        st_bv = self._leveling_state(b)
+        target_lv = int(self.names().get("target_level") or 30)
+
+        # 1. Uncle Wang (1021, 252, 116) -> 20 Bullfinches in Fred Forest (5081) -> Alexia (1021, 212, 116) (REPEATABLE up to target_level)
+        if True:
+            try:
+                while not b.stop_event.is_set() and int(self.names().get("level") or 0) < target_lv:
+                    active_bf = self._find_active_mission(b, r"\bbullfinch")
+                    if not active_bf:
+                        if not self._talk_npc_at(b, 1021, "Uncle Wang", 252, 116):
+                            break
+                        top_w = b.dialog().get("top")
+                        if top_w and b.find_entry(top_w, r"(?i)^\s*accept\s+mission\b") is not None:
+                            b.choose(r"(?i)^\s*accept\s+mission\b")
+                            b.sleep(0.3)
+                            cd = b.dialog()
+                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                b.choose(town.CONFIRM)
+                                b.sleep(0.3)
+                            b.close_dialogs()
+                            active_bf = "Bullfinch 0/20"
+                        else:
+                            b.close_dialogs()
+                            break
+                    m_prog = re.search(r"(\d+)\s*/\s*20\b", active_bf)
+                    done_cnt = int(m_prog.group(1)) if m_prog else 0
+                    is_done = bool(re.search(r"(?i)\b20\s*/\s*20\b|\bcomplete\b", active_bf))
+                    if not is_done and done_cnt < 20:
+                        b.farm(5081, kills=max(1, 20 - done_cnt), only="Bullfinch",
+                               until=lambda: self._gear_break_or_lv15_pending(b, check_lv15=False))
+                        if self._handle_gear_and_lv15_interrupt(node, b, o, check_lv15=False):
+                            continue
+                    if self._talk_npc_at(b, 1021, "Alexia", 212, 116):
+                        top_a = b.dialog().get("top")
+                        if top_a:
+                            for pat in (r"(?i)\b(?:complete|finish|reward|turn\s+in|submit|bullfinch|news)\b", town.CONFIRM):
+                                if b.find_entry(top_a, pat) is not None:
+                                    b.choose(pat)
+                                    b.sleep(0.3)
+                                    break
+                        b.close_dialogs()
+                    self._equip_bag_gear(b)
+            except Exception as e:
+                b.close_dialogs()
+                b.log(_("Breezy Bullfinch quest skipped: {err}", err=e))
+
+        # 2. Lv 20+: Grand Duke Trini (93, 249) -> Deliver Enchanted Bead to Breezy Village (Konanna 232, 126)
+        if cur_lv >= 20 and not getattr(self, "_bead_done", False):
+            try:
+                active_bead = self._find_active_mission(b, r"enchanted\s+bead|breezy\s+village")
+                if not active_bead and st_bv.get("trini_bead_done"):
+                    self._bead_done = True
+                if not active_bead and not getattr(self, "_bead_done", False):
+                    if self._talk_npc_at(b, 1021, "Grand Duke Trini", 93, 249):
+                        top_t = b.dialog().get("top")
+                        if top_t and b.find_entry(top_t, r"Deliver the Enchanted Bead") is not None:
+                            b.choose(r"Deliver the Enchanted Bead")
+                            b.sleep(0.3)
+                            cd = b.dialog()
+                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                b.choose(town.CONFIRM)
+                                b.sleep(0.3)
+                            active_bead = "Enchanted Bead"
+                        b.close_dialogs()
+                if active_bead:
+                    for npc_n, nx, ny in (("Village Chief Konanna", 232, 126), ("Alexia", 212, 116), ("Scholar Eric", 242, 137)):
+                        if not self._talk_npc_at(b, 1021, npc_n, nx, ny):
+                            continue
+                        top_d = b.dialog().get("top")
+                        if top_d and b.find_entry(top_d, r"(?i)enchanted\s+bead|deliver|complete|reward|finish") is not None:
+                            b.choose(r"(?i)enchanted\s+bead|deliver|complete|reward|finish")
+                            b.sleep(0.3)
+                            cd = b.dialog()
+                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                b.choose(town.CONFIRM)
+                                b.sleep(0.3)
+                            b.log(_("Delivered Enchanted Bead to {npc} in Breezy Village", npc=npc_n))
+                            b.close_dialogs()
+                            break
+                        b.close_dialogs()
+                self._bead_done = True
+                self._mark_leveling_done(b, "trini_bead_done")
+            except Exception as e:
+                b.close_dialogs()
+                b.log(_("Enchanted Bead quest skipped: {err}", err=e))
+
+        # 3. Non-blocking hourly Mist Stone Barrier (1023) check at Village Chief Konanna (232, 126) once per hour when >= Lv 20
+        if cur_lv >= 20:
+            cur_hr = time.localtime().tm_hour
+            if getattr(self, "_barrier_checked_hr", None) != cur_hr:
+                self._barrier_checked_hr = cur_hr
+                try:
+                    if self._talk_npc_at(b, 1021, "Village Chief Konanna", 232, 126):
+                        top_k = b.dialog().get("top")
+                        if top_k:
+                            for pat in (r"(?i)\b(?:enter|challenge)\b.*(?:barrier|mist\s+stone)", r"(?i)^\s*enter\b"):
+                                if b.find_entry(top_k, pat) is not None:
+                                    b.choose(pat)
+                                    b.sleep(0.5)
+                                    cd = b.dialog()
+                                    if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                        b.choose(town.CONFIRM)
+                                        b.sleep(0.8)
+                                    b.close_dialogs()
+                                    if b.map_id() == 1023 or dungeonhold.kept(b.map_id()) == "dungeon":
+                                        b.log(_("Entered Breezy Village hourly barrier instance ({map})", map=b.map_id()))
+                                        b.farm(b.map_id(), minutes=10, instance=True)
+                                    break
+                        b.close_dialogs()
+                except Exception:
+                    b.close_dialogs()
+
+    def _do_loot_lv15_cleanup(self, node: Node, b: Bot, o: dict[str, Any]):
+        """After Lv 15+ farming: store Perfect/Rare/Legendary equipment in player's Ansible Storehouse and drop low-quality drops."""
+        cur_lv = int(self.names().get("level") or 0)
+        if cur_lv < 15:
+            return
+        from . import craftgear, gearthrow
+        try:
+            res = b.a.json("mem equipment")
+            eq = [r for r in res if jsonio.is_object(r)] if jsonio.is_array(res) else []
+        except Exception:
+            return
+        start_ids: set[int] = set(getattr(b, "gear_start", None) or ())
+        keep_uids: list[int] = []
+        drop_list: list[tuple[int, str]] = []
+        keep_rarities = {"perfect", "rare", "legendary"}
+        old_karon_rx = re.compile(
+            r"(?i)\b(?:bamboo\s+bow|wooden\s+stick|cudgel|straw\s+sandals|straw\s+hat|"
+            r"bark\s+belt|tulle\s+cape|cotton\s+clothes|linen\s+trousers|long\s+pants|"
+            r"mahogany\s+bracelet|mahogany\s+ring)\b"
+        )
+        worn_names = {str(r.get("name") or "").strip().lower() for r in eq if int(r.get("equipped") or 0) != 0}
+        for r in eq:
+            if int(r.get("equipped") or 0) != 0:
+                continue
+            uid = r.get("uid")
+            name = str(r.get("name") or "").strip()
+            if not isinstance(uid, int) or not name:
+                continue
+            low = name.lower()
+            if any(k in low for k in ("mahogany necklace", "gold ring", "jade ring")):
+                continue
+            rar = (gearthrow.rarity_of(r) or "").lower()
+            if rar in keep_rarities or any(k in low for k in keep_rarities):
+                keep_uids.append(uid)
+            elif rar in ("crude", "common", "sophisticated") or old_karon_rx.search(low):
+                drop_list.append((uid, name))
+            elif uid not in start_ids and not rar and low in worn_names:
+                drop_list.append((uid, name))
+        for uid, name in drop_list:
+            if b.stop_event.is_set():
+                break
+            if craftgear.throw_away(b, uid, name):
+                b.log(_("Dropped low-quality equipment: {name}", name=name))
+        if keep_uids:
+            b.travel(1021)
+            went, _full = craftgear.store_pieces(b, keep_uids, storehouse="Ansible Space-Time Storehouse")
+            if went:
+                b.log(_("Stored {n} Perfect/Rare/Legendary piece(s) in Ansible Space-Time Storehouse", n=len(went)))
+
+    def _do_deposit_lv15_giant_rock(self, node: Node, b: Bot, o: dict[str, Any]):
+        """Travel to Giant Rock City (1041), unequip all Level 15 equipment, and deposit into Soul Storehouse."""
+        from . import craftgear
+        gear_path = os.path.join(paths.DATA, "merchant_gear.json")
+        lv15_names: list[str] = []
+        try:
+            with open(gear_path, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            rows = raw if isinstance(raw, list) else raw.get("items", raw.get("gear", []))
+            for r in rows:
+                if isinstance(r, dict) and r.get("level") == 15:
+                    nm = str(r.get("name") or "").strip().lower()
+                    if nm and nm not in lv15_names:
+                        lv15_names.append(nm)
+        except Exception:
+            pass
+        if not lv15_names:
+            return
+
+        def _is_lv15(item_name: str) -> bool:
+            low = item_name.strip().lower()
+            return any(re.search(r"\s+".join(re.escape(w) for w in base.split()), low) for base in lv15_names)
+
+        try:
+            res = b.a.json("mem equipment")
+            eq = [r for r in res if jsonio.is_object(r)] if jsonio.is_array(res) else []
+            uids: list[int] = []
+            for r in eq:
+                nm = str(r.get("name") or "").strip()
+                uid = r.get("uid")
+                if not nm or not isinstance(uid, int) or not _is_lv15(nm):
+                    continue
+                if int(r.get("equipped") or 0) != 0:
+                    b.a.send(f"gearwear {uid} off")
+                    b.sleep(0.15)
+                uids.append(uid)
+            if not uids:
+                return
+            b.travel(1041)
+            went, _full = craftgear.store_pieces(b, uids, storehouse="Soul Storehouse")
+            b.log(_("Stored {n} Level 15 equipment piece(s) in Giant Rock City Soul Storehouse", n=len(went)), speak=True)
+        except Exception as e:
+            b.close_dialogs()
+            b.log(_("Giant Rock Level 15 storehouse deposit skipped: {err}", err=e))
 
     def _do_choose(self, node: Node, b: Bot, o: dict[str, Any]):
         if b.choose(o["pattern"]) is None:
@@ -2803,11 +3836,16 @@ class Runner:
                     map=atlas.label(mid), minutes=int(done_minutes), kills=done_kills))
         frame = self.trail[-1]
         frame.update(_farm_at=clock_for(b).time(), _farm_kills=b.kills, _farm_m0=done_minutes, _farm_k0=done_kills)
+        until_fn = None
+        if until is not None:
+            until_fn = lambda: bool(self.value(until, node.line)) or self._gear_break_or_lv15_pending(b, check_lv15=("lv15_geared" in self.vars))
+        elif "lv15_geared" in self.vars:
+            until_fn = lambda: self._gear_break_or_lv15_pending(b, check_lv15=True)
         b.farm(mid, area=o.get("area"), minutes=minutes - done_minutes if minutes else 0,
                kills=kills - done_kills if kills else 0,
                only=o.get("only", ""), skip=o.get("skip", ""), patrol=o.get("patrol", "random"),
                avoid_elites=o.get("elites") == "avoid",
-               until=(lambda: bool(self.value(until, node.line))) if until is not None else None,
+               until=until_fn,
                nogo=o.get("nogo") or (), points=o.get("points") or ())
 
 

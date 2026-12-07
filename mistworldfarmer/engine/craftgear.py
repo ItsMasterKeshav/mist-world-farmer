@@ -514,7 +514,7 @@ def throw_away(b: Bot, uid: int, name: str) -> bool:
 DEPOSITED = re.compile(r"\bdeposited\b", re.I)
 
 
-def _deposit_list(b: Bot, uid: int) -> tuple[dict[str, Any] | None, str]:
+def _deposit_list(b: Bot, uid: int, storehouse: str = "storehouse") -> tuple[dict[str, Any] | None, str]:
     """The storehouse's "deposit equipment" list showing that piece, asked for ASKS times in all:
     (the list, "") or (None, "menu": the storehouse offered no equipment deposit, "piece": the list
     never showed it)."""
@@ -523,7 +523,10 @@ def _deposit_list(b: Bot, uid: int) -> tuple[dict[str, Any] | None, str]:
         if ask:
             b.close_dialogs()
             b.sleep(2.0)
-        town.visit(b, "storehouse")
+        if storehouse.lower() == "soul storehouse":
+            town.visit(b, "Soul Storehouse", candidates=[(1041, "Soul Storehouse", 204, 196)])
+        else:
+            town.visit(b, storehouse)
         home = transfer.wait_for(b, lambda t: transfer.has_cmd(t, lambda c: c == (4,)), MENU_WAIT)
         if home is None or not _pick(b, home, (4,)):
             why = "menu"
@@ -535,7 +538,7 @@ def _deposit_list(b: Bot, uid: int) -> tuple[dict[str, Any] | None, str]:
     return None, why
 
 
-def store_pieces(b: Bot, uids: Sequence[int]) -> tuple[list[int], bool]:
+def store_pieces(b: Bot, uids: Sequence[int], storehouse: str = "storehouse") -> tuple[list[int], bool]:
     """Put pieces into the town storehouse, one each time its menu is opened ([4] deposit equipment,
     then [4, uid]). (those that went in, whether it said it was full)."""
     went: list[int] = []
@@ -545,7 +548,7 @@ def store_pieces(b: Bot, uids: Sequence[int]) -> tuple[list[int], bool]:
         if uid not in transfer.pieces(b):
             continue
         try:
-            listed, why = _deposit_list(b, uid)
+            listed, why = _deposit_list(b, uid, storehouse=storehouse)
             if listed is None:
                 if why == "menu":
                     b.log(_("the storehouse didn't offer to take equipment"), speak=True)

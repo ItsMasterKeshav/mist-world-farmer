@@ -90,74 +90,61 @@ else
     say Stage 3 complete (Level {level}).
   end
 
-  call buy_small_potions
+  # --- STAGE 4: Sunset City (1021) -> Brute Valley (5041) - Grand Duke Trini 30-Monster Mission (up to x8) ---
+  sunset_skills
   call check_lv15_gear
+  call buy_small_potions
 
-  # --- STAGE 4: Mario Basin (1021) - Master 30-Monster Mission x8 ---
   if level < 24
-    say Stage 4: Running Master 30-Monster Mission 8 times in Mario Basin (1021)...
-    repeat 8
-      if level >= target_level
-        break
-      end
-      call check_lv15_gear
-      call buy_small_potions
-      travel 1021
-      talk "Master Catherine"
-      farm map=1021 kills=30
-      travel 1021
-      talk "Master Catherine"
-    end
+    say Stage 4: Checking Grand Duke Trini Brute Valley (5041) 30-Monster Mission...
+    trini_brute_quest
+    sunset_skills
+    call check_lv15_gear
+    call buy_small_potions
     say Stage 4 complete (Level {level}).
   end
 
-  call check_lv15_gear
-  call buy_small_potions
-
-  # --- STAGE 5: Mario Basin (1021) - Mayor Maureen Mission ---
-  if level < 27
-    say Stage 5: Completing Mayor Maureen mission in Mario Basin (1021)...
-    travel 1021
-    talk "Mayor Maureen"
-    farm map=1021 kills=20
-    travel 1021
-    talk "Mayor Maureen"
+  # --- STAGE 5: Northern Town (1021) -> Karst Cave (5061) - Guard Captain Martin 50-Monster Mission (up to x2) ---
+  if level < target_level
+    say Stage 5: Checking Guard Captain Martin Karst Cave (5061) 50-Monster Mission...
+    martin_karst_quest
+    sunset_skills
+    call check_lv15_gear
+    call buy_small_potions
     say Stage 5 complete (Level {level}).
   end
 
-  call check_lv15_gear
-  call buy_small_potions
-
-  # --- STAGE 6: Uncle Wang 50-Monster Mission in Karst Cave (5061) x2 ---
-  if level < target_level
-    say Stage 6: Running Uncle Wang 50-Monster Mission 2 times in Karst Cave (5061)...
-    repeat 2
-      if level >= target_level
-        break
-      end
-      call buy_small_potions
-      travel 1021
-      talk "Uncle Wang"
-      travel 5061
-      farm map=5061 kills=50
-      travel 1021
-      talk "Uncle Wang"
-    end
+  # --- STAGE 6: Breezy Village (1021) -> Fred Forest (5081) - Uncle Wang / Alexia / Enchanted Bead / Hourly Barrier ---
+  if level >= 20 and level < target_level
+    say Stage 6: Checking Breezy Village missions & hourly barrier...
+    breezy_village_quests
+    sunset_skills
+    call check_lv15_gear
+    call buy_small_potions
+    say Stage 6 complete (Level {level}).
   end
 
-  # --- STAGE 7: Finish remaining XP up to Target Level in Karst Cave ---
+  # --- STAGE 7: Finish remaining XP up to Target Level in Karst Cave (5061) ---
   if level < target_level
     say Finishing remaining XP to Level {target_level} in Karst Cave (5061)...
     repeat
       if level >= target_level
         break
       end
+      call check_lv15_gear
       call buy_small_potions
+      sunset_skills
+      if level >= 20
+        breezy_village_quests
+      end
       travel 5061
       farm map=5061 minutes=5 until=(level >= target_level)
+      loot_lv15_cleanup
     end
   end
 
-  travel 1021
+  # --- STAGE 8: Giant Rock City (1041) - Deposit all Level 15 equipment into Ansible Space-Time Storehouse ---
+  say Level {level} reached! Traveling to Giant Rock City (1041) to store Level 15 equipment...
+  deposit_lv15_giant_rock
   say Level {level} reached! Small character leveling complete!
 end

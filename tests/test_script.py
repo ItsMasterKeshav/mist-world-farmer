@@ -1457,3 +1457,198 @@ def test_arnebia_dialog_enhancer_tab(tmp_path: Any, monkeypatch: pytest.MonkeyPa
         frame.Destroy()
         wx.YieldIfNeeded()
         del app
+
+
+def test_leveling_30_script_validates_and_parses_quest_counts() -> None:
+    import os
+    path = os.path.join(S.paths.DATA, "leveling_30.mwf")
+    with open(path, "r", encoding="utf-8") as f:
+        text = f.read()
+    assert S.check(text) is None
+    assert "if level < 13" in text
+    assert S.Runner._quest_done_limit(
+        "Eliminate 30 Monsters in Brute Valley; this mission can be completed 8 times; you have completed 8 times"
+    ) == (8, 8)
+    assert S.Runner._quest_done_limit(
+        "Accept the Monster Elimination Mission; This mission can be completed 2 times, you have completed 1 times."
+    ) == (1, 2)
+    assert S.Runner._quest_done_limit("Accept Mission; you will receive 5000 experience") is None
+
+
+def test_leveling_dialog_potions_round_trip(tmp_path, monkeypatch) -> None:
+    import wx
+    from mistworldfarmer.gui import leveling
+
+    script_file = tmp_path / "leveling_30.mwf"
+    monkeypatch.setattr(leveling, "script_file_path", lambda: str(script_file))
+    app = wx.App.Get() or wx.App(False)
+    frame = wx.Frame(None)
+    try:
+        dlg = leveling.LevelingDialog(frame)
+        try:
+            dlg.red_potion_min.SetValue(15)
+            dlg.red_potion_buy.SetValue(40)
+            dlg.blue_potion_min.SetValue(10)
+            dlg.blue_potion_buy.SetValue(25)
+            dlg.save()
+            loaded = leveling.load_settings(str(script_file))
+            assert loaded["red_potion_min"] == 15
+            assert loaded["red_potion_buy"] == 40
+            assert loaded["blue_potion_min"] == 10
+            assert loaded["blue_potion_buy"] == 25
+            assert S.check(script_file.read_text(encoding="utf-8")) is None
+        finally:
+            dlg.Destroy()
+    finally:
+        frame.Destroy()
+        wx.YieldIfNeeded()
+        del app
+
+
+def test_leveling_state_persists_per_character(tmp_path, monkeypatch) -> None:
+    from types import SimpleNamespace
+    monkeypatch.setattr(S.paths, "PROFILES", str(tmp_path))
+    bot = SimpleNamespace(character="bandaria", p={}, vars={})
+    r = S.Runner(bot, "say ok")
+    assert r._leveling_state(bot) == {}
+    r._mark_leveling_done(bot, "rat_quest_done")
+    r._mark_leveling_done(bot, "trini_brute_done")
+    st = r._leveling_state(bot)
+    assert st["rat_quest_done"] is True
+    assert st["trini_brute_done"] is True
+    bot.character = "otherchar"
+    assert r._leveling_state(bot) == {}
+
+
+def test_entry_text_at_handles_tuple_position() -> None:
+    top = {
+        "rows": [
+            [{"options": ["Header"]}],
+            [{"options": ["Eliminate 30 Monsters in Brute Valley; this mission can be completed 8 times; you have completed 2 times"]}],
+        ]
+    }
+    txt = S.Runner._entry_text_at(top, (1, 0))
+    assert "Eliminate 30 Monsters in Brute Valley" in txt
+    assert S.Runner._quest_done_limit(txt) == (2, 8)
+    assert S.Runner._entry_text_at(top, None) == ""
+    assert S.Runner._entry_text_at(top, (5, 0)) == ""
+
+
+def test_gear_break_or_lv15_pending_and_interrupt(monkeypatch) -> None:
+    from types import SimpleNamespace
+    logged: list[str] = []
+    bot = SimpleNamespace(
+        character="bandaria",
+        p={},
+        vars={},
+        gear=SimpleNamespace(warned={}, said_no_tool=False),
+        a=SimpleNamespace(json=lambda _cmd: []),
+        log=lambda msg: logged.append(msg),
+    )
+    r = S.Runner(bot, "say ok")
+    r.vars["lv15_geared"] = 0
+    monkeypatch.setattr(r, "names", lambda: {"level": 14, "lv15_geared": 0})
+    monkeypatch.setattr(S.repair, "broken", lambda _b: [])
+    monkeypatch.setattr(S.repair, "toolboxes", lambda _b: [])
+
+    assert r._gear_break_or_lv15_pending(bot) is False
+
+    # 1. Gear warning without toolbox triggers pending
+    bot.gear.warned = {101: "low"}
+    assert r._gear_break_or_lv15_pending(bot) is True
+
+    # With a toolbox in bag, warned does not require town repair
+    monkeypatch.setattr(S.repair, "toolboxes", lambda _b: [("Small Toolbox", None, 1)])
+    assert r._gear_break_or_lv15_pending(bot) is False
+
+    # 2. Level 15 reached triggers pending and runs repair + equip_lv15 + sunset_skills
+    monkeypatch.setattr(S.repair, "toolboxes", lambda _b: [])
+    monkeypatch.setattr(r, "names", lambda: {"level": 15, "lv15_geared": r.vars.get("lv15_geared", 0)})
+    calls: list[str] = []
+    monkeypatch.setattr(r, "_do_repair_blacksmith", lambda *_a: (calls.append("repair"), bot.gear.warned.clear()))
+    monkeypatch.setattr(r, "_do_equip_lv15", lambda *_a: calls.append("equip_lv15"))
+    monkeypatch.setattr(r, "_do_sunset_skills", lambda *_a: calls.append("sunset_skills"))
+
+    assert r._gear_break_or_lv15_pending(bot) is True
+    did = r._handle_gear_and_lv15_interrupt(S.Node("trini_brute_quest", 1, {}), bot, {})
+    assert did is True
+    assert calls == ["repair", "equip_lv15", "sunset_skills"]
+    assert r.vars["lv15_geared"] == 1
+    assert r._gear_break_or_lv15_pending(bot) is False
+
+
+def test_equip_lv15_drops_old_karon_gear_and_withdraws_best_from_storehouse(monkeypatch) -> None:
+    from types import SimpleNamespace
+    from mistworldfarmer.engine import craftgear
+
+    eq_state = [
+        {"uid": 1, "name": "bamboo bow", "equipped": 1},
+        {"uid": 2, "name": "straw hat", "equipped": 1},
+        {"uid": 3, "name": "mahogany necklace", "equipped": 1},
+        {"uid": 4, "name": "straw sandals", "equipped": 0},
+    ]
+    store_rows = [
+        [{"options": ["bronze helmet"]}],
+        [{"options": ["Refined bronze helmet +8"]}],
+        [{"options": ["Great wooden bow +5"]}],
+    ]
+    thrown: list[tuple[int, str]] = []
+    sent: list[str] = []
+
+    def _json(cmd: str):
+        if cmd == "mem equipment":
+            return list(eq_state)
+        return []
+
+    def _send(cmd: str):
+        sent.append(cmd)
+        if cmd.startswith("gearwear "):
+            parts = cmd.split()
+            uid = int(parts[1])
+            on = parts[2] == "on"
+            for row in eq_state:
+                if row["uid"] == uid:
+                    row["equipped"] = 1 if on else 0
+
+    def _throw(_b, uid: int, name: str) -> bool:
+        thrown.append((uid, name))
+        eq_state[:] = [r for r in eq_state if r["uid"] != uid]
+        return True
+
+    def _choose_at(_b, top, r_idx: int, c_idx: int) -> bool:
+        txt = top["rows"][r_idx][c_idx]["options"][0]
+        top["rows"][r_idx][c_idx] = {}
+        eq_state.append({"uid": 100 + len(eq_state), "name": txt, "equipped": 0})
+        return True
+
+    dialog_state = {"open": True, "top": {"rows": store_rows}}
+    bot = SimpleNamespace(
+        character="bandaria",
+        p={},
+        vars={},
+        stop_event=SimpleNamespace(is_set=lambda: False),
+        gear=SimpleNamespace(warned={}, said_no_tool=False),
+        a=SimpleNamespace(json=_json, send=_send),
+        sleep=lambda _s: None,
+        log=lambda *_a, **_kw: None,
+        dialog=lambda: dialog_state,
+        find_entry=lambda *_a: None,
+        close_dialogs=lambda: None,
+    )
+    r = S.Runner(bot, "say ok")
+    monkeypatch.setattr(r, "names", lambda: {"level": 15, "char_class": "Hunter", "gear_source": "store_only"})
+    monkeypatch.setattr(craftgear, "throw_away", _throw)
+    monkeypatch.setattr(S.town, "visit", lambda *_a, **_kw: None)
+    monkeypatch.setattr(S.town, "_select_storehouse_branch", lambda *_a, **_kw: True)
+    monkeypatch.setattr(S.town, "open_section", lambda *_a, **_kw: True)
+    monkeypatch.setattr(S.town, "withdraw", lambda *_a, **_kw: 0)
+    monkeypatch.setattr(S.town.menus, "choose_at", _choose_at)
+
+    r._do_equip_lv15(S.Node("equip_lv15", 1, {}), bot, {"source": "store_only"})
+
+    thrown_names = {nm for _uid, nm in thrown}
+    assert {"bamboo bow", "straw hat", "straw sandals"}.issubset(thrown_names)
+    assert "mahogany necklace" not in thrown_names
+    equipped_names = {row["name"] for row in eq_state if row["equipped"] > 0}
+    assert "Refined bronze helmet +8" in equipped_names
+    assert "Great wooden bow +5" in equipped_names
