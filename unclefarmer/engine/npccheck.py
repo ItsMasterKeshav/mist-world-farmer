@@ -32,9 +32,9 @@ import threading
 import time
 from typing import Any, TYPE_CHECKING
 
-from .. import applog, gamelang, jsonio, knowledge, paths, settings
+from .. import applog, gameinstall, jsonio, knowledge, paths, settings
 from ..errors import TESTING_ENV
-from .botparts.base import NPC_HP, note_failure
+from .botparts.base import NPC_HP, note_failure, snap_map
 
 if TYPE_CHECKING:
     from .bot import Bot
@@ -45,6 +45,8 @@ SPOT = 1.5                  # steps: an NPC that doesn't walk stands this close 
 KNOWN_SPOT = 10.0           # the data's entry for a place asked for: that name this close to it (DialogsMixin.NPC_SPOT)
 SAVE_EVERY = 300.0          # seconds between saves while there is something new
 OTHERS_MOST = 6             # names kept of who else stands there
+KEYS_MOST = 12              # different values counted for one NPC (the cells a walker was found on)
+PACK_EVERY = 60.0           # seconds a game's language pack (its lang.txt) is taken as read
 ENTRIES_MOST = 2000         # NPCs kept
 
 # The service number of the first menu, by the data's role: the same in both cities surveyed on
@@ -80,7 +82,9 @@ def is_npc(e: dict[str, Any]) -> bool:
     if hp is not None and 0 < hp < NPC_HP // 100:
         return False
     if "side" not in e:
-        return hp in (None, NPC_HP)
+        # the agent gives a side to every living being: without one it is a thing on the ground (an
+        # item, an object); only a record of an older agent, which gives no kind, goes by its HP
+        return "kind" not in e and hp in (None, NPC_HP)
     return e.get("kind") == "npc" or (e.get("kind") == "other" and e.get("side") == 0 and hp == NPC_HP)
 
 
@@ -126,16 +130,57 @@ def service_of(name: str, role: str) -> int | None:
     return BY_ENTRY.get(name.strip().lower(), SERVICES.get(role))
 
 
+_packs: dict[str, tuple[float, str]] = {}
+_packs_lock = threading.Lock()
+
+
+def pack(b: Bot) -> str:
+    """The language pack of the game this bot plays in (its own folder's lang.txt), "" when unknown.
+    Two games can run from two folders."""
+    link = getattr(b, "a", None)
+    folder = gameinstall.folder_of(getattr(link, "pid", None), str(settings.load_app().get("game_folder") or ""))
+    if not folder:
+        return ""
+    now = time.monotonic()
+    with _packs_lock:
+        seen = _packs.get(folder)
+        if seen is not None and now - seen[0] < PACK_EVERY:
+            return seen[1]
+    try:
+        with open(os.path.join(folder, "language", "lang.txt"), "rb") as f:
+            lang = f.read().decode("utf-8", "replace").strip().strip("\ufeff").strip().lower() or "english"
+    except OSError:
+        lang = "english"
+    with _packs_lock:
+        _packs[folder] = (now, lang)
+    return lang
+
+
 # ---------------------------------------------------------------- the blind test
 def blind() -> bool:
     return os.environ.get(BLIND_ENV) == "1"
 
 
+def in_data(mid: int, name: str) -> bool:
+    """The bot's data has an NPC of that name on that map: the blind test goes by its cell. Anything else
+    (a treasure chest, a survey's townsfolk the data lacks) is still found by its name."""
+    want = name.strip().lower()
+    npcs: list[dict[str, Any]] = knowledge.data().get("npcs", [])
+    return any(n.get("map") == mid and str(n.get("name") or "").strip().lower() == want for n in npcs)
+
+
 def without_name(b: Bot, snap: dict[str, Any], name: str, at: tuple[float, float] | None) -> dict[str, Any] | None:
     """The NPC at the cell the data gives for what was asked for, its name not looked at; not one whose
-    menu was already the wrong one (refuse)."""
-    here: dict[str, Any] = snap.get("map") or {}
-    cell, role = known(int(here.get("id") or 0), name, at)
+    menu was already the wrong one (refuse). Never raises: a failure is no NPC."""
+    try:
+        return _without_name(b, snap, name, at)
+    except Exception as e:  # noqa: BLE001 - a test of a way to find NPCs must not end a run
+        note_failure(b, "finding an NPC without its name", e)
+        return None
+
+
+def _without_name(b: Bot, snap: dict[str, Any], name: str, at: tuple[float, float] | None) -> dict[str, Any] | None:
+    cell, role = known(int(snap_map(snap) or 0), name, at)
     if cell is None:
         return None
     refused: set[int] = b.__dict__.get("npcs_refused") or set()
@@ -148,7 +193,21 @@ def without_name(b: Bot, snap: dict[str, Any], name: str, at: tuple[float, float
 
 def confirmed(b: Bot, npc: dict[str, Any], name: str, at: tuple[float, float] | None, dialog: dict[str, Any]) -> bool:
     """The open menu is the one asked for, by its numbers alone. When it isn't, the NPC is not taken
-    again for this talk. Either way the day's log says whether the name agrees."""
+    again for this talk. Either way the day's log says whether the name agrees. A failure is a no."""
+    try:
+        return _confirmed(b, npc, name, at, dialog)
+    except Exception as e:  # noqa: BLE001 - see without_name
+        note_failure(b, "checking an NPC's menu by its numbers", e)
+        refuse(b, npc)
+        return False
+
+
+def refuse(b: Bot, npc: dict[str, Any]) -> None:
+    """Not that NPC again in this talk."""
+    b.__dict__.setdefault("npcs_refused", set()).add(int(npc.get("id") or 0))
+
+
+def _confirmed(b: Bot, npc: dict[str, Any], name: str, at: tuple[float, float] | None, dialog: dict[str, Any]) -> bool:
     top: dict[str, Any] = dialog.get("top") or {}
     mid = int(b.__dict__.get("_snap_map_id") or 0)
     _cell, role = known(mid, name, at)
@@ -159,7 +218,7 @@ def confirmed(b: Bot, npc: dict[str, Any], name: str, at: tuple[float, float] | 
         name, mid, npc.get("name"), service, "any" if wanted is None else wanted, "taken" if yes else "left",
         "right" if yes == same else "WRONG"))
     if not yes:
-        b.__dict__.setdefault("npcs_refused", set()).add(int(npc["id"]))
+        refuse(b, npc)
     return yes
 
 
@@ -169,7 +228,8 @@ def _add(dst: dict[str, Any], src: dict[str, Any]) -> None:
         if jsonio.is_object(v):
             into = dst.setdefault(k, {})
             for name, n in v.items():
-                into[name] = into.get(name, 0) + n
+                if name in into or len(into) < KEYS_MOST:
+                    into[name] = into.get(name, 0) + n
         elif jsonio.is_array(v):
             have: list[Any] = dst.setdefault(k, [])
             have += [x for x in v if x not in have][:max(0, OTHERS_MOST - len(have))]
@@ -193,10 +253,15 @@ class Store:
         return os.path.join(paths.PROFILES, FILE)
 
     def add(self, key: str, row: dict[str, Any]) -> None:
+        """Count it. When a save is due it is made on a thread of its own: a talk has a menu open, and
+        whoever asked for it chooses in it next."""
         with self.lock:
             _add(self.new.setdefault(key, {}), row)
-        if time.monotonic() - self.saved_at >= SAVE_EVERY:
-            self.save()
+            due = time.monotonic() - self.saved_at >= SAVE_EVERY
+            if due:
+                self.saved_at = time.monotonic()
+        if due:
+            threading.Thread(target=self.save, daemon=True, name="unclefarmer-npc-checks").start()
 
     def tell(self, key: str, what: str, line: str) -> None:
         """One line in the day's log for a thing that doesn't agree, once per run of the app."""
@@ -233,7 +298,11 @@ class Store:
                 pending, self.new = self.new, {}
             if not pending:
                 return
-            if not self._write(pending):
+            try:
+                written = self._write(pending)
+            except Exception:  # noqa: BLE001 - the counts wait for the next save
+                written = False
+            if not written:
                 with self.lock:
                     later, self.new = self.new, pending
                     for key, row in later.items():
@@ -298,7 +367,7 @@ def _note(b: Bot, npc: dict[str, Any], name: str, at: tuple[float, float] | None
     today = datetime.date.today().isoformat()
     row: dict[str, Any] = {
         "talks": 1, "place": {place: 1}, "menu": {menu: 1}, "fits": {fits: 1}, "cells": {"%d,%d" % stands: 1},
-        "service": _count(service), "model": _count(npc.get("model")), "packs": _count(gamelang.language()),
+        "service": _count(service), "model": _count(npc.get("model")), "packs": _count(pack(b)),
         "servers": _count(settings.profile_server(str(here.get("profile_key") or ""))),
         "others": others[:OTHERS_MOST], "first": today, "last": today}
     if role:

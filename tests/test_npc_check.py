@@ -1,3 +1,5 @@
+# pyright: reportPrivateUsage=false
+# White-box tests: they replace npccheck.Store._write to make a save fail.
 """npccheck.py: on each talk, whether the NPC would have been found without its name. Nothing else changes."""
 
 from __future__ import annotations
@@ -69,7 +71,7 @@ def test_an_npc_alone_at_its_cell_with_its_service_agrees(data: list[str]) -> No
     row = rows()["1081|Shard Broker|364,171"]
     assert row["place"] == {"alone": 1} and row["menu"] == {"its own": 1} and row["fits"] == {"as expected": 1}
     assert row["service"] == {"31": 1} and row["model"] == {"312": 1} and row["cells"] == {"364,171": 1}
-    assert row["servers"] == {"S1": 1} and row["packs"] == {"english": 1} and row["role"] == "shard_market"
+    assert row["servers"] == {"S1": 1} and row["packs"] == {} and row["role"] == "shard_market"    # no game folder known
     assert not data                                                     # nothing to say in the log
 
 
@@ -229,6 +231,7 @@ class BlindBot(FakeNpcBot):
         super().__init__()
         self.entities, self.services = beings, services
         self.asked: list[int] = []
+        self.approaches = 0
 
     def snap(self) -> dict[str, Any]:
         self.__dict__.update(_snap_map_id=MID, _snap_seen=self.entities)
@@ -237,12 +240,18 @@ class BlindBot(FakeNpcBot):
     def me(self) -> dict[str, Any]:
         return {"x": 344.0, "y": 161.0}
 
+    def map_id(self) -> int:
+        return MID
+
     def approach(self, name: str, at: tuple[float, float] | None = None, stand: tuple[float, float] | None = None) -> dict[str, Any] | None:
+        self.approaches += 1                   # the real one walks the town when it finds nobody
         return self.find_npc(name, at, self.NPC_SPOT if at else None)
 
     def wait_dialog(self, seconds: float = 3.0, want_open: bool = True) -> dict[str, Any] | None:
         npc = self.selects[-1]
         self.asked.append(npc["id"])
+        if npc["id"] not in self.services:
+            return None                        # says nothing (a guard)
         return {"open": 1, "top": {"rows": [], "npc": npc["id"], "service": self.services[npc["id"]]}}
 
 
@@ -270,10 +279,11 @@ def test_blind_a_name_is_never_looked_at(blind: None) -> None:
     assert b.talk("Ansible Storehouse", at=(344, 160)) is False and b.talk_problem == "not found" and not b.asked
 
 
-def test_blind_nobody_there_with_the_service_is_a_failure(blind: None) -> None:
+def test_blind_nobody_there_with_the_service_is_a_failure_and_the_town_isnt_walked_again(blind: None) -> None:
     beings, services = trio()
     b = BlindBot(beings[:2], services)
     assert b.talk("Ansible Storehouse", at=(344, 160)) is False and sorted(b.asked) == [-8, -7]
+    assert b.approaches == 2 and b.talk_problem == "not found"
 
 
 def test_blind_the_log_says_when_the_name_disagrees(blind: None, data: list[str]) -> None:
@@ -318,13 +328,109 @@ def test_the_traveling_merchant_is_known_by_its_model_wherever_it_walks(data: li
     assert row["place"] == {"alone": 1} and row["cells"] == {"377,158": 1} and not data
 
 
-def test_blind_a_guard_is_talked_to_and_says_nothing(blind: None) -> None:
+def test_blind_what_the_data_lacks_is_talked_to_by_its_name_once(blind: None) -> None:
     b = BlindBot([guard(-35, 345, 160)], {})
-    b.wait_dialog = lambda seconds=3.0, want_open=True: None              # a guard has no menu
     assert b.talk("Guard", at=(345, 160)) is False and b.talk_problem == "no answer" and b.selects
+    assert b.approaches == 1                                            # a guard has no menu: asked once, as ever
+
+
+def test_blind_a_silent_one_on_the_cell_doesn_t_hide_the_one_asked_for(blind: None) -> None:
+    b = BlindBot([guard(-35, 344, 160), trio()[0][2]], {-9: 21})
+    assert b.talk("Ansible Storehouse", at=(344, 160)) is True and b.asked[-1] == -9
+
+
+def test_blind_nobody_is_left_out_after_the_talk(blind: None) -> None:
+    b = BlindBot(*trio())
+    assert b.talk("Ansible Storehouse", at=(344, 160))
+    assert not b.__dict__["npcs_refused"] and b.find_npc("Soul Storehouse", (344, 160)) is not None
+
+
+def test_blind_what_the_data_lacks_is_found_by_its_name(blind: None) -> None:
+    chest = being(-40, "Chest", 343, 161, kind="monster", side=-2)
+    b = BlindBot([chest], {-40: 0})
+    assert b.find_npc("Chest", (343, 161), b.NPC_SPOT) is chest
+
+
+def test_blind_a_failure_is_no_npc_and_no_menu(blind: None, monkeypatch: pytest.MonkeyPatch, allow_ignored_failures: None) -> None:
+    def broken(*_a: object) -> Any:
+        raise KeyError("x")
+    monkeypatch.setattr(npccheck, "_without_name", broken)
+    monkeypatch.setattr(npccheck, "_confirmed", broken)
+    b = BlindBot(*trio())
+    assert b.find_npc("Ansible Storehouse", (344, 160)) is None
+    assert npccheck.confirmed(as_bot(b), BROKER, "Shard Broker", None, {"top": {}}) is False
+    assert b.__dict__["npcs_refused"] == {-5}
 
 
 def test_blind_the_traveling_merchant_is_found_far_from_its_cell(blind: None) -> None:
     merchant = being(-33, "Traveling Merchant", 347, 159, model=398)                 # 6 steps from its cell
     b = BlindBot([being(-34, "Civilian", 341, 158), merchant], {-33: 13, -34: 13})
     assert b.talk("Traveling Merchant") is True and b.asked == [-33]
+
+
+def test_a_thing_on_the_ground_is_no_npc() -> None:
+    loot = {"id": -50, "kind": "monster", "name": "Wolf Fur", "x": 364.0, "y": 171.0}
+    talk(BROKER, loot)
+    row = rows()["1081|Shard Broker|364,171"]
+    assert row["place"] == {"alone": 1} and row["others"] == []
+    assert npccheck.is_npc({"id": -51, "hp": None, "x": 0, "y": 0})        # an older record, with no kind
+
+
+def test_a_walker_s_cells_are_counted_up_to_a_limit() -> None:
+    for x in range(30):
+        talk(being(-33, "Traveling Merchant", 300 + x, 158, model=398), name="Traveling Merchant", at=None, service=13, whose=-33)
+    row = rows()["1081|Traveling Merchant|341,158"]
+    assert row["talks"] == 30 and len(row["cells"]) == npccheck.KEYS_MOST
+
+
+def test_a_due_save_is_made_off_the_talk(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[str] = []
+
+    class Thread:
+        def __init__(self, target: Any, daemon: bool, name: str) -> None:
+            self.target = target
+            started.append(name)
+
+        def start(self) -> None:
+            self.target()
+    monkeypatch.setattr(npccheck.threading, "Thread", Thread)
+    npccheck.store.saved_at -= npccheck.SAVE_EVERY
+    talk(BROKER)
+    talk(BROKER)                                                           # not due again at once
+    assert started == ["unclefarmer-npc-checks"] and jsonio.read(file())["npcs"]["1081|Shard Broker|364,171"]["talks"] == 1
+
+
+def test_a_save_that_fails_in_any_way_keeps_the_counts(monkeypatch: pytest.MonkeyPatch) -> None:
+    talk(BROKER)
+    real = npccheck.Store._write
+
+    def broken(*_a: object) -> bool:
+        raise RuntimeError("x")
+    monkeypatch.setattr(npccheck.Store, "_write", broken)
+    npccheck.store.save()
+    monkeypatch.setattr(npccheck.Store, "_write", real)
+    assert rows()["1081|Shard Broker|364,171"]["talks"] == 1
+
+
+class Link(JsonOnly):
+    def __init__(self, pid: int) -> None:
+        super().__init__(lambda line: {})
+        self.pid = pid
+
+
+def test_each_game_s_own_language_pack_is_noted(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:
+    for name, lang in (("one", "french"), ("two", "")):
+        (tmp_path / name / "language").mkdir(parents=True)
+        (tmp_path / name / "language" / "lang.txt").write_text(lang, encoding="utf-8")
+    folders = {1: str(tmp_path / "one"), 2: str(tmp_path / "two")}
+
+    def folder_of(pid: int | None, fallback: str = "") -> str:
+        return folders.get(pid or 0, fallback)
+    monkeypatch.setattr(npccheck.gameinstall, "folder_of", folder_of)
+    monkeypatch.setattr(npccheck, "_packs", {})
+    for pid in (1, 2):
+        b = DlgBot()
+        b.a = Link(pid)
+        b.__dict__.update(_snap_map_id=MID, _snap_seen=[BROKER])
+        npccheck.note(as_bot(b), BROKER, "Shard Broker", (364, 171), {"open": 1, "top": {"service": 31, "npc": -5}})
+    assert rows()["1081|Shard Broker|364,171"]["packs"] == {"french": 1, "english": 1}

@@ -13,7 +13,7 @@ from typing import Any
 from ... import applog, atlas, jsonio as json, knowledge, travel
 from ...i18n import _
 from .. import menus, npccheck, team
-from .base import (Stopped, is_respawn_menu, note_failure, steps)
+from .base import (Stopped, is_respawn_menu, note_failure, snap_map, steps)
 from ...link import GameLink
 from .parts import as_bot, Parts
 
@@ -284,7 +284,7 @@ class DialogsMixin(Parts):
         only one that close to near - two NPCs share a name (a city's two airship administrators
         fly to different cities), and the one in sight is not the one at the spot we want."""
         snap = self.snap()
-        if npccheck.blind():
+        if npccheck.blind() and npccheck.in_data(int(snap_map(snap) or 0), name):
             return npccheck.without_name(as_bot(self), snap, name, near)
         me = snap["self"]
         x0, y0 = near if near else (me["x"], me["y"])
@@ -345,18 +345,32 @@ class DialogsMixin(Parts):
     def talk(self, name: str, at: tuple[float, float] | None = None, stand: tuple[float, float] | None = None) -> bool:
         """Walk next to the NPC, select it with the target keys and press Enter. True once its
         dialog is open."""
-        if not npccheck.blind():
-            return self._talk(name, at, stand) is not None
-        # the blind test: a menu that isn't the one asked for is closed, and the next NPC there asked
+        if not npccheck.blind() or not npccheck.in_data(self.map_id(), name):
+            return self._talk(name, at, stand) is not None       # (the blind test: what the data lacks, by its name)
+        try:
+            return self._talk_blind(name, at, stand)
+        finally:
+            self.__dict__["npcs_refused"] = set()       # nobody is left out of what comes after
+
+    def _talk_blind(self, name: str, at: tuple[float, float] | None, stand: tuple[float, float] | None) -> bool:
+        """The blind test (npccheck): a menu that isn't the one asked for is closed, nothing chosen in it,
+        and so is an NPC there that says nothing; the next NPC there is asked, while there is one. A
+        second look never walks the town for it."""
         self.__dict__["npcs_refused"] = set()
-        for _there in range(4):
+        for there in range(4):
+            if there and self.find_npc(name, at, self.NPC_SPOT if at else None) is None:
+                break
             opened = self._talk(name, at, stand)
             if opened is None:
-                return False
+                last: dict[str, Any] | None = self.__dict__.get("_talked_to")
+                if self.talk_problem != "no answer" or last is None:
+                    return False
+                npccheck.refuse(as_bot(self), last)
+                continue
             if npccheck.confirmed(as_bot(self), opened[0], name, at, opened[1]):
                 return True
             self.close_dialogs()
-        self.talk_problem = "not found"
+            self.talk_problem = "not found"
         return False
 
     def _talk(self, name: str, at: tuple[float, float] | None,
@@ -382,6 +396,7 @@ class DialogsMixin(Parts):
             self.log(_("couldn't switch the target key to NPCs"), speak=True)
         for attempt in range(3):
             npc = self.find_npc(name, at, self.NPC_SPOT if at else None) or npc
+            self.__dict__["_talked_to"] = npc          # for the blind test: whom a "no answer" is about
             # the last try with the game's own target keys: whatever selecting by id leaves out,
             # the keys did it before (live 2026-10-22 a Cable Car manager never answered)
             if not self.select_target(npc, by_keys=attempt == 2):
