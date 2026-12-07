@@ -353,6 +353,21 @@ class RunsMixin(FrameParts):
         pending[key] = time.monotonic()
         return None, _("opening a game for {name}", name=label)
 
+    def _resolve_login_profile(self, profile: str | None) -> str | None:
+        if not profile:
+            profile = self.selected_character()
+        if not profile:
+            try:
+                from .editing import active_profile
+                profile = active_profile(self)
+            except Exception:
+                pass
+        if not profile:
+            auto_profiles = settings.automatic_login_profiles()
+            if auto_profiles:
+                profile = auto_profiles[0][0]
+        return profile
+
     def _game_to_start(self, profile: str | None) -> tuple[int | None, str]:
         """The selected game, else the character's own (opening one to log in): (pid, why we wait)."""
         pid = self.selected_pid()
@@ -360,18 +375,7 @@ class RunsMixin(FrameParts):
             self.refresh_games()
             pid = self.selected_pid()
         if pid is None:
-            if not profile:
-                profile = self.selected_character()
-            if not profile:
-                try:
-                    from .editing import active_profile
-                    profile = active_profile(self)
-                except Exception:
-                    pass
-            if not profile:
-                auto_profiles = settings.automatic_login_profiles()
-                if auto_profiles:
-                    profile = auto_profiles[0][0]
+            profile = self._resolve_login_profile(profile)
             return self.automatic_login_window(profile)
         return pid, ""
 
@@ -423,6 +427,7 @@ class RunsMixin(FrameParts):
             if problem or text is None:
                 return fail(problem or _("Couldn't open it."))
         if pid is None:
+            profile = self._resolve_login_profile(profile)
             pid, waiting = self._game_to_start(profile)
             if pid is None and waiting:
                 self.say(waiting)
@@ -458,6 +463,8 @@ class RunsMixin(FrameParts):
         run.schedule = schedule_mark  # set before the thread can complete a short tool
         run.resume_row = resume_row
         run.character = settings.profile_name(name) or None   # for the log until the run reads it from the game itself
+        if not profile and not name:
+            profile = self._resolve_login_profile(profile)
         run.profile = profile or name
         run.on_pid_change = getattr(self, "on_run_pid_change", None)
         chain_hook(self, "chain_adopt", run)   # Run, Character chain: its row's run (before it can end)
