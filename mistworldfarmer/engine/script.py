@@ -1994,6 +1994,8 @@ class Runner:
                         wanted_items.append(name)
         if not wanted_items:
             return
+        store_extras = ("gold bracelet", "golden necklace", "gold ring (left)", "gold ring (right)")
+        all_lv15_items = list(wanted_items) + [x for x in store_extras if x not in wanted_items]
 
         def _eq_rows() -> list[dict[str, Any]]:
             res = b.a.json("mem equipment")
@@ -2094,7 +2096,7 @@ class Runner:
                                 b.sleep(0.15)
                         return None
 
-                    for item_name in wanted_items:
+                    for item_name in all_lv15_items:
                         if b.stop_event.is_set():
                             break
                         eq_now = _eq_rows()
@@ -2134,7 +2136,7 @@ class Runner:
                     b.close_dialogs()
             except Exception:
                 b.close_dialogs()
-            for item_name in wanted_items:
+            for item_name in all_lv15_items:
                 if item_name in checked_in_storage:
                     continue
                 worn, in_bag = _is_worn_or_in_bag(item_name)
@@ -2156,7 +2158,7 @@ class Runner:
                     pass
 
         eq_all = _eq_rows()
-        for item_name in wanted_items:
+        for item_name in all_lv15_items:
             candidates = [r for r in eq_all if _matches_item(str(r.get("name") or ""), item_name) and isinstance(r.get("uid"), int)]
             if not candidates:
                 continue
