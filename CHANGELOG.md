@@ -53,7 +53,9 @@
 
 **French: what was still in English**
 
-- The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.
+- The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too: the
+  first try didn't take, the catalog was written in a way only the source copy could read. In
+  Spanish, Portuguese and Turkish too.
 - Turret firing, stocking shards, team monster hunting and the rest added since: every string is
   translated again.
 
