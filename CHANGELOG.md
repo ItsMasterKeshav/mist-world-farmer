@@ -51,6 +51,11 @@
   other jobs.
 - Earlier results are shown the same way.
 
+**Team tab: names and ids separated by spaces too**
+
+- "Who may join" and "Hand it to" take names and ids separated by spaces as well as by commas or
+  semicolons: "2001 3005" was read as one name, and nobody was let in.
+
 **French: what was still in English**
 
 - The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too: the

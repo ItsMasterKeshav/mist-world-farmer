@@ -3674,8 +3674,8 @@ msgstr "Meus próprios pontos, em ordem, em círculo"
 msgid "NPCs"
 msgstr "NPCs"
 
-msgid "Names or &ids who may join (separated by commas):"
-msgstr "Nomes ou &ids que podem entrar (separados por vírgulas):"
+msgid "Names or &ids who may join (separated by spaces or commas):"
+msgstr "Nomes ou &ids que podem entrar (separados por espaços ou vírgulas):"
 
 msgid "Nearby"
 msgstr "Nas proximidades"

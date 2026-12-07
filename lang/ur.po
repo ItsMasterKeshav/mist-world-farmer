@@ -3674,8 +3674,8 @@ msgstr "Mere apne points, tarteeb se, baar baar"
 msgid "NPCs"
 msgstr "NPCs"
 
-msgid "Names or &ids who may join (separated by commas):"
-msgstr "Shamil ho sakne wale names ya &ids (comma se alag):"
+msgid "Names or &ids who may join (separated by spaces or commas):"
+msgstr "Shamil ho sakne wale names ya &ids (space ya comma se alag):"
 
 msgid "Nearby"
 msgstr "Aas paas"

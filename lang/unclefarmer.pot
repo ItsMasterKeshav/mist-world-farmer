@@ -3563,7 +3563,7 @@ msgstr ""
 msgid "NPCs"
 msgstr ""
 
-msgid "Names or &ids who may join (separated by commas):"
+msgid "Names or &ids who may join (separated by spaces or commas):"
 msgstr ""
 
 msgid "Nearby"
