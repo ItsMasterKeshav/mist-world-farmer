@@ -2002,8 +2002,17 @@ class Runner:
             return [r for r in res if jsonio.is_object(r)] if jsonio.is_array(res) else []
 
         def _matches_item(row_name: str, base_name: str) -> bool:
-            pat = r"\s+".join(re.escape(w) for w in base_name.strip().split())
-            return re.search(pat, row_name, re.I) is not None
+            candidates = [base_name.strip()]
+            low = candidates[0].lower()
+            if low.endswith("shoulders"):
+                candidates.append(candidates[0][:-len("shoulders")] + "pauldrons")
+            elif low.endswith("pauldrons"):
+                candidates.append(candidates[0][:-len("pauldrons")] + "shoulders")
+            for cand in candidates:
+                pat = r"\s+".join(re.escape(w) for w in cand.split())
+                if re.search(pat, row_name, re.I) is not None:
+                    return True
+            return False
 
         def _lv15_priority(r: dict[str, Any]) -> tuple[int, int, int]:
             nm_l = str(r.get("name") or "").lower()
@@ -2127,7 +2136,12 @@ class Runner:
                             continue
                         matches.sort(key=lambda t: t[0], reverse=True)
                         _prio, r_idx, c_idx = matches[0]
-                        if town.menus.choose_at(b, top, r_idx, c_idx):
+                        chosen = town.menus.choose_at(b, top, r_idx, c_idx)
+                        if not chosen:
+                            txt_best = self._entry_text_at(top, (r_idx, c_idx))
+                            if txt_best:
+                                chosen = b.choose(re.escape(txt_best)) is not None
+                        if chosen:
                             b.sleep(0.35)
                             cd = b.dialog()
                             if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
