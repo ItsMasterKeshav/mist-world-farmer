@@ -210,6 +210,9 @@ class TravelMixin(Parts):
             # a farming run leaving the monsters (town, back after a death, home): no experience
             # to make on the way, so a running experience card is paused (xp_card_pause)
             xpcard.away(as_bot(self), _("going to {map}", map=atlas.label(dst)))
+        tally = getattr(self, "tally", None)
+        if tally is not None and dst != self.map_id():
+            tally.leave_map(self.map_id())       # the results: no trip is farming time
         avoid: set[Any] = set(travel.kept_off(self.p))      # the rides the profile switches off
         if not self.p.get("use_black_gold", True):
             avoid.add("Black Gold Teleportation stone")

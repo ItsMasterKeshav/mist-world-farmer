@@ -129,6 +129,9 @@ msgstr ""
 msgid "&Call them by their name"
 msgstr ""
 
+msgid "&Cancel"
+msgstr ""
+
 msgid "&Cancel the shutdown"
 msgstr ""
 
@@ -150,6 +153,9 @@ msgid ""
 msgstr ""
 
 msgid "&Character"
+msgstr ""
+
+msgid "&Character Name (type or choose):"
 msgstr ""
 
 msgid "&Character chain"
@@ -230,6 +236,9 @@ msgstr ""
 msgid "&Delete profile"
 msgstr ""
 
+msgid "&Disable"
+msgstr ""
+
 msgid "&Don't carry on"
 msgstr ""
 
@@ -249,6 +258,9 @@ msgid "&Edit filter"
 msgstr ""
 
 msgid "&Email address:"
+msgstr ""
+
+msgid "&Enable"
 msgstr ""
 
 msgid "&Enable this event"
@@ -271,6 +283,9 @@ msgid "&Enhance equipment up to level:"
 msgstr ""
 
 msgid "&Enhancer character:"
+msgstr ""
+
+msgid "&Enhancer characters in execution order:"
 msgstr ""
 
 msgid "&Equipment Enhancer"
@@ -481,6 +496,9 @@ msgstr ""
 msgid "&Level:"
 msgstr ""
 
+msgid "&Leveling up to 30"
+msgstr ""
+
 msgid "&Log"
 msgstr ""
 
@@ -557,6 +575,9 @@ msgid "&No, keep current language"
 msgstr ""
 
 msgid "&Number of gems:"
+msgstr ""
+
+msgid "&OK"
 msgstr ""
 
 msgid "&Offer version {v} again (you chose to skip it)"
@@ -1165,13 +1186,16 @@ msgstr ""
 msgid "Accept their team &invites"
 msgstr ""
 
+msgid "Account &Email (saved or type new):"
+msgstr ""
+
 msgid "Account &Email:"
 msgstr ""
 
 msgid "Account Settings"
 msgstr ""
 
-msgid "Account and Characters"
+msgid "Account and Character (Auto-Login)"
 msgstr ""
 
 msgid "Account and Connection"
@@ -1206,6 +1230,9 @@ msgid "Activity:"
 msgstr ""
 
 msgid "Ad&vanced"
+msgstr ""
+
+msgid "Add Enhancer character"
 msgstr ""
 
 msgid "Add a character to the chain"
@@ -1295,6 +1322,9 @@ msgid ""
 msgstr ""
 
 msgid "Advanced settings - {name}"
+msgstr ""
+
+msgid "After &breaking weapons, shards should be:"
 msgstr ""
 
 msgid "After Events (Sell & Store)"
@@ -1397,6 +1427,9 @@ msgstr ""
 
 msgid ""
 "Another program is using {keys}, so {action} works only in Uncle Farmer."
+msgstr ""
+
+msgid "Ansible Storehouse only"
 msgstr ""
 
 msgid "Answering"
@@ -1564,6 +1597,9 @@ msgstr ""
 msgid "Black Gold Teleportation Stones"
 msgstr ""
 
+msgid "Blacksmith repair skipped: {err}"
+msgstr ""
+
 msgid "Bosses"
 msgstr ""
 
@@ -1591,6 +1627,9 @@ msgstr ""
 msgid "Breakdown Equipment"
 msgstr ""
 
+msgid "Breaker"
+msgstr ""
+
 msgid "Breaker character is required."
 msgstr ""
 
@@ -1600,6 +1639,9 @@ msgstr ""
 msgid "Breaks {n} {item}."
 msgstr ""
 
+msgid "Breezy Bullfinch quest skipped: {err}"
+msgstr ""
+
 msgid "Bring the selected game to the &front"
 msgstr ""
 
@@ -1607,6 +1649,16 @@ msgid "Broadcast (with a sound)"
 msgstr ""
 
 msgid "Browse a category"
+msgstr ""
+
+msgid ""
+"Brute Valley mission active ({done}/30) - killing {need} in Brute Valley (5041)"
+msgstr ""
+
+msgid "Brute Valley mission completed ({done}/{limit}) - moving on"
+msgstr ""
+
+msgid "Brute Valley mission unavailable - moving on"
 msgstr ""
 
 msgid "Bu&y the ticked lots"
@@ -1640,6 +1692,12 @@ msgid "Busy - send stop first."
 msgstr ""
 
 msgid "Busy, one command at a time. Still on: {what}."
+msgstr ""
+
+msgid "Buy Small Blue Potion when bel&ow:"
+msgstr ""
+
+msgid "Buy Small Red Potion when &below:"
 msgstr ""
 
 msgid "Buy co&llection items"
@@ -1826,6 +1884,15 @@ msgid "Check o&nly"
 msgstr ""
 
 msgid "Check the bag for restocking every (seconds):"
+msgstr ""
+
+msgid "Checked and equipped Karon gear for {cls} (Lv {lv})"
+msgstr ""
+
+msgid "Checked and equipped Level 15 gear for {cls}"
+msgstr ""
+
+msgid "Checked/learned Level 15 skill from Master Taufan"
 msgstr ""
 
 msgid "Chests opened: {n}"
@@ -2241,6 +2308,9 @@ msgstr ""
 msgid "Deaths before stopping:"
 msgstr ""
 
+msgid "Deaths: {n}"
+msgstr ""
+
 msgid "Default for &this one"
 msgstr ""
 
@@ -2254,6 +2324,12 @@ msgid "Delete the schedule for {what} ({who})?"
 msgstr ""
 
 msgid "Delete {name}? This can't be undone."
+msgstr ""
+
+msgid "Delivered 10 Snakeskin to Mage Aratta for 2000 Arnebia"
+msgstr ""
+
+msgid "Delivered Enchanted Bead to {npc} in Breezy Village"
 msgstr ""
 
 msgid "Description:"
@@ -2278,6 +2354,9 @@ msgid "Disabled"
 msgstr ""
 
 msgid "Discard item"
+msgstr ""
+
+msgid "Discarded {n} {item} (Mahogany Necklace already owned)"
 msgstr ""
 
 msgid "Do nothing"
@@ -2335,7 +2414,22 @@ msgstr ""
 msgid "Drop time used after reaching safety (seconds):"
 msgstr ""
 
+msgid "Drop time used: {used}"
+msgstr ""
+
+msgid "Drop time used: {used} (the game gives {day} a day)"
+msgstr ""
+
+msgid "Drop time used: {used} ({n} of the runs don't say)"
+msgstr ""
+
 msgid "Drop time:"
+msgstr ""
+
+msgid "Dropped low-quality equipment: {name}"
+msgstr ""
+
+msgid "Dropped old equipment: {name}"
 msgstr ""
 
 msgid "Dungeon entrance"
@@ -2348,6 +2442,9 @@ msgid "Dungeons to run (ticked ones run one after another)"
 msgstr ""
 
 msgid "Dungeons whose entrance the game's files don't show: {names}"
+msgstr ""
+
+msgid "E&nabled (include this character when running)"
 msgstr ""
 
 msgid ""
@@ -2384,6 +2481,9 @@ msgstr ""
 msgid "Edit &raw script"
 msgstr ""
 
+msgid "Edit Enhancer character"
+msgstr ""
+
 msgid "Edit binding"
 msgstr ""
 
@@ -2415,6 +2515,9 @@ msgid "Enable/&disable filter"
 msgstr ""
 
 msgid "Enabled"
+msgstr ""
+
+msgid "Enchanted Bead quest skipped: {err}"
 msgstr ""
 
 msgid "End on a map &without monsters"
@@ -2453,7 +2556,10 @@ msgstr ""
 msgid "Enhance Crystals (breaking them costs arnebia)"
 msgstr ""
 
-msgid "Enhancer character is required."
+msgid "Enhancer"
+msgstr ""
+
+msgid "Enhancer Character"
 msgstr ""
 
 msgid "Enter a keyboard profile name on one line."
@@ -2486,6 +2592,9 @@ msgstr ""
 msgid "Enter the time as HH:MM, for example 22:30."
 msgstr ""
 
+msgid "Entered Breezy Village hourly barrier instance ({map})"
+msgstr ""
+
 msgid ""
 "Entrance: on {map}, at one of the {n} entrances the game marks there ({spots}). The bot looks at each until the game shows the {name} circle, and remembers it for next time."
 msgstr ""
@@ -2506,6 +2615,12 @@ msgid "Equipment Maker and spending"
 msgstr ""
 
 msgid "Equipment picked up while farming: throw away these rarities"
+msgstr ""
+
+msgid "Equipped {item}"
+msgstr ""
+
+msgid "Equipped {item} from Celestial Elder"
 msgstr ""
 
 msgid "Errors only"
@@ -2573,11 +2688,20 @@ msgstr ""
 msgid "Exchange"
 msgstr ""
 
+msgid "Exchanged 5 Anaconda's Gall for Mahogany Necklace"
+msgstr ""
+
 msgid "Experience"
 msgstr ""
 
 msgid ""
 "Experience cards to keep running while farming (the strongest ticked one in the bag first)"
+msgstr ""
+
+msgid "Experience lost (deaths): {n}"
+msgstr ""
+
+msgid "Experience lost: {n}"
 msgstr ""
 
 msgid "Expert"
@@ -2608,6 +2732,9 @@ msgid "Farming plan"
 msgstr ""
 
 msgid "Farming spot"
+msgstr ""
+
+msgid "Farming time: {used}, {kills} kills, {deaths} deaths"
 msgstr ""
 
 msgid "Feed Animal &Shed (breed beast)"
@@ -2672,6 +2799,9 @@ msgid "Firing at our gang's area (a shot kills the player it hits)"
 msgstr ""
 
 msgid "First &wait away from the map (seconds):"
+msgstr ""
+
+msgid "First Ansible Storehouse, then Shop"
 msgstr ""
 
 msgid "Fishing"
@@ -2783,6 +2913,9 @@ msgstr ""
 msgid "Gang name"
 msgstr ""
 
+msgid "Gang {g}"
+msgstr ""
+
 msgid "Gangs"
 msgstr ""
 
@@ -2823,6 +2956,9 @@ msgstr ""
 msgid "Gear"
 msgstr ""
 
+msgid "Gear is broken or about to break - heading to Blacksmith to repair"
+msgstr ""
+
 msgid "Gear of level {lo} and up: Level {lv} crystals"
 msgstr ""
 
@@ -2844,9 +2980,6 @@ msgstr ""
 msgid "Gem Maker"
 msgstr ""
 
-msgid "Gem Maker, Equipment Enhancer and chores"
-msgstr ""
-
 msgid "Gem Shards"
 msgstr ""
 
@@ -2866,6 +2999,9 @@ msgid "Get more Level 1 shards &from:"
 msgstr ""
 
 msgid "Getting there"
+msgstr ""
+
+msgid "Giant Rock Level 15 storehouse deposit skipped: {err}"
 msgstr ""
 
 msgid "Gifts to redeem with turkeys (up to 2 times a day each)"
@@ -2944,6 +3080,9 @@ msgid "Grand Master"
 msgstr ""
 
 msgid "Guard Barr did not give Barr's Letter"
+msgstr ""
+
+msgid "Guard Captain Martin mission completed ({done}/{limit}) - moving on"
 msgstr ""
 
 msgid "HP"
@@ -3096,6 +3235,12 @@ msgid "How &many of the selected lot:"
 msgstr ""
 
 msgid "How it works:"
+msgstr ""
+
+msgid "How many Small &Blue Potion to buy:"
+msgstr ""
+
+msgid "How many Small &Red Potion to buy:"
 msgstr ""
 
 msgid "How many of each to have in the bag (0: don't make it)."
@@ -3335,6 +3480,16 @@ msgstr ""
 msgid "KEYBOARD SHORTCUTS"
 msgstr ""
 
+msgid "Karon Traveling Merchant check skipped: {err}"
+msgstr ""
+
+msgid ""
+"Karst Cave mission active ({done}/50) - killing {need} in Karst cave (5061)"
+msgstr ""
+
+msgid "Karst Cave mission unavailable - moving on"
+msgstr ""
+
 msgid "Keep &old files:"
 msgstr ""
 
@@ -3461,6 +3616,9 @@ msgstr ""
 msgid "Leads to: {maps}"
 msgstr ""
 
+msgid "Learned Level 25 skill from Master Drunk"
+msgstr ""
+
 msgid "Leave as it is"
 msgstr ""
 
@@ -3487,7 +3645,16 @@ msgid ""
 "Let other programs press &keys in the game (NVDA Remote, a controller mapper)"
 msgstr ""
 
+msgid "Level 15 &Equipment source:"
+msgstr ""
+
 msgid "Level {level} {cls}, {piece}, {quality}: {count}"
+msgstr ""
+
+msgid "Leveling Target and Level 15 Gear"
+msgstr ""
+
+msgid "Leveling up to 30 Settings"
 msgstr ""
 
 msgid "Levels gained: {n}, now level {level}"
@@ -3516,6 +3683,15 @@ msgid "Listen for sounds"
 msgstr ""
 
 msgid "Listing"
+msgstr ""
+
+msgid "Little Girl mission already done - skipping to Rat quest"
+msgstr ""
+
+msgid "Little Girl mission unavailable or already done - skipping"
+msgstr ""
+
+msgid "Little Girl skipped: {err}"
 msgstr ""
 
 msgid "Loading the changelog…"
@@ -3940,6 +4116,9 @@ msgstr ""
 msgid "My friends in the game"
 msgstr ""
 
+msgid "My gang"
+msgstr ""
+
 msgid "My list ({n})"
 msgstr ""
 
@@ -3959,7 +4138,7 @@ msgstr ""
 msgid "NPCs"
 msgstr ""
 
-msgid "Names or &ids who may join (separated by commas):"
+msgid "Names or &ids who may join (separated by spaces or commas):"
 msgstr ""
 
 msgid "Nearby"
@@ -4011,9 +4190,6 @@ msgid "Next panel"
 msgstr ""
 
 msgid "No"
-msgstr ""
-
-msgid "No Gem Maker, Equipment Enhancer or chores runs."
 msgstr ""
 
 msgid "No active game link"
@@ -4093,6 +4269,9 @@ msgid ""
 msgstr ""
 
 msgid "No other character has settings yet."
+msgstr ""
+
+msgid "No other jobs."
 msgstr ""
 
 msgid "No pet"
@@ -4382,6 +4561,10 @@ msgstr ""
 msgid "Other items picked up:"
 msgstr ""
 
+msgid ""
+"Other jobs (Gem Maker, selling, restocking, chores, runs that never farmed...)"
+msgstr ""
+
 msgid "Our blue potions"
 msgstr ""
 
@@ -4590,13 +4773,22 @@ msgstr ""
 msgid "Players never to &shoot (allies):"
 msgstr ""
 
+msgid "Please add at least one Enhancer character."
+msgstr ""
+
 msgid "Please add at least one account."
+msgstr ""
+
+msgid "Please enable at least one Enhancer character."
 msgstr ""
 
 msgid "Please enter a character name."
 msgstr ""
 
 msgid "Please enter the Account / Email."
+msgstr ""
+
+msgid "Please enter the enhancer character name."
 msgstr ""
 
 msgid "Please select your Mist World game folder."
@@ -4762,6 +4954,13 @@ msgstr ""
 msgid "Rare"
 msgstr ""
 
+msgid ""
+"Rat Elimination Mission already active ({done}/8) - finishing {need} rats in granary"
+msgstr ""
+
+msgid "Rat Elimination Mission is no longer available - moving on"
+msgstr ""
+
 msgid "Re&move"
 msgstr ""
 
@@ -4769,6 +4968,9 @@ msgid "Re&move debuffs with the class's dispel"
 msgstr ""
 
 msgid "Re&name"
+msgstr ""
+
+msgid "Reached Level {lv} - switching to Lv 15 gear and Sunset skills"
 msgstr ""
 
 msgid "Read MP near the potion mark every (seconds):"
@@ -4856,6 +5058,9 @@ msgstr ""
 
 msgid ""
 "Repair our gang's &highlands (first what is under 100%, what is at 100% last)"
+msgstr ""
+
+msgid "Repaired {n} equipment piece(s) at Blacksmith"
 msgstr ""
 
 msgid "Replace keyboard profile {name}?"
@@ -4979,6 +5184,9 @@ msgstr ""
 msgid "Runs from source: it never updates itself (use git pull)."
 msgstr ""
 
+msgid "Runs that never farmed"
+msgstr ""
+
 msgid "Runs: {n}"
 msgstr ""
 
@@ -5036,6 +5244,9 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+msgid "Save and S&tart"
+msgstr ""
+
 msgid "Save and check for updates &now"
 msgstr ""
 
@@ -5080,6 +5291,9 @@ msgid "Say how many of at least one potion to have, or choose what to fuse."
 msgstr ""
 
 msgid "Scan complete."
+msgstr ""
+
+msgid "Scanning character list for {name}..."
 msgstr ""
 
 msgid "Sche&dules"
@@ -5161,6 +5375,9 @@ msgid "Sell / Store &Gem Shards (uses Character -> Bag and supplies rules)"
 msgstr ""
 
 msgid "Sell and store by these lists, then come back"
+msgstr ""
+
+msgid "Sell at Shard Market"
 msgstr ""
 
 msgid "Sell it and come back"
@@ -5343,10 +5560,16 @@ msgid ""
 "Skip this list when the run starts on its first farming &map (a Stop, then a start again where it was farming)"
 msgstr ""
 
-msgid "Skipping daily chores for {name}: {why}"
+msgid "Skipping {label} for {name}: {why}"
 msgstr ""
 
-msgid "Skipping {name}: {why}"
+msgid "Small Blue Potion"
+msgstr ""
+
+msgid "Small Red Potion"
+msgstr ""
+
+msgid "Snakeskin in bag: {cnt} ({pairs} pair(s) of 10 to deliver)"
 msgstr ""
 
 msgid "Snow mountain prince"
@@ -5646,6 +5869,9 @@ msgstr ""
 msgid "Stops {rules}."
 msgstr ""
 
+msgid "Store in Ansible Space-Time Storehouse"
+msgstr ""
+
 msgid "Store in storehouse"
 msgstr ""
 
@@ -5654,6 +5880,14 @@ msgstr ""
 
 msgid ""
 "Stored or sold on a bag trip: on the Full bag page, choose to sell and store when the bag is full"
+msgstr ""
+
+msgid ""
+"Stored {n} Level 15 equipment piece(s) in Giant Rock City Soul Storehouse"
+msgstr ""
+
+msgid ""
+"Stored {n} Perfect/Rare/Legendary piece(s) in Ansible Space-Time Storehouse"
 msgstr ""
 
 msgid "Storehouse list"
@@ -5707,6 +5941,9 @@ msgstr ""
 msgid "Taken out of the storehouse:"
 msgstr ""
 
+msgid "Talent points checked: {have} (need {need} more)"
+msgstr ""
+
 msgid "Talents"
 msgstr ""
 
@@ -5717,6 +5954,9 @@ msgid "Talk with other players and the developer in the Telegram group: {link}"
 msgstr ""
 
 msgid "Tar&gets, tried in order:"
+msgstr ""
+
+msgid "Target &Level:"
 msgstr ""
 
 msgid "Target east"
@@ -6474,6 +6714,13 @@ msgstr ""
 msgid "Time (HH:MM):"
 msgstr ""
 
+msgid "Time apart from jobs and pauses: {run}"
+msgstr ""
+
+msgid ""
+"Time apart from jobs and pauses: {run}, of which {other} trips and waits"
+msgstr ""
+
 msgid "Time between potions (seconds):"
 msgstr ""
 
@@ -6482,9 +6729,6 @@ msgid ""
 msgstr ""
 
 msgid "Time remaining: {left}"
-msgstr ""
-
-msgid "Time used: {used}, {kills} kills, {deaths} deaths"
 msgstr ""
 
 msgid "Time: hours go from 0 to 23 and minutes from 0 to 59"
@@ -7059,6 +7303,9 @@ msgstr ""
 msgid "Zip files"
 msgstr ""
 
+msgid "[Disabled] "
+msgstr ""
+
 msgid "a chat line"
 msgstr ""
 
@@ -7539,6 +7786,9 @@ msgstr ""
 
 msgid ""
 "changing medals needs the agent that comes with this version: restart the game once"
+msgstr ""
+
+msgid "character '{name}' was not found on account {email}"
 msgstr ""
 
 msgid "charge in"
@@ -10085,6 +10335,9 @@ msgstr ""
 msgid "talents set: {names} ({cost} arnebia)"
 msgstr ""
 
+msgid "talents.reset returned False for {want}"
+msgstr ""
+
 msgid "talk to whom? write: talk Cable Car manager"
 msgstr ""
 
@@ -12080,6 +12333,9 @@ msgstr ""
 msgid "{name} (level {level})"
 msgstr ""
 
+msgid "{name} (never farmed)"
+msgstr ""
+
 msgid "{name} (pet)"
 msgstr ""
 
@@ -12322,6 +12578,9 @@ msgstr ""
 msgid "{npc} offers no hunting bounty"
 msgstr ""
 
+msgid "{npc} skipped: {err}"
+msgstr ""
+
 msgid "{npc} was {far}; menu open: {menu}"
 msgstr ""
 
@@ -12375,6 +12634,9 @@ msgid "{n} deaths"
 msgstr ""
 
 msgid "{n} experience"
+msgstr ""
+
+msgid "{n} experience lost"
 msgstr ""
 
 msgid "{n} failures in a row - stopping {item}"
