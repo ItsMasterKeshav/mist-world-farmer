@@ -1999,12 +1999,38 @@ class Runner:
             res = b.a.json("mem equipment")
             return [r for r in res if jsonio.is_object(r)] if jsonio.is_array(res) else []
 
+        def _clean_name(row_name: str) -> str:
+            return re.sub(r"lzs\d*", "", row_name).strip()
+
         def _matches_item(row_name: str, base_name: str) -> bool:
+            clean = _clean_name(row_name)
             pat = r"\s+".join(re.escape(w) for w in base_name.strip().split())
-            return re.search(pat, row_name, re.I) is not None
+            if re.search(pat, clean, re.I) is not None:
+                return True
+            if base_name.strip().lower() == "bronze shoulders":
+                return re.search(r"\bbronze\s+pauldrons?\b", clean, re.I) is not None
+            return False
+
+        def _slot_of(item_name: str) -> str:
+            low = _clean_name(item_name).lower()
+            if re.search(r"\b(?:helmet|helm|hat|hood|cap)\b", low):
+                return "head"
+            if re.search(r"\b(?:shoulders?|cape|cloak|shawl|mantle|pauldrons?|wings?|scarf)\b", low):
+                return "shoulder"
+            if re.search(r"\b(?:armor|armour|robe|clothes|shirt)\b", low):
+                return "body"
+            if re.search(r"\bbelt\b", low):
+                return "belt"
+            if re.search(r"\b(?:boots|shoes|sandals)\b", low):
+                return "feet"
+            if re.search(r"\b(?:leggings|pants|trousers)\b", low):
+                return "legs"
+            if re.search(r"\b(?:bow|sword|hammer|dagger|staff|scepter|stick|cudgel|axe|wand)\b", low):
+                return "weapon"
+            return ""
 
         def _lv15_priority(r: dict[str, Any]) -> tuple[int, int, int]:
-            nm_l = str(r.get("name") or "").lower()
+            nm_l = _clean_name(str(r.get("name") or "")).lower()
             m_enh = re.search(r"\+\s*(\d+)", nm_l)
             enh = int(m_enh.group(1)) if m_enh else int(r.get("enhance") or r.get("q") or 0)
             if "refined" in nm_l:
@@ -2017,19 +2043,32 @@ class Runner:
                 tier = 0
             return (min(enh, 8), tier, int(r.get("p") or 0))
 
-        def _is_worn_or_in_bag(base_name: str) -> tuple[bool, bool]:
-            eq = _eq_rows()
-            worn = any(int(r.get("equipped") or 0) > 0 and _matches_item(str(r.get("name") or ""), base_name) for r in eq)
-            in_bag = any(int(r.get("equipped") or 0) <= 0 and _matches_item(str(r.get("name") or ""), base_name) for r in eq)
-            return worn, in_bag
-
-        # 1. Unequip and drop old Karon / low-quality gear first so bag & weight are free for Lv 15 gear.
-        from . import craftgear
         old_karon_rx = re.compile(
             r"(?i)\b(?:bamboo\s+bow|wooden\s+stick|cudgel|straw\s+sandals|straw\s+hat|"
             r"bark\s+belt|tulle\s+cape|cotton\s+clothes|linen\s+trousers|long\s+pants|"
             r"mahogany\s+bracelet|mahogany\s+ring)\b"
         )
+
+        def _is_worn_or_in_bag(base_name: str) -> tuple[bool, bool]:
+            eq = _eq_rows()
+            slot = _slot_of(base_name)
+            worn = any(
+                int(r.get("equipped") or 0) > 0
+                and (
+                    _matches_item(str(r.get("name") or ""), base_name)
+                    or (
+                        slot
+                        and _slot_of(str(r.get("name") or "")) == slot
+                        and not old_karon_rx.search(_clean_name(str(r.get("name") or "")))
+                    )
+                )
+                for r in eq
+            )
+            in_bag = any(int(r.get("equipped") or 0) <= 0 and _matches_item(str(r.get("name") or ""), base_name) for r in eq)
+            return worn, in_bag
+
+        # 1. Unequip and drop ONLY plain/unenhanced old Karon gear first so bag & weight are free for Lv 15 gear.
+        from . import craftgear
         for r in _eq_rows():
             nm = str(r.get("name") or "").strip()
             uid = r.get("uid")
@@ -2037,7 +2076,7 @@ class Runner:
                 continue
             if any(k in nm.lower() for k in ("mahogany necklace", "gold ring", "jade ring")):
                 continue
-            if any(q in nm.lower() for q in ("perfect", "rare", "legendary")):
+            if self._is_protected_gear(r):
                 continue
             if old_karon_rx.search(nm):
                 if int(r.get("equipped") or 0) != 0:
@@ -2051,10 +2090,80 @@ class Runner:
                         b.log(_("Dropped old equipment: {name}", name=nm))
                 except Exception:
                     pass
-        self._do_loot_lv15_cleanup(node, b, o)
 
-        # 2. Withdraw best-priority Lv 15 gear from Ansible Space-Time Storehouse (Refined > Great > Rare/Legendary/Perfect, +8 cap).
-        if source in ("store_then_shop", "store_only"):
+        acc_specs: list[tuple[str, re.Pattern[str]]] = [
+            ("necklace", re.compile(r"(?i)\b(?:necklace|pendant|amulet)\b")),
+            ("bracelet", re.compile(r"(?i)\bbracelet\b")),
+            ("left ring", re.compile(r"(?i)\bleft\b.*\bring\b|\bring\b.*\bleft\b")),
+            ("right ring", re.compile(r"(?i)\bright\b.*\bring\b|\bring\b.*\bright\b")),
+        ]
+
+        def _acc_worn_or_in_bag(pat: re.Pattern[str]) -> tuple[bool, bool]:
+            eq = _eq_rows()
+            worn = any(
+                int(r.get("equipped") or 0) > 0
+                and pat.search(_clean_name(str(r.get("name") or "")))
+                and not old_karon_rx.search(_clean_name(str(r.get("name") or "")))
+                and "mahogany necklace" not in _clean_name(str(r.get("name") or "")).lower()
+                for r in eq
+            )
+            in_bag = any(
+                int(r.get("equipped") or 0) <= 0
+                and pat.search(_clean_name(str(r.get("name") or "")))
+                and not old_karon_rx.search(_clean_name(str(r.get("name") or "")))
+                and "mahogany necklace" not in _clean_name(str(r.get("name") or "")).lower()
+                for r in eq
+            )
+            return worn, in_bag
+
+        def _equip_best_lv15() -> None:
+            eq_all = _eq_rows()
+            for item_name in wanted_items:
+                candidates = [r for r in eq_all if _matches_item(str(r.get("name") or ""), item_name) and isinstance(r.get("uid"), int)]
+                if not candidates:
+                    continue
+                candidates.sort(key=_lv15_priority, reverse=True)
+                best = candidates[0]
+                if int(best.get("equipped") or 0) > 0:
+                    continue
+                uid = int(best["uid"])
+                try:
+                    b.a.send(f"gearwear {uid} on")
+                    b.sleep(0.15)
+                except Exception:
+                    pass
+            for _acc_label, acc_pat in acc_specs:
+                candidates = [
+                    r for r in eq_all
+                    if acc_pat.search(_clean_name(str(r.get("name") or "")))
+                    and isinstance(r.get("uid"), int)
+                ]
+                if not candidates:
+                    continue
+                candidates.sort(key=_lv15_priority, reverse=True)
+                best = candidates[0]
+                if int(best.get("equipped") or 0) > 0:
+                    continue
+                uid = int(best["uid"])
+                try:
+                    b.a.send(f"gearwear {uid} on")
+                    b.sleep(0.15)
+                except Exception:
+                    pass
+
+        # 2. First equip any Lv 15 / accessory gear already in the bag, then check which of the 11 slots are missing.
+        _equip_best_lv15()
+        missing_items = [item_name for item_name in wanted_items if not _is_worn_or_in_bag(item_name)[0]]
+        missing_accs = [(lbl, pat) for lbl, pat in acc_specs if not _acc_worn_or_in_bag(pat)[0]]
+        if not missing_items and not missing_accs:
+            b.log(_("All 11 equipment slots already equipped ({cls}) - skipping storehouse and shop", cls=cls_name))
+        else:
+            worn_list = [_clean_name(str(r.get("name") or "")) for r in _eq_rows() if int(r.get("equipped") or 0) > 0]
+            missing_desc = [*missing_items, *(lbl for lbl, _p in missing_accs)]
+            b.log(_("Missing gear ({cls}): {items} (currently worn: {worn})", cls=cls_name, items=", ".join(missing_desc), worn=", ".join(worn_list) or "none"))
+
+        # 3. Only visit storehouse if at least one of the 11 slots is missing (never go to store if all 11 are worn).
+        if (missing_items or missing_accs) and source in ("store_then_shop", "store_only"):
             opened_storage_once = False
             try:
                 houses = [c for c in town.knowledge.service_npcs("storehouse") if "ansible space-time storehouse" in c[1].lower()]
@@ -2066,6 +2175,7 @@ class Runner:
                     ]
                 if houses:
                     def _ensure_equip_storage() -> dict[str, Any] | None:
+                        nonlocal opened_storage_once
                         d_cur = b.dialog()
                         if not d_cur.get("open"):
                             town.visit(b, "storehouse", candidates=houses)
@@ -2078,25 +2188,23 @@ class Runner:
                         if not top_cur:
                             return None
                         if b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
-                            for sec in town.storehouse_sections(wanted_items[0], "withdraw"):
-                                if b.find_entry(top_cur, sec) is not None:
-                                    if town.open_section(b, sec, timeout=2.5) or town.open_section(b, sec, keys=True, timeout=2.5):
-                                        break
+                            eq_sec = r"^\s*equipment\s+storage"
+                            opened = town.open_section(b, eq_sec, timeout=1.5) or town.open_section(b, eq_sec, keys=True, timeout=1.5)
+                            opened_storage_once = True
+                            if not opened:
+                                b.log(_("Storehouse equipment storage is empty or unavailable - skipping storehouse"))
+                                return None
                             d_cur = b.dialog()
                             top_cur = d_cur.get("top") if d_cur.get("open") else None
                         if not top_cur or b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
                             return None
                         return top_cur
 
-                    for item_name in wanted_items:
+                    for item_name in missing_items:
                         if b.stop_event.is_set():
                             break
-                        eq_now = _eq_rows()
-                        best_owned = max(
-                            (_lv15_priority(r) for r in eq_now if _matches_item(str(r.get("name") or ""), item_name)),
-                            default=(-1, -1, -1),
-                        )
-                        if best_owned[0] >= 8 and best_owned[1] >= 3:
+                        worn, in_bag = _is_worn_or_in_bag(item_name)
+                        if worn or in_bag:
                             continue
                         top = _ensure_equip_storage()
                         if not top or not isinstance(top.get("rows"), list):
@@ -2111,9 +2219,7 @@ class Runner:
                                     continue
                                 txt = self._entry_text_at(top, (r_idx, c_idx))
                                 if txt and _matches_item(txt, item_name):
-                                    prio = _lv15_priority({"name": txt})
-                                    if prio > best_owned:
-                                        matches.append((prio, r_idx, c_idx))
+                                    matches.append((_lv15_priority({"name": txt}), r_idx, c_idx))
                         if not matches:
                             continue
                         matches.sort(key=lambda t: t[0], reverse=True)
@@ -2124,11 +2230,41 @@ class Runner:
                             if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
                                 b.choose(town.CONFIRM)
                                 b.sleep(0.2)
+                    for acc_label, acc_pat in missing_accs:
+                        if b.stop_event.is_set():
+                            break
+                        worn, in_bag = _acc_worn_or_in_bag(acc_pat)
+                        if worn or in_bag:
+                            continue
+                        top = _ensure_equip_storage()
+                        if not top or not isinstance(top.get("rows"), list):
+                            break
+                        opened_storage_once = True
+                        acc_matches: list[tuple[tuple[int, int, int], int, int]] = []
+                        for r_idx, row in enumerate(top.get("rows") or []):
+                            if not isinstance(row, list):
+                                continue
+                            for c_idx, entry in enumerate(row):
+                                if not isinstance(entry, dict):
+                                    continue
+                                txt = _clean_name(self._entry_text_at(top, (r_idx, c_idx)))
+                                if txt and acc_pat.search(txt):
+                                    acc_matches.append((_lv15_priority({"name": txt}), r_idx, c_idx))
+                        if not acc_matches:
+                            continue
+                        acc_matches.sort(key=lambda t: t[0], reverse=True)
+                        _prio, r_idx, c_idx = acc_matches[0]
+                        if town.menus.choose_at(b, top, r_idx, c_idx):
+                            b.sleep(0.25)
+                            cd = b.dialog()
+                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                b.choose(town.CONFIRM)
+                                b.sleep(0.2)
                     b.close_dialogs()
             except Exception:
                 b.close_dialogs()
             if not opened_storage_once:
-                for item_name in wanted_items:
+                for item_name in missing_items:
                     worn, in_bag = _is_worn_or_in_bag(item_name)
                     if worn or in_bag:
                         continue
@@ -2137,8 +2273,8 @@ class Runner:
                     except Exception:
                         pass
 
-        if source in ("store_then_shop", "shop_only"):
-            for item_name in wanted_items:
+        if missing_items and source in ("store_then_shop", "shop_only"):
+            for item_name in missing_items:
                 worn, in_bag = _is_worn_or_in_bag(item_name)
                 if worn or in_bag:
                     continue
@@ -2147,24 +2283,35 @@ class Runner:
                 except Exception:
                     pass
 
-        eq_all = _eq_rows()
-        for item_name in wanted_items:
-            candidates = [r for r in eq_all if _matches_item(str(r.get("name") or ""), item_name) and isinstance(r.get("uid"), int)]
-            if not candidates:
+        if missing_items or missing_accs:
+            _equip_best_lv15()
+        # 3. Drop only unequipped plain old Karon gear that was replaced.
+        for r in _eq_rows():
+            if int(r.get("equipped") or 0) != 0:
                 continue
-            candidates.sort(key=_lv15_priority, reverse=True)
-            best = candidates[0]
-            if int(best.get("equipped") or 0) > 0:
+            nm = str(r.get("name") or "").strip()
+            uid = r.get("uid")
+            if not nm or not isinstance(uid, int) or self._is_protected_gear(r):
                 continue
-            uid = int(best["uid"])
-            try:
-                b.a.send(f"gearwear {uid} on")
-                b.sleep(0.15)
-            except Exception:
-                pass
-        # 3. Drop old Karon / low-quality gear that was just replaced and unequipped.
-        self._do_loot_lv15_cleanup(node, b, o)
+            if old_karon_rx.search(nm):
+                try:
+                    if craftgear.throw_away(b, uid, nm):
+                        b.log(_("Dropped old equipment: {name}", name=nm))
+                except Exception:
+                    pass
         b.log(_("Checked and equipped Level 15 gear for {cls}", cls=cls_name), speak=True)
+
+    @staticmethod
+    def _is_protected_gear(r: dict[str, Any]) -> bool:
+        """True if gear is Great/Refined/Perfect/Rare/Legendary/Epic/Flawless or enhanced (+N) and must NEVER be dropped."""
+        nm = str(r.get("name") or "").strip().lower()
+        if any(q in nm for q in ("great", "refined", "perfect", "rare", "legendary", "epic", "flawless")):
+            return True
+        if re.search(r"\+\s*\d+", nm):
+            return True
+        if int(r.get("enhance") or r.get("q") or 0) > 0:
+            return True
+        return False
 
     def _leveling_state_path(self) -> str:
         return os.path.join(paths.PROFILES, "leveling_state.json")
@@ -3622,7 +3769,6 @@ class Runner:
             r"bark\s+belt|tulle\s+cape|cotton\s+clothes|linen\s+trousers|long\s+pants|"
             r"mahogany\s+bracelet|mahogany\s+ring)\b"
         )
-        worn_names = {str(r.get("name") or "").strip().lower() for r in eq if int(r.get("equipped") or 0) != 0}
         for r in eq:
             if int(r.get("equipped") or 0) != 0:
                 continue
@@ -3633,12 +3779,24 @@ class Runner:
             low = name.lower()
             if any(k in low for k in ("mahogany necklace", "gold ring", "jade ring")):
                 continue
+            if self._is_protected_gear(r):
+                rar = (gearthrow.rarity_of(r) or "").lower()
+                if (rar in keep_rarities or any(k in low for k in keep_rarities)) and uid not in start_ids:
+                    keep_uids.append(uid)
+                continue
+            if uid in start_ids and not old_karon_rx.search(low):
+                continue
             rar = (gearthrow.rarity_of(r) or "").lower()
             if rar in keep_rarities or any(k in low for k in keep_rarities):
                 keep_uids.append(uid)
             elif rar in ("crude", "common", "sophisticated") or old_karon_rx.search(low):
-                drop_list.append((uid, name))
-            elif uid not in start_ids and not rar and low in worn_names:
+                if int(getattr(b, "agent_version", 0) or 0) >= gearthrow.GEAR_DISCARD_AGENT:
+                    info = gearthrow.details(b, r)
+                    if info is None:
+                        continue
+                    info_l = info.lower()
+                    if any(q in info_l for q in ("great", "refined", "perfect", "rare", "legendary", "epic", "flawless", "plus:")) or re.search(r"\+\s*\d+", info_l):
+                        continue
                 drop_list.append((uid, name))
         for uid, name in drop_list:
             if b.stop_event.is_set():

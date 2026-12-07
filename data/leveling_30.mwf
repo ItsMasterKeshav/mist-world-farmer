@@ -44,6 +44,9 @@ if level >= target_level
   say {character_name} is already Level {level} (>= {target_level}). Stopping!
 else
   call buy_small_potions
+  if level < 15
+    equip_karon_gear
+  end
   call check_lv15_gear
 
   # --- STAGES 1-3: Karon Village (1001) ONLY while level < 13 (never revisit 1001 at Lv 13+) ---

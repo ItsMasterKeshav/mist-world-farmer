@@ -1282,8 +1282,11 @@ def buy(b: Bot, item: str, n: int, *, stock: int | None = None) -> int:
         return got_storage + buy_shards_at_market(b, item, needed)
     shops = shops_for(item)
     if not shops:
-        if knowledge.category(item) == "weapon":
+        cat = knowledge.category(item)
+        if cat == "weapon":
             shops = knowledge.service_npcs("weapon_merchant")
+        elif cat == "armor" or is_equipment_name(item):
+            shops = knowledge.service_npcs("armor_merchant")
     if not shops:
         raise Stopped(_("I don't know which shop sells {item}", item=item))
     shops = in_town(b, shops)

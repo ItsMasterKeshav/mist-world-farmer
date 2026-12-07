@@ -1652,3 +1652,74 @@ def test_equip_lv15_drops_old_karon_gear_and_withdraws_best_from_storehouse(monk
     equipped_names = {row["name"] for row in eq_state if row["equipped"] > 0}
     assert "Refined bronze helmet +8" in equipped_names
     assert "Great wooden bow +5" in equipped_names
+
+
+def test_loot_lv15_cleanup_never_drops_great_refined_enhanced_or_start_gear(monkeypatch) -> None:
+    from types import SimpleNamespace
+    from mistworldfarmer.engine import craftgear
+
+    eq_state = [
+        {"uid": 10, "name": "Great bronze armor +5", "o": 1, "equipped": 0},
+        {"uid": 11, "name": "Refined wooden bow +8", "o": 2, "equipped": 0},
+        {"uid": 12, "name": "bronze helmet", "o": 1, "equipped": 0},   # in gear_start
+        {"uid": 13, "name": "crude bronze boots", "o": 0, "equipped": 0},
+        {"uid": 14, "name": "straw hat", "o": 0, "equipped": 0},
+    ]
+    thrown: list[str] = []
+    bot = SimpleNamespace(
+        character="bandaria",
+        p={},
+        vars={},
+        gear_start={12},
+        stop_event=SimpleNamespace(is_set=lambda: False),
+        a=SimpleNamespace(json=lambda cmd: list(eq_state) if cmd == "mem equipment" else []),
+        log=lambda *_a, **_kw: None,
+        travel=lambda *_a, **_kw: None,
+    )
+    r = S.Runner(bot, "say ok")
+    monkeypatch.setattr(r, "names", lambda: {"level": 15})
+    monkeypatch.setattr(craftgear, "throw_away", lambda _b, _uid, nm: (thrown.append(nm), True)[1])
+
+    r._do_loot_lv15_cleanup(S.Node("loot_lv15_cleanup", 1, {}), bot, {})
+
+    assert "Great bronze armor +5" not in thrown
+    assert "Refined wooden bow +8" not in thrown
+    assert "bronze helmet" not in thrown
+    assert "crude bronze boots" in thrown
+    assert "straw hat" in thrown
+
+
+def test_equip_lv15_skips_storehouse_and_shop_when_all_lv15_worn(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    worn_lv15 = [
+        {"uid": 1, "name": "Great wooden bow +5", "equipped": 1},
+        {"uid": 2, "name": "Great bronze helmet", "equipped": 1},
+        {"uid": 3, "name": "Great Bronze Pauldrons", "equipped": 1},
+        {"uid": 4, "name": "Great bronze armor", "equipped": 1},
+        {"uid": 5, "name": "Bronze Belt", "equipped": 1},
+        {"uid": 6, "name": "Bronze Boots", "equipped": 1},
+        {"uid": 7, "name": "Bronze Leggings", "equipped": 1},
+        {"uid": 8, "name": "Great Golden necklace", "equipped": 1},
+        {"uid": 9, "name": "Great gold bracelet", "equipped": 1},
+        {"uid": 10, "name": "Great gold ring (left)", "equipped": 1},
+        {"uid": 11, "name": "Great gold ring (right)", "equipped": 1},
+    ]
+    visited: list[str] = []
+    bot = SimpleNamespace(
+        character="bandaria",
+        p={},
+        vars={},
+        stop_event=SimpleNamespace(is_set=lambda: False),
+        a=SimpleNamespace(json=lambda cmd: list(worn_lv15) if cmd == "mem equipment" else [], send=lambda *_a: None),
+        sleep=lambda _s: None,
+        log=lambda *_a, **_kw: None,
+    )
+    r = S.Runner(bot, "say ok")
+    monkeypatch.setattr(r, "names", lambda: {"level": 15, "char_class": "Hunter", "gear_source": "store_then_shop"})
+    monkeypatch.setattr(S.town, "visit", lambda *_a, **_kw: visited.append("visit"))
+    monkeypatch.setattr(S.town, "withdraw", lambda *_a, **_kw: visited.append("withdraw") or 0)
+    monkeypatch.setattr(S.town, "buy", lambda *_a, **_kw: visited.append("buy") or 0)
+
+    r._do_equip_lv15(S.Node("equip_lv15", 1, {}), bot, {"source": "store_then_shop"})
+    assert visited == []
