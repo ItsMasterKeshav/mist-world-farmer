@@ -2055,7 +2055,7 @@ class Runner:
 
         # 2. Withdraw best-priority Lv 15 gear from Ansible Space-Time Storehouse (Refined > Great > Rare/Legendary/Perfect, +8 cap).
         if source in ("store_then_shop", "store_only"):
-            opened_storage_once = False
+            checked_in_storage: set[str] = set()
             try:
                 houses = [c for c in town.knowledge.service_npcs("storehouse") if "ansible space-time storehouse" in c[1].lower()]
                 if not houses:
@@ -2066,27 +2066,33 @@ class Runner:
                     ]
                 if houses:
                     def _ensure_equip_storage() -> dict[str, Any] | None:
-                        d_cur = b.dialog()
-                        if not d_cur.get("open"):
-                            town.visit(b, "storehouse", candidates=houses)
+                        for attempt in range(2):
                             d_cur = b.dialog()
-                        if not d_cur.get("open"):
-                            return None
-                        town._select_storehouse_branch(b, "Ansible Space-Time Storehouse")
-                        d_cur = b.dialog()
-                        top_cur = d_cur.get("top") if d_cur.get("open") else None
-                        if not top_cur:
-                            return None
-                        if b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
-                            for sec in town.storehouse_sections(wanted_items[0], "withdraw"):
-                                if b.find_entry(top_cur, sec) is not None:
-                                    if town.open_section(b, sec, timeout=2.5) or town.open_section(b, sec, keys=True, timeout=2.5):
-                                        break
+                            if not d_cur.get("open"):
+                                town.visit(b, "storehouse", candidates=houses)
+                                b.sleep(0.15)
+                                d_cur = b.dialog()
+                            if not d_cur.get("open"):
+                                continue
+                            town._select_storehouse_branch(b, "Ansible Space-Time Storehouse")
                             d_cur = b.dialog()
                             top_cur = d_cur.get("top") if d_cur.get("open") else None
-                        if not top_cur or b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
-                            return None
-                        return top_cur
+                            if not top_cur:
+                                b.close_dialogs()
+                                continue
+                            if b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
+                                for sec in town.storehouse_sections(wanted_items[0], "withdraw"):
+                                    if b.find_entry(top_cur, sec) is not None:
+                                        if town.open_section(b, sec, timeout=2.5) or town.open_section(b, sec, keys=True, timeout=2.5):
+                                            break
+                                d_cur = b.dialog()
+                                top_cur = d_cur.get("top") if d_cur.get("open") else None
+                            if top_cur and b.find_entry(top_cur, r"^\s*equipment\s+storage") is None:
+                                return top_cur
+                            if attempt == 0:
+                                b.close_dialogs()
+                                b.sleep(0.15)
+                        return None
 
                     for item_name in wanted_items:
                         if b.stop_event.is_set():
@@ -2097,11 +2103,12 @@ class Runner:
                             default=(-1, -1, -1),
                         )
                         if best_owned[0] >= 8 and best_owned[1] >= 3:
+                            checked_in_storage.add(item_name)
                             continue
                         top = _ensure_equip_storage()
                         if not top or not isinstance(top.get("rows"), list):
-                            break
-                        opened_storage_once = True
+                            continue
+                        checked_in_storage.add(item_name)
                         matches: list[tuple[tuple[int, int, int], int, int]] = []
                         for r_idx, row in enumerate(top.get("rows") or []):
                             if not isinstance(row, list):
@@ -2119,23 +2126,24 @@ class Runner:
                         matches.sort(key=lambda t: t[0], reverse=True)
                         _prio, r_idx, c_idx = matches[0]
                         if town.menus.choose_at(b, top, r_idx, c_idx):
-                            b.sleep(0.25)
+                            b.sleep(0.35)
                             cd = b.dialog()
                             if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
                                 b.choose(town.CONFIRM)
-                                b.sleep(0.2)
+                                b.sleep(0.25)
                     b.close_dialogs()
             except Exception:
                 b.close_dialogs()
-            if not opened_storage_once:
-                for item_name in wanted_items:
-                    worn, in_bag = _is_worn_or_in_bag(item_name)
-                    if worn or in_bag:
-                        continue
-                    try:
-                        town.withdraw(b, item_name, 1, storehouse="Ansible Space-Time Storehouse")
-                    except Exception:
-                        pass
+            for item_name in wanted_items:
+                if item_name in checked_in_storage:
+                    continue
+                worn, in_bag = _is_worn_or_in_bag(item_name)
+                if worn or in_bag:
+                    continue
+                try:
+                    town.withdraw(b, item_name, 1, storehouse="Ansible Space-Time Storehouse")
+                except Exception:
+                    pass
 
         if source in ("store_then_shop", "shop_only"):
             for item_name in wanted_items:
