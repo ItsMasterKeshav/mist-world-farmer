@@ -1510,6 +1510,8 @@ class Run(threading.Thread):
                 failures.append(("saving the results", e))
                 self.log(_("couldn't save the results: {err}", err=e), speak=True)
             r, *jobs = self.tally.results()
+            if not getattr(self.tally, "chain", None):
+                stats.settle_kind(r)                # (a part of a run carried on is the run's, as runs() reads it)
             whole, parts = stats.whole_run(r)       # a run carried on: with its parts before
             title = (_("Results of {what}, its {n} parts added up (it was interrupted and carried on)",
                        what=self.title, n=parts) if parts > 1 else _("Results of {what}", what=self.title))

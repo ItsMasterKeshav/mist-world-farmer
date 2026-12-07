@@ -51,9 +51,39 @@
   other jobs.
 - Earlier results are shown the same way.
 
+**Results: the farming time, the drop time used, and runs that never farmed**
+
+- Farming time is the time on the maps farmed: the trips (to the farm, to town and back, the way back
+  after a death) and the waits are no longer in it, and the gains "an hour" are worked out from it.
+  A run that fights with no farm of its own (following a player) counts its whole time. The next line
+  says the run's time apart from its jobs and pauses, and how much of it went to trips and waits.
+- "Drop time used" says how much of the day's drop time (the game gives 7 hours a day) the run used,
+  from what the character sheet says. Over a day or a week, runs from before this version don't say
+  it, and the line says how many.
+- Time remaining stops at the drop time too: it counted down to the daily stop only, nearly a whole day
+  away when a run began, though the run ends when the drop time does.
+- A run that never farmed (no kill, no time on a farmed map: a survey of the NPCs, a script that only
+  walks and talks, a plan stopped on its way) is no longer farming: it is shown with the other jobs,
+  under its name, and its time no longer swells a day's farming. Runs already saved are sorted the
+  same way.
+- A run read for minutes while it was paused and resumed could count its map's time several times
+  over (a run of 8 minutes once said 4 hours on its map). Fixed, and runs already saved are brought
+  back to their own time.
+- The XP loser is a job of its own with its name (it said "lose_xp"), and says how many deaths it took
+  and how much experience it took away. A farming run says the experience its deaths cost.
+- The Show list says what "other jobs" holds: Gem Maker, selling, restocking, chores, runs that never
+  farmed.
+
+**Team tab: names and ids separated by spaces too**
+
+- "Who may join" and "Hand it to" take names and ids separated by spaces as well as by commas or
+  semicolons: "2001 3005" was read as one name, and nobody was let in.
+
 **French: what was still in English**
 
-- The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too.
+- The standard buttons (Cancel, Yes, No, Close...) are in French in the Windows version too: the
+  first try didn't take, the catalog was written in a way only the source copy could read. In
+  Spanish, Portuguese and Turkish too.
 - Turret firing, stocking shards, team monster hunting and the rest added since: every string is
   translated again.
 

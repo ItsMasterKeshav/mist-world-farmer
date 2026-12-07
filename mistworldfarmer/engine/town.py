@@ -1285,8 +1285,23 @@ def buy(b: Bot, item: str, n: int, *, stock: int | None = None) -> int:
         cat = knowledge.category(item)
         if cat == "weapon":
             shops = knowledge.service_npcs("weapon_merchant")
-        elif cat == "armor" or is_equipment_name(item):
-            shops = knowledge.service_npcs("armor_merchant")
+        else:
+            try:
+                mg_path = os.path.join(paths.DATA, "merchant_gear.json")
+                with open(mg_path, encoding="utf-8") as f:
+                    mg = json.load(f)
+                mg_rows = mg if isinstance(mg, list) else mg.get("items", mg.get("gear", []))
+                role = next(
+                    (str(r.get("merchant") or "") for r in mg_rows
+                     if isinstance(r, dict) and str(r.get("name") or "").strip().casefold() == item.strip().casefold()),
+                    "",
+                )
+                if role:
+                    shops = knowledge.service_npcs(role)
+            except Exception:
+                pass
+            if not shops and (cat == "armor" or is_equipment_name(item)):
+                shops = knowledge.service_npcs("armor_merchant")
     if not shops:
         raise Stopped(_("I don't know which shop sells {item}", item=item))
     shops = in_town(b, shops)

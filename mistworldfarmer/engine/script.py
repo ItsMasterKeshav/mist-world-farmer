@@ -1994,6 +1994,8 @@ class Runner:
                         wanted_items.append(name)
         if not wanted_items:
             return
+        store_extras = ("gold bracelet", "golden necklace", "gold ring (left)", "gold ring (right)")
+        all_lv15_items = list(wanted_items) + [x for x in store_extras if x not in wanted_items]
 
         def _eq_rows() -> list[dict[str, Any]]:
             res = b.a.json("mem equipment")
@@ -2004,11 +2006,16 @@ class Runner:
 
         def _matches_item(row_name: str, base_name: str) -> bool:
             clean = _clean_name(row_name)
-            pat = r"\s+".join(re.escape(w) for w in base_name.strip().split())
-            if re.search(pat, clean, re.I) is not None:
-                return True
-            if base_name.strip().lower() == "bronze shoulders":
-                return re.search(r"\bbronze\s+pauldrons?\b", clean, re.I) is not None
+            candidates = [base_name.strip()]
+            low = candidates[0].lower()
+            if low.endswith("shoulders"):
+                candidates.append(candidates[0][:-len("shoulders")] + "pauldrons")
+            elif low.endswith("pauldrons"):
+                candidates.append(candidates[0][:-len("pauldrons")] + "shoulders")
+            for cand in candidates:
+                pat = r"\s+".join(re.escape(w) for w in cand.split())
+                if re.search(pat, clean, re.I) is not None:
+                    return True
             return False
 
         def _slot_of(item_name: str) -> str:
@@ -2179,6 +2186,7 @@ class Runner:
                         d_cur = b.dialog()
                         if not d_cur.get("open"):
                             town.visit(b, "storehouse", candidates=houses)
+                            b.sleep(0.15)
                             d_cur = b.dialog()
                         if not d_cur.get("open"):
                             return None
@@ -2196,9 +2204,9 @@ class Runner:
                                 return None
                             d_cur = b.dialog()
                             top_cur = d_cur.get("top") if d_cur.get("open") else None
-                        if not top_cur or b.find_entry(top_cur, r"^\s*equipment\s+storage") is not None:
-                            return None
-                        return top_cur
+                        if top_cur and b.find_entry(top_cur, r"^\s*equipment\s+storage") is None:
+                            return top_cur
+                        return None
 
                     for item_name in missing_items:
                         if b.stop_event.is_set():
@@ -2224,12 +2232,17 @@ class Runner:
                             continue
                         matches.sort(key=lambda t: t[0], reverse=True)
                         _prio, r_idx, c_idx = matches[0]
-                        if town.menus.choose_at(b, top, r_idx, c_idx):
-                            b.sleep(0.25)
+                        chosen = town.menus.choose_at(b, top, r_idx, c_idx)
+                        if not chosen:
+                            txt_best = self._entry_text_at(top, (r_idx, c_idx))
+                            if txt_best:
+                                chosen = b.choose(re.escape(txt_best)) is not None
+                        if chosen:
+                            b.sleep(0.35)
                             cd = b.dialog()
                             if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
                                 b.choose(town.CONFIRM)
-                                b.sleep(0.2)
+                                b.sleep(0.25)
                     for acc_label, acc_pat in missing_accs:
                         if b.stop_event.is_set():
                             break
@@ -2254,12 +2267,17 @@ class Runner:
                             continue
                         acc_matches.sort(key=lambda t: t[0], reverse=True)
                         _prio, r_idx, c_idx = acc_matches[0]
-                        if town.menus.choose_at(b, top, r_idx, c_idx):
-                            b.sleep(0.25)
+                        chosen_acc = town.menus.choose_at(b, top, r_idx, c_idx)
+                        if not chosen_acc:
+                            txt_acc = self._entry_text_at(top, (r_idx, c_idx))
+                            if txt_acc:
+                                chosen_acc = b.choose(re.escape(txt_acc)) is not None
+                        if chosen_acc:
+                            b.sleep(0.35)
                             cd = b.dialog()
                             if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
                                 b.choose(town.CONFIRM)
-                                b.sleep(0.2)
+                                b.sleep(0.25)
                     b.close_dialogs()
             except Exception:
                 b.close_dialogs()
