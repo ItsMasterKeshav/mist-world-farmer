@@ -1025,3 +1025,189 @@ def test_it_doesnt_set_out_with_vitality_already_that_low(market: None, monkeypa
     notes = gathering.run(as_bot(g), cfg)
     assert g.travelled == [] and any("30" in n for n in notes)
     assert gathering.vitality_kept(as_bot(g), dict(cfg, stop_vitality=0)) is None     # 0: until it runs out
+
+
+def test_upgrade_profession_skills_upgrades_full_exp_below_grandmaster(monkeypatch: pytest.MonkeyPatch) -> None:
+    from mistworldfarmer.engine import town
+
+    skills_state = {
+        "profession": [{"id": 13, "name": "Fishing"}, {"id": 23, "name": "Skinning"}],
+        "profession_ranks": {"13": 3, "23": 5},
+        "now": 1000,
+    }
+    said_lines: list[str] = []
+    visited: list[str] = []
+    chosen: list[str] = []
+    dlg_state: dict[str, Any] = {"open": 0, "top": None, "selected": None}
+
+    class FakeAgent:
+        def json(self, cmd: str) -> Any:
+            if cmd == "mem skills":
+                return dict(skills_state)
+            if cmd.startswith("said "):
+                return {"said": [{"text": t} for t in said_lines]}
+            return {}
+
+    class FakeClock:
+        def __init__(self) -> None:
+            self.t = 0.0
+        def time(self) -> float:
+            self.t += 0.05
+            return self.t
+        def sleep(self, s: float) -> None:
+            self.t += s
+
+    class FakeBot:
+        def __init__(self) -> None:
+            self.a = FakeAgent()
+            self.clock = FakeClock()
+            self.stop_event = type("E", (), {"is_set": staticmethod(lambda: False)})()
+            self.logs: list[str] = []
+            self.cursor_calls: list[tuple[int, int, int]] = []
+        def close_dialogs(self) -> None:
+            dlg_state.update({"open": 0, "top": None, "selected": None})
+        def close_text_box(self) -> None:
+            pass
+        def panel_cursor(self, panel: int, idx: int, count: int) -> bool:
+            self.cursor_calls.append((panel, idx, count))
+            return True
+        def key(self, k: str) -> None:
+            if k == "g":
+                said_lines.append("Fishing Expert; experience 1800/1800; Use the Fishing Skill.")
+        def sleep(self, s: float) -> None:
+            self.clock.sleep(s)
+        def dialog(self) -> dict[str, Any]:
+            return dlg_state
+        def wait_dialog(self, _s: float) -> dict[str, Any]:
+            return dlg_state
+        def find_entry(self, top: dict[str, Any], pat: str) -> tuple[int, int] | None:
+            import re
+            for r_i, row in enumerate(top.get("rows") or []):
+                for c_i, cell in enumerate(row):
+                    txt = " ".join(cell.get("options") or [])
+                    if re.search(pat, txt):
+                        return (r_i, c_i)
+            return None
+        def choose(self, pat: str) -> str | None:
+            chosen.append(pat)
+            if "learn" in pat:
+                dlg_state["top"] = {"rows": [[{
+                    "options": ["Fishing; upgrade to  Master; cost 120000 arnebia; Use Fishing."],
+                }]]}
+                return "learn profession skills"
+            if "Fishing" in pat:
+                dlg_state["top"] = {"rows": [[{"options": ["Confirm"]}]]}
+                return "Fishing; upgrade to  Master; cost 120000 arnebia"
+            if "confirm" in pat.lower():
+                skills_state["profession_ranks"]["13"] = 4
+                dlg_state.update({"open": 0, "top": None})
+                return "Confirm"
+            return None
+        def bag_rows(self) -> list[dict[str, Any]]:
+            return [{"name": "Arnebia", "count": 500000}]
+        def log(self, msg: str, speak: bool = False) -> None:
+            self.logs.append(msg)
+
+    def fake_visit(b: Any, role: Any, candidates: Any = None) -> str:
+        visited.append("Master Pepper")
+        dlg_state.update({
+            "open": 1,
+            "selected": {"name": "Master Pepper"},
+            "top": {"rows": [[{"options": ["learn profession skills"]}]]},
+        })
+        return "Master Pepper"
+
+    monkeypatch.setattr(town, "visit", fake_visit)
+    fb = FakeBot()
+    res = gathering.upgrade_profession_skills(fb)  # type: ignore[arg-type]
+    assert res == ["Fishing"]
+    assert fb.cursor_calls == [(gathering.PANEL, 0, 2)]  # Skinning (rank 5 = Grand Master) skipped
+    assert visited == ["Master Pepper"]
+    assert any("Upgraded Fishing to Master" in m for m in fb.logs)
+
+
+def test_upgrade_profession_skills_skips_when_exp_not_full(monkeypatch: pytest.MonkeyPatch) -> None:
+    from mistworldfarmer.engine import town
+
+    skills_state = {
+        "profession": [{"id": 13, "name": "Fishing"}],
+        "profession_ranks": {"13": 3},
+        "now": 1000,
+    }
+    visited: list[str] = []
+
+    class FakeAgent:
+        def json(self, cmd: str) -> Any:
+            if cmd == "mem skills":
+                return dict(skills_state)
+            if cmd.startswith("said "):
+                return {"said": [{"text": "Fishing Expert; experience 1666/1800; Use Fishing."}]}
+            return {}
+
+    class FakeClock:
+        def __init__(self) -> None:
+            self.t = 0.0
+        def time(self) -> float:
+            self.t += 0.05
+            return self.t
+        def sleep(self, s: float) -> None:
+            self.t += s
+
+    class FakeBot:
+        def __init__(self) -> None:
+            self.a = FakeAgent()
+            self.clock = FakeClock()
+            self.stop_event = type("E", (), {"is_set": staticmethod(lambda: False)})()
+        def close_dialogs(self) -> None:
+            pass
+        def close_text_box(self) -> None:
+            pass
+        def panel_cursor(self, _p: int, _i: int, _n: int) -> bool:
+            return True
+        def key(self, _k: str) -> None:
+            pass
+        def sleep(self, s: float) -> None:
+            self.clock.sleep(s)
+
+    monkeypatch.setattr(town, "visit", lambda *a, **k: visited.append("called"))
+    assert gathering.upgrade_profession_skills(FakeBot()) == []  # type: ignore[arg-type]
+    assert visited == []
+
+
+def test_store_colored_chests_deposits_only_red_black_blue_purple(monkeypatch: pytest.MonkeyPatch) -> None:
+    from mistworldfarmer.engine import town
+
+    deposited: list[str] = []
+
+    class FakeBot:
+        def __init__(self) -> None:
+            self.stop_event = type("E", (), {"is_set": staticmethod(lambda: False)})()
+            self.logs: list[str] = []
+        def bag_rows(self) -> list[dict[str, Any]]:
+            return [
+                {"name": "Red Shipwreck Chest", "count": 2},
+                {"name": "Black Herbal Chest", "count": 1},
+                {"name": "blue Shipwreck Chest", "count": 3},
+                {"name": "Purple Earth God Chest", "count": 1},
+                {"name": "Green Herbal Chest", "count": 4},
+                {"name": "Contribution Chest", "count": 2},
+                {"name": "Arnebia", "count": 5000},
+            ]
+        def log(self, msg: str, speak: bool = False) -> None:
+            self.logs.append(msg)
+
+    def fake_deposit(_b: Any, name: str, _n: Any = None, **_kw: Any) -> int:
+        deposited.append(name)
+        return 1
+
+    monkeypatch.setattr(town, "deposit", fake_deposit)
+    fb = FakeBot()
+    assert gathering.store_colored_chests(fb) == 5  # type: ignore[arg-type]
+    assert deposited == [
+        "Red Shipwreck Chest",
+        "Black Herbal Chest",
+        "blue Shipwreck Chest",
+        "Purple Earth God Chest",
+        "Green Herbal Chest",
+    ]
+    assert any("put 5 chest(s) in the storehouse" in m for m in fb.logs)

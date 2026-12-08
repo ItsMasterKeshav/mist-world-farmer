@@ -178,13 +178,35 @@ def _run_multi_safe(b: Bot, is_multi: bool, label: str, fn: Any) -> object:
                 b.p.pop("stop_when_out_of_potions", None)
 
 
+def _run_multi_gather_maintenance(b: Any, gathering: Any) -> None:
+    """Upgrade eligible profession skills and store colored chests for Multi Gathering."""
+    for label, fn in (
+        ("profession upgrade", lambda: gathering.upgrade_profession_skills(b)),
+        ("chest storage", lambda: gathering.store_colored_chests(b)),
+    ):
+        if b.stop_event.is_set():
+            break
+        try:
+            fn()
+        except Stopped as e:
+            if b.stop_event.is_set() or getattr(e, "final", False):
+                raise
+            b.log(_("Skipping {what} for {name}: {why}",
+                    what=label, name=b.character or _("account"), why=e))
+
+
 def _gather(b: Bot, check: bool, o: Mapping[str, Any]) -> object:
     from . import gathering
     cfg = gathering.config(b.p)
     is_multi = o.get("multi_gather_slot") is not None
     if is_multi:
         cfg = _multi_gather_config(b, o.get("multi_gather_slot"), cfg)
-    return _run_multi_safe(b, is_multi, _("gathering"), lambda: gathering.run(b, cfg, check))
+        if not check:
+            _run_multi_gather_maintenance(b, gathering)
+    res = _run_multi_safe(b, is_multi, _("gathering"), lambda: gathering.run(b, cfg, check))
+    if is_multi and not check and not b.stop_event.is_set():
+        _run_multi_gather_maintenance(b, gathering)
+    return res
 
 
 def _lose_xp(b: Bot, check: bool, _o: Mapping[str, Any]) -> object:

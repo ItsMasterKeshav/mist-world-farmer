@@ -121,6 +121,159 @@ def read_skill(b: Bot) -> tuple[str | None, int | None]:
     return skill_of(sk if json.is_object(sk) and "error" not in sk else {})
 
 
+_PROF_EXP_RX = re.compile(r"experience\s+(\d+)\s*/\s*(\d+)", re.I)
+_UPGRADE_COST_RX = re.compile(r"cost\s+(\d+)\s+arnebia", re.I)
+_CHEST_COLOR_RX = re.compile(r"\b(?:red|black|blue|purple|green)\b.*\bchest\b", re.I)
+
+
+def store_colored_chests(b: Bot) -> int:
+    """Deposit any red, black, blue, purple, or green chests in the bag into the nearest storehouse."""
+    bag = b.bag_rows() or []
+    chest_names: list[str] = []
+    seen: set[str] = set()
+    for row in bag:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("name") or "").strip()
+        count = int(row.get("count") or 0)
+        if not name or count <= 0:
+            continue
+        low = name.lower()
+        if low in seen or not _CHEST_COLOR_RX.search(name):
+            continue
+        seen.add(low)
+        chest_names.append(name)
+    if not chest_names:
+        return 0
+    stored = 0
+    for name in chest_names:
+        if b.stop_event.is_set():
+            break
+        try:
+            stored += town.deposit(b, name) or 0
+        except Stopped as e:
+            if b.stop_event.is_set() or getattr(e, "final", False):
+                raise
+            b.log(_("couldn't put {item} in the storehouse: {why}", item=name, why=e), speak=True)
+            break
+    if stored:
+        b.log(_("put {n} chest(s) in the storehouse", n=stored))
+    return stored
+
+
+def _read_profession_exp(b: Bot, rows: list[dict[str, Any]], idx: int, name: str, since: int) -> tuple[int, int] | None:
+    """Inspect a profession skill in panel 6 with G and parse its (current, max) experience."""
+    b.close_dialogs()
+    b.close_text_box()
+    if not b.panel_cursor(PANEL, idx, len(rows)):
+        return None
+    b.key("g")
+    end = b.clock.time() + 1.5
+    name_l = name.lower()
+    while b.clock.time() < end and not b.stop_event.is_set():
+        for line in said(b, since):
+            if name_l in line.lower():
+                m = _PROF_EXP_RX.search(line)
+                if m:
+                    return int(m.group(1)), int(m.group(2))
+        b.sleep(0.15)
+    return None
+
+
+def _master_pepper_candidates() -> list[tuple[int, str, float, float]]:
+    npcs = [
+        (int(c["map"]), str(c["name"]), float(c["x"]), float(c["y"]))
+        for c in town.knowledge.data().get("npcs", [])
+        if "master pepper" in str(c.get("name") or "").lower()
+    ]
+    return npcs or [(1041, "Master Pepper", 253.0, 148.0)]
+
+
+def upgrade_profession_skills(b: Bot) -> list[str]:
+    """Upgrade any profession skill below Grand Master whose experience is full at Master Pepper."""
+    sk = b.a.json("mem skills")
+    if not json.is_object(sk) or "error" in sk:
+        return []
+    rows: list[dict[str, Any]] = sk.get("profession") or []
+    ranks: dict[str, Any] = sk.get("profession_ranks") or {}
+    if not rows:
+        return []
+
+    to_upgrade: list[tuple[str, int | None, Any]] = []
+    for idx, r in enumerate(rows):
+        if not isinstance(r, dict):
+            continue
+        name = str(r.get("name") or "").strip()
+        if not name:
+            continue
+        sid = r.get("id")
+        raw_rank = ranks.get(str(sid)) if sid is not None else None
+        rank = int(raw_rank) if raw_rank is not None else None
+        if rank is not None and rank >= len(RANKS) - 1:
+            continue
+        cur_sk = b.a.json("mem skills")
+        now_ms = int(cur_sk.get("now")) if json.is_object(cur_sk) and isinstance(cur_sk.get("now"), int) else _ms(b)
+        exp = _read_profession_exp(b, rows, idx, name, max(0, now_ms - 50))
+        b.close_dialogs()
+        if exp is None:
+            continue
+        cur_exp, max_exp = exp
+        if max_exp > 0 and cur_exp >= max_exp:
+            to_upgrade.append((name, rank, sid))
+
+    if not to_upgrade:
+        return []
+
+    upgraded: list[str] = []
+    candidates = _master_pepper_candidates()
+    try:
+        for skill_name, old_rank, sid in to_upgrade:
+            if b.stop_event.is_set():
+                break
+            d = b.dialog()
+            if not (d.get("open") and "master pepper" in str((d.get("selected") or {}).get("name") or "").lower()):
+                town.visit(b, "profession_trainer", candidates=candidates)
+            d = b.dialog()
+            top = d.get("top") if d.get("open") else None
+            if top and b.find_entry(top, r"(?i)^\s*learn\s+profession\s+skills\b") is not None:
+                b.choose(r"(?i)^\s*learn\s+profession\s+skills\b")
+                d = b.wait_dialog(1.5) or b.dialog()
+                top = d.get("top") if d.get("open") else None
+            if not top:
+                continue
+            pat = rf"(?i)^\s*{re.escape(skill_name)}\s*;\s*upgrade\s+to\b"
+            loc = b.find_entry(top, pat)
+            if loc is None:
+                continue
+            entry_rows = top.get("rows") or []
+            cell = entry_rows[loc[0]][loc[1]] if 0 <= loc[0] < len(entry_rows) and 0 <= loc[1] < len(entry_rows[loc[0]]) else {}
+            row_text = " ".join(str(x) for x in (cell.get("options") or [])) if isinstance(cell, dict) else ""
+            m_cost = _UPGRADE_COST_RX.search(row_text)
+            if m_cost:
+                cost = int(m_cost.group(1))
+                arnebia = sum(int(x.get("count") or 0) for x in (b.bag_rows() or []) if str(x.get("name") or "").lower() == "arnebia")
+                if arnebia < cost:
+                    b.log(_("Not enough arnebia to upgrade {skill} (need {cost})",
+                            skill=_(skill_name), cost=cost))
+                    continue
+            if b.choose(pat) is None:
+                continue
+            cd = b.wait_dialog(1.5) or b.dialog()
+            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], CONFIRM) is not None:
+                b.choose(CONFIRM)
+                b.sleep(0.4)
+            after = b.a.json("mem skills")
+            new_ranks = after.get("profession_ranks") or {} if json.is_object(after) else {}
+            raw_new = new_ranks.get(str(sid)) if sid is not None else None
+            new_rank = int(raw_new) if raw_new is not None else None
+            if new_rank is not None and (old_rank is None or new_rank > old_rank):
+                b.log(_("Upgraded {skill} to {rank}", skill=_(skill_name), rank=rank_name(new_rank)), speak=True)
+                upgraded.append(skill_name)
+    finally:
+        b.close_dialogs()
+    return upgraded
+
+
 # ---------------------------------------------------------------------------------------- places
 def place_key(p: dict[str, Any]) -> str:
     return "%s:%d:%d,%d" % (p["skill"], int(p["map"]), int(p["x"]), int(p["y"]))
