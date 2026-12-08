@@ -2480,7 +2480,10 @@ class Runner:
                 b.close_dialogs()
                 b.log(_("Karon Traveling Merchant check skipped: {err}", err=e))
 
+        self._equip_or_check_long_pants(b)
+
         eq_all = _eq_rows()
+        req_pants_lv = self._leveling_state(b).get("long_pants_req_lv") or getattr(self, "_long_pants_req_lv", None)
         worn_names = {str(r.get("name") or "").strip().lower() for r in eq_all if int(r.get("equipped") or 0) > 0}
         for r in eq_all:
             if int(r.get("equipped") or 0) > 0:
@@ -2488,6 +2491,8 @@ class Runner:
             name = str(r.get("name") or "").strip()
             uid = r.get("uid")
             if not name or not isinstance(uid, int):
+                continue
+            if "long pants" in name.lower() and isinstance(req_pants_lv, int) and cur_lv < req_pants_lv:
                 continue
             if name.lower() in worn_names:
                 continue
@@ -2912,8 +2917,125 @@ class Runner:
             b.farm(1003, kills=8, only="rat")
             _turn_in_radome()
 
+    def _equip_or_check_long_pants(self, b: Bot) -> None:
+        """Equip Long Pants if wearable now, otherwise inspect with G to record required level and equip when reached."""
+        cur_lv = int(self.names().get("level") or 0)
+        if cur_lv <= 0 or cur_lv >= 15:
+            return
+        try:
+            res = b.a.json("mem equipment")
+        except Exception:
+            return
+        if not jsonio.is_array(res):
+            return
+        pants_rows = [
+            r for r in res
+            if jsonio.is_object(r) and "long pants" in str(r.get("name") or "").strip().lower() and isinstance(r.get("uid"), int)
+        ]
+        if not pants_rows:
+            return
+        st = self._leveling_state(b)
+        if any(int(r.get("equipped") or 0) > 0 for r in pants_rows):
+            if st.get("long_pants_req_lv") is not None:
+                self._mark_leveling_done(b, "long_pants_req_lv", None)
+            self._long_pants_req_lv = None
+            return
+        req_lv = st.get("long_pants_req_lv") or getattr(self, "_long_pants_req_lv", None)
+        if isinstance(req_lv, int) and req_lv > 0 and cur_lv < req_lv:
+            return
+        row = pants_rows[0]
+        uid = int(row["uid"])
+        name = str(row.get("name") or "Long Pants").strip()
+        try:
+            b.a.send(f"gearwear {uid} on")
+            b.sleep(0.2)
+        except Exception:
+            pass
+        try:
+            after = b.a.json("mem equipment")
+        except Exception:
+            after = None
+        if jsonio.is_array(after) and any(
+            jsonio.is_object(r) and r.get("uid") == uid and int(r.get("equipped") or 0) > 0 for r in after
+        ):
+            self._long_pants_req_lv = None
+            if st.get("long_pants_req_lv") is not None:
+                self._mark_leveling_done(b, "long_pants_req_lv", None)
+            b.log(_("Equipped {name} (Level {lv})", name=name, lv=cur_lv), speak=True)
+            return
+
+        from . import gearthrow
+        details_text = gearthrow.details(b, row)
+        if not details_text:
+            try:
+                heard = b.a.json("said 0")
+                since = int(heard.get("now", 0)) if jsonio.is_object(heard) else 0
+                if b.bag_cursor(name) is not None:
+                    b.key("g")
+                    b.sleep(0.4)
+                    got = b.a.json(f"said {since}")
+                    lines = (got.get("said") or []) if jsonio.is_object(got) else []
+                    for line in lines:
+                        txt = str(line.get("text") or "")
+                        if name.lower() in txt.lower():
+                            details_text = txt
+                            break
+                b.close_dialogs()
+            except Exception:
+                pass
+        parsed_lv: int | None = None
+        if details_text:
+            m_lv = re.search(r"(?i)(?:^|;\s*)(?:need\s+)?(?:level|lv\.?)\s*[:=]?\s*(\d+)\b", details_text)
+            if m_lv:
+                parsed_lv = int(m_lv.group(1))
+        if parsed_lv is None and int(row.get("usable_at") or 0) > 0:
+            parsed_lv = int(row["usable_at"])
+        if parsed_lv and parsed_lv > cur_lv:
+            self._long_pants_req_lv = parsed_lv
+            self._mark_leveling_done(b, "long_pants_req_lv", parsed_lv)
+            b.log(_("{name} requires level {req} (currently {cur}) - will equip at level {req}",
+                    name=name, req=parsed_lv, cur=cur_lv))
+
+    @staticmethod
+    def _assign_learned_skills_to_empty_keys(b: Bot, learned_names: list[str]) -> None:
+        """Put newly learned supporting skills onto empty skill keys so the character can use them."""
+        try:
+            from . import combat, keyslots
+            keyslots.skills(b)
+            if not learned_names:
+                return
+            sk = b.a.json("mem skills")
+            if not jsonio.is_object(sk) or "combat" not in sk:
+                return
+            rows: list[dict[str, Any]] = [r for r in (sk.get("combat") or []) if isinstance(r, dict)]
+            ids = {str(r.get("name") or "").strip().lower(): (int(r["id"]), str(r.get("name") or "").strip())
+                   for r in rows if isinstance(r.get("id"), int)}
+            attack_keys: dict[str, Any] = sk.get("attack_keys") or {}
+            keyed = {int(i): int(sid) for i, sid in attack_keys.items() if sid}
+            top = keyslots.last_slot(b)
+            on = {sid for i, sid in keyed.items() if i <= top}
+            empty = [i for i in range(1, top + 1) if i not in keyed]
+            sb = getattr(b, "skillbook", None) or combat.SkillBook(b)
+            b.skillbook = sb
+            placed_any = False
+            for nm in learned_names:
+                hit = ids.get(nm.strip().lower())
+                if not hit or hit[0] in on or not empty:
+                    continue
+                sid, exact_name = hit
+                slot = empty[0]
+                if keyslots._place(b, sb, rows, sid, exact_name, slot):
+                    empty.pop(0)
+                    on.add(sid)
+                    placed_any = True
+            if placed_any:
+                sb.flip_to(0)
+                b.skillbook = combat.SkillBook(b)
+        except Exception as e:
+            b.log(_("Couldn't assign learned skill to an empty key: {err}", err=e))
+
     def _do_celestial_elder_lv10(self, node: Node, b: Bot, o: dict[str, Any]):
-        """At Level 10 (< 13), visit Celestial Elder (1001, 3, 85) for Long Pants / Lv 10 gear and Strong-Arm Aura."""
+        """At Level 10 (< 13), visit Celestial Elder (1001, 3, 85) for Long Pants / Lv 10 gear and supporting skill."""
         cur_lv = int(self.names().get("level") or 0)
         if cur_lv < 10 or cur_lv >= 13:
             return
@@ -2944,6 +3066,7 @@ class Runner:
         need_pants = (not getattr(self, "_elder_pants_checked", False)) and (not st.get("elder_pants_done")) and (not _has_long_pants())
         need_skill = (not getattr(self, "_elder_skill_checked", False)) and (not st.get("elder_skill_done")) and not (("hunter" in cls_name) and _has_aura())
         if not need_pants and not need_skill:
+            self._equip_or_check_long_pants(b)
             return
 
         def _talk_elder() -> bool:
@@ -2964,8 +3087,7 @@ class Runner:
                     for pat in (r"(?i)\bcollect\s+long\s+pants\b", r"(?i)\blong\s+pants\b", r"(?i)\b(?:pants|leggings|equipment|reward|receive|gift)\b"):
                         if b.find_entry(top, pat) is not None:
                             b.choose(pat)
-                            b.sleep(0.3)
-                            cd = b.dialog()
+                            cd = b.wait_dialog(1.5) or b.dialog()
                             if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
                                 b.choose(town.CONFIRM)
                                 b.sleep(0.3)
@@ -2984,41 +3106,62 @@ class Runner:
                         d2 = b.wait_dialog(1.5)
                         top = (d2 or b.dialog()).get("top")
                     if top:
-                        picked_skill = False
-                        for pat in (r"(?i)strong-?arm\s+aura", r"(?i)\baura\b"):
-                            if b.find_entry(top, pat) is not None:
-                                b.choose(pat)
-                                b.sleep(0.3)
-                                cd = b.dialog()
+                        ignore_rx = re.compile(r"(?i)^\s*(?:please\s+select|back|cancel|exit|close|return|leave|previous|next)\b")
+                        lv_req_rx = re.compile(r"(?i)\bneed\s+level\s+(\d+)\b")
+                        skill_opts: list[tuple[int, int, str]] = []
+                        for r_idx, row in enumerate(top.get("rows") or []):
+                            if not isinstance(row, list):
+                                continue
+                            for c_idx, _entry in enumerate(row):
+                                if isinstance(_entry, dict) and "flags" in _entry and int(_entry.get("flags") or 0) == 0:
+                                    continue
+                                opts = _entry.get("options") if isinstance(_entry, dict) else None
+                                opt0 = str(opts[0]).strip() if isinstance(opts, list) and opts else self._entry_text_at(top, (r_idx, c_idx))
+                                if not opt0 or ignore_rx.search(opt0):
+                                    continue
+                                m_lv = lv_req_rx.search(opt0)
+                                if m_lv and int(m_lv.group(1)) > cur_lv:
+                                    continue
+                                skill_opts.append((r_idx, c_idx, opt0))
+                        learned_names: list[str] = []
+                        for idx_s, (r_idx, c_idx, opt0) in enumerate(skill_opts):
+                            top_cur: dict[str, Any] | None = top if idx_s == 0 else None
+                            loc: tuple[int, int] | None = (r_idx, c_idx) if idx_s == 0 else None
+                            if idx_s > 0:
+                                d_cur = b.dialog()
+                                top_cur = d_cur.get("top") if d_cur.get("open") else None
+                                loc = b.find_entry(top_cur, re.escape(opt0)) if top_cur else None
+                                if loc is None:
+                                    if not _talk_elder():
+                                        break
+                                    d_cur = b.dialog()
+                                    top_cur = d_cur.get("top") if d_cur.get("open") else None
+                                    if top_cur and b.find_entry(top_cur, learn_pat) is not None:
+                                        b.choose(learn_pat)
+                                        d2 = b.wait_dialog(1.5)
+                                        top_cur = (d2 or b.dialog()).get("top")
+                                    loc = b.find_entry(top_cur, re.escape(opt0)) if top_cur else None
+                            if not top_cur or loc is None:
+                                continue
+                            chosen = town.menus.choose_at(b, top_cur, loc[0], loc[1]) or (b.choose(re.escape(opt0)) is not None)
+                            if chosen:
+                                cd = b.wait_dialog(1.5) or b.dialog()
                                 if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
                                     b.choose(town.CONFIRM)
                                     b.sleep(0.3)
-                                picked_skill = True
-                                break
-                        if not picked_skill:
-                            ignore_rx = re.compile(r"(?i)^\s*(?:back|cancel|exit|close|return|leave|previous|next)\b")
-                            for r_idx, row in enumerate(top.get("rows") or []):
-                                if not isinstance(row, list):
-                                    continue
-                                for c_idx, _entry in enumerate(row):
-                                    txt = self._entry_text_at(top, (r_idx, c_idx))
-                                    if not txt or ignore_rx.search(txt):
-                                        continue
-                                    if town.menus.choose_at(b, top, r_idx, c_idx):
-                                        b.sleep(0.3)
-                                        cd = b.dialog()
-                                        if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
-                                            b.choose(town.CONFIRM)
-                                            b.sleep(0.3)
-                                        picked_skill = True
-                                        break
-                                if picked_skill:
-                                    break
+                                sk_short = opt0.split(";")[0].strip()
+                                learned_names.append(sk_short)
+                                b.log(_("Learned supporting skill: {name}", name=sk_short))
+                        b.close_dialogs()
+                        if learned_names:
+                            self._assign_learned_skills_to_empty_keys(b, learned_names)
                 self._elder_skill_checked = True
                 self._mark_leveling_done(b, "elder_skill_done")
                 self._elder_pants_checked = True
                 self._mark_leveling_done(b, "elder_pants_done")
                 b.close_dialogs()
+
+            self._equip_or_check_long_pants(b)
         except Exception as e:
             b.close_dialogs()
             b.log(_("{npc} skipped: {err}", npc="Celestial Elder", err=e))
@@ -3260,6 +3403,7 @@ class Runner:
         cur_lv = int(self.names().get("level") or 0)
         if cur_lv < 13:
             return
+        self._equip_or_check_long_pants(b)
         self._equip_bag_gear(b)
 
         def _entry_text(entry: dict[str, Any]) -> str:

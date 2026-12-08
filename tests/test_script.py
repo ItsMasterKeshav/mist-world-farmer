@@ -1765,3 +1765,98 @@ def test_celestial_elder_lv10_learns_skill_for_priest(monkeypatch, tmp_path) -> 
     r._do_celestial_elder_lv10(S.Node("celestial_elder_lv10", 1, {}), bot, {})
     assert "Divine Blessing (Lv 10)" in chosen
     assert r._leveling_state(bot).get("elder_skill_done") is True
+
+
+def test_long_pants_checks_level_with_g_and_equips_when_reached(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from mistworldfarmer.engine import gearthrow
+
+    monkeypatch.setattr(S.paths, "PROFILES", str(tmp_path))
+    eq_state = [{"uid": 999, "name": "Long Pants", "equipped": 0, "usable_at": 0}]
+    sent: list[str] = []
+    cur_lv = {"lv": 10}
+
+    class FakeClock:
+        def time(self) -> float:
+            return 0.0
+        def sleep(self, _s: float) -> None:
+            pass
+
+    def fake_send(cmd: str) -> str:
+        sent.append(cmd)
+        if cmd == "gearwear 999 on" and cur_lv["lv"] >= 12:
+            eq_state[0]["equipped"] = 1
+        return "ok"
+
+    bot = SimpleNamespace(
+        character="deepika",
+        p={},
+        vars={},
+        clock=FakeClock(),
+        sleep=lambda _s: None,
+        close_dialogs=lambda: None,
+        log=lambda *_a, **_kw: None,
+        a=SimpleNamespace(
+            json=lambda cmd: eq_state if cmd == "mem equipment" else {"said": []},
+            send=fake_send,
+        ),
+    )
+    monkeypatch.setattr(
+        gearthrow,
+        "details",
+        lambda _b, _r: "Long Pants; durability 5.0 of 5.0; enhance Level 0; quality common ; level 12; weight 30;",
+    )
+    r = S.Runner(bot, "say ok")
+    monkeypatch.setattr(r, "names", lambda: {"level": cur_lv["lv"], "char_class": "Priest"})
+
+    # At Lv 10: tries gearwear, fails, checks G -> records req_lv = 12
+    r._equip_or_check_long_pants(bot)
+    assert r._leveling_state(bot).get("long_pants_req_lv") == 12
+    assert eq_state[0]["equipped"] == 0
+
+    # At Lv 11: doesn't spam gearwear
+    sent.clear()
+    cur_lv["lv"] = 11
+    r._equip_or_check_long_pants(bot)
+    assert sent == []
+
+    # At Lv 12: equips Long Pants and clears req_lv
+    cur_lv["lv"] = 12
+    r._equip_or_check_long_pants(bot)
+    assert "gearwear 999 on" in sent
+    assert eq_state[0]["equipped"] == 1
+    assert r._leveling_state(bot).get("long_pants_req_lv") is None
+
+
+def test_assign_learned_skills_to_empty_keys_places_unkeyed_skill(monkeypatch):
+    from types import SimpleNamespace
+    from mistworldfarmer.engine import combat, keyslots
+
+    placed: list[tuple[int, str, int]] = []
+    sk = {
+        "combat": [{"id": 711351, "name": "Heal"}],
+        "attack_keys": {"1": 1301, "2": 0, "3": 0},
+    }
+
+    class FakeSkillBook:
+        cls = "Priest"
+        def __init__(self, _b):
+            pass
+        def flip_to(self, _p: int) -> bool:
+            return True
+        def use_of(self, _n: str) -> str:
+            return "auto"
+
+    bot = SimpleNamespace(
+        p={},
+        skillbook=FakeSkillBook(None),
+        log=lambda *_a, **_kw: None,
+        a=SimpleNamespace(json=lambda cmd: sk if cmd == "mem skills" else {}),
+    )
+    monkeypatch.setattr(combat, "SkillBook", FakeSkillBook)
+    monkeypatch.setattr(keyslots, "skills", lambda _b: False)
+    monkeypatch.setattr(keyslots, "last_slot", lambda _b: 10)
+    monkeypatch.setattr(keyslots, "_place", lambda _b, _sb, _rows, sid, name, slot: placed.append((sid, name, slot)) or True)
+
+    S.Runner._assign_learned_skills_to_empty_keys(bot, ["Heal"])
+    assert placed == [(711351, "Heal", 2)]
