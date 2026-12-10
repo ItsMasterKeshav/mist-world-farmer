@@ -1827,29 +1827,31 @@ class Runner:
             cfg["items"] = [str(self.names()["target_weapon"])]
         elif "items" not in cfg or not cfg["items"]:
             cfg["items"] = ["Bow of chaser"]
-        cfg["make_crystals"] = False
-        cfg["crystal_supply"] = "none"
-        cfg["max_fails"] = 99999
-        refill_qty = 10
-        if "shard_count" in self.names():
-            try:
-                sc = int(self.names()["shard_count"])
-                refill_qty = max(5, sc // 4)
-            except (ValueError, TypeError):
-                pass
-        cfg["crystal_refill"] = refill_qty
-        protect_val = "never"
+        script_managed = any(k in self.names() for k in ("shard_count", "target_weapon", "enhancer_char"))
+        if script_managed:
+            cfg["make_crystals"] = False
+            cfg["crystal_supply"] = "none"
+            cfg["max_fails"] = 99999
+            refill_qty = 10
+            if "shard_count" in self.names():
+                try:
+                    sc = int(self.names()["shard_count"])
+                    refill_qty = max(5, sc // 4)
+                except (ValueError, TypeError):
+                    pass
+            cfg["crystal_refill"] = refill_qty
         if o.get("protect"):
-            protect_val = str(o.get("protect")).strip().lower()
+            cfg["protect"] = str(o.get("protect")).strip().lower()
         elif "enhance_protect" in self.names():
             p = str(self.names()["enhance_protect"]).strip().lower()
             if p in ("always", "from", "never"):
-                protect_val = p
+                cfg["protect"] = p
             elif p in ("true", "1", "yes"):
-                protect_val = "always"
+                cfg["protect"] = "always"
             elif p in ("false", "0", "no"):
-                protect_val = "never"
-        cfg["protect"] = protect_val
+                cfg["protect"] = "never"
+        elif "protect" not in cfg:
+            cfg["protect"] = "never"
         if o.get("protect_from") is not None:
             try:
                 cfg["protect_from"] = int(o["protect_from"])

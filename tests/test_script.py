@@ -1860,3 +1860,50 @@ def test_assign_learned_skills_to_empty_keys_places_unkeyed_skill(monkeypatch):
 
     S.Runner._assign_learned_skills_to_empty_keys(bot, ["Heal"])
     assert placed == [(711351, "Heal", 2)]
+
+
+def test_do_enhance_preserves_profile_settings_for_tool_run(monkeypatch):
+    from types import SimpleNamespace
+    from mistworldfarmer.engine import crafting
+
+    seen_cfg: dict = {}
+
+    def fake_enhance(_b, cfg, _check=False):
+        seen_cfg.update(cfg)
+        return "done"
+
+    monkeypatch.setattr(crafting, "enhance", fake_enhance)
+    bot = SimpleNamespace(
+        p={
+            "enhancer": {
+                "items": ["bronze armor"],
+                "up_to": 8,
+                "protect": "always",
+                "make_crystals": True,
+                "crystal_supply": "both",
+                "crystal_stock": 50,
+                "crystal_refill": 50,
+                "max_fails": 20,
+            }
+        },
+        vars={},
+        check=lambda: None,
+        me=lambda: {"name": "Punisher", "class": 3, "sheet": {"level": 62}},
+        bag_rows=lambda: [],
+        log=lambda *_a, **_kw: None,
+        a=SimpleNamespace(json=lambda _c: {}),
+    )
+    monkeypatch.setattr(S.Runner, "names", lambda self: dict(self.vars))
+    S.Runner(bot, "enhance\n").run()
+    assert seen_cfg["make_crystals"] is True
+    assert seen_cfg["crystal_supply"] == "both"
+    assert seen_cfg["crystal_refill"] == 50
+    assert seen_cfg["max_fails"] == 20
+    assert seen_cfg["protect"] == "always"
+
+    seen_cfg.clear()
+    S.Runner(bot, 'set shard_count = 200\nenhance\n').run()
+    assert seen_cfg["make_crystals"] is False
+    assert seen_cfg["crystal_supply"] == "none"
+    assert seen_cfg["crystal_refill"] == 50
+    assert seen_cfg["max_fails"] == 99999
