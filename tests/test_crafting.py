@@ -1133,6 +1133,21 @@ def test_enhance_item_not_listed(monkeypatch: pytest.MonkeyPatch) -> None:
     assert any("didn't list Sniper Belt" in line for line in b.lines)
 
 
+def test_enhance_already_on_item_list_skips_missing_item_without_stopping(monkeypatch: pytest.MonkeyPatch) -> None:
+    b = Bot(top=menu(["wooden bow;common ; enhancement level: 0"]))
+    b.open = True
+
+    def fake_open(_b, _role, _where):
+        b.open = True
+        return "gang"
+
+    monkeypatch.setattr(crafting, "open_craftsman", stand_in(crafting.open_craftsman, fake_open))
+    res = crafting.enhance(as_bot(b), {"items": ["Bronze Belt", "Other Missing"], "where": "gang"})
+    assert res == "done"
+    assert not any("has no enhance equipment" in line for line in b.lines)
+    assert any("didn't list Bronze Belt" in line for line in b.lines)
+
+
 def test_enhance_item_already_at_the_target(monkeypatch: pytest.MonkeyPatch) -> None:
     b = Bot(top=menu(["enhance equipment"], ["Epic Sniper Belt | enhancement level: 12"]))
     b.open = True

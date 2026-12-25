@@ -1317,7 +1317,15 @@ def _gem_report(b: Bot, job: _GemJob) -> None:
 def _item_row(b: Bot, name: str, target: int | None = None) -> tuple[Entry | None, int | None]:
     """The Forger's list entry for an item whose name contains `name`, and its level.
     If target is provided, prioritizes items with level < target."""
-    rx = re.compile(re.escape(name.strip()), re.I)
+    base = name.strip()
+    low = base.lower()
+    if low.endswith("pauldrons"):
+        pat = re.escape(base[:-len("pauldrons")]) + r"(?:pauldrons|shoulders)"
+    elif low.endswith("shoulders"):
+        pat = re.escape(base[:-len("shoulders")]) + r"(?:shoulders|pauldrons)"
+    else:
+        pat = re.escape(base)
+    rx = re.compile(pat, re.I)
     best_done: tuple[Entry, int | None] | None = None
     for r, c, e in entries(b):
         texts = b.entry_texts(e)
@@ -1517,7 +1525,8 @@ def _forger_offer(b: Bot, job: _EnhanceJob, item: str) -> tuple[str, None] | tup
     d = b.dialog()
     if not d.get("open"):
         open_craftsman(b, "forger", job.where)
-    top = b.dialog().get("top") or {}
+        d = b.dialog()
+    top = d.get("top") or {}
 
     # If we are already looking at the item list, check for the item directly
     e, level = None, None
@@ -1547,8 +1556,22 @@ def _forger_offer(b: Bot, job: _EnhanceJob, item: str) -> tuple[str, None] | tup
         except TypeError:
             e, level = _item_row(b, item)
     elif e is None and b.find_entry(top, r"^\s*enhance equipment") is None:
-        # Menu is open at root without enhance equipment entry (e.g. wrong NPC or test mock)
-        if b.choose(r"^\s*enhance equipment") is None:
+        if b.find_entry(top, r"(?i)enhancement level:|^\s*Back\b|^\s*Next page") is not None:
+            b.log(_("the Forger didn't list {item} (is it equipped or in the bag?)", item=item), speak=True)
+            return "next", None
+        # Stale/other dialog: reopen the Forger once before concluding enhance equipment is missing
+        b.close_dialogs()
+        open_craftsman(b, "forger", job.where)
+        top = b.dialog().get("top") or {}
+        if b.find_entry(top, r"^\s*enhance equipment") is not None:
+            if b.choose(r"^\s*enhance equipment") is None or not b.wait_dialog(1.0):
+                b.log(_("the Forger has no enhance equipment"), speak=True)
+                return "stop", None
+            try:
+                e, level = _item_row(b, item, target=job.target)
+            except TypeError:
+                e, level = _item_row(b, item)
+        elif b.choose(r"^\s*enhance equipment") is None:
             b.log(_("the Forger has no enhance equipment"), speak=True)
             return "stop", None
 
