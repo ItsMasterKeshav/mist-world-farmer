@@ -22,7 +22,10 @@ set enhancer_char = ""
 # Breaker character name (withdraws from storage & breaks):
 set breaker_char = ""
 
-# Equipment level (15, 30, 45, 60, 70, 80, 90, 100):
+# Enhance type ("weapon" = Weapon Enhance Crystal, "equipment" = Equipment Enhance Crystal):
+set enhance_kind = "weapon"
+
+# Equipment level (15, 30, 45):
 set gear_level = 30
 
 # Character class ("auto", "Hunter", "Warrior", "Mage", "Orc", "Assassin", "Elf", "Priest", "Witcher"):
@@ -83,49 +86,48 @@ sub transfer_one
 
   if character_class == "auto"
     set detected_class = char_class
-    set target_weapon = default_weapon(gear_level, detected_class)
-    say Auto-detected class {detected_class}. Target weapon set to: {target_weapon}
+    if enhance_kind != "equipment"
+      set target_weapon = default_weapon(gear_level, detected_class)
+      say Auto-detected class {detected_class}. Target weapon set to: {target_weapon}
+    else
+      say Auto-detected class {detected_class}. Target equipment set to: {target_weapon}
+    end
   end
 
-  # Determine crystal level from gear_level if not explicitly configured
+  # Cap gear_level at 45 and determine crystal level
+  if gear_level > 45
+    set gear_level = 45
+  end
   if gear_level == 15
     set crystal_level = 1
   elif gear_level == 30
     set crystal_level = 2
-  elif gear_level == 45
-    set crystal_level = 3
-  elif gear_level == 60
-    set crystal_level = 4
-  elif gear_level == 70
-    set crystal_level = 5
-  elif gear_level == 80
-    set crystal_level = 6
-  elif gear_level == 90
-    set crystal_level = 7
-  elif gear_level == 100
-    set crystal_level = 8
-  end
-
-  # Determine crystal item name according to crystal_level
-  if crystal_level == 1
-    set crystal_name = "Level 1 Weapon Enhance Crystal"
-  elif crystal_level == 2
-    set crystal_name = "Level 2 Weapon Enhance Crystal"
-  elif crystal_level == 3
-    set crystal_name = "Level 3 Weapon Enhance Crystal"
-  elif crystal_level == 4
-    set crystal_name = "Level 4 Weapon Enhance Crystal"
-  elif crystal_level == 5
-    set crystal_name = "Level 5 Weapon Enhance Crystal"
-  elif crystal_level == 6
-    set crystal_name = "Level 6 Weapon Enhance Crystal"
-  elif crystal_level == 7
-    set crystal_name = "Level 7 Weapon Enhance Crystal"
   else
-    set crystal_name = "Level 8 Weapon Enhance Crystal"
+    set crystal_level = 3
   end
 
-  say Enhancer active for {target_weapon} (Level {gear_level}) with {crystal_name}.
+  # Determine crystal & shard names according to enhance_kind and crystal_level
+  if enhance_kind == "equipment"
+    set shard_name = "Equipment Enhance Crystal Shard"
+    if crystal_level == 1
+      set crystal_name = "Level 1 Equipment Enhance Crystal"
+    elif crystal_level == 2
+      set crystal_name = "Level 2 Equipment Enhance Crystal"
+    else
+      set crystal_name = "Level 3 Equipment Enhance Crystal"
+    end
+  else
+    set shard_name = "Weapon Enhance Crystal Shard"
+    if crystal_level == 1
+      set crystal_name = "Level 1 Weapon Enhance Crystal"
+    elif crystal_level == 2
+      set crystal_name = "Level 2 Weapon Enhance Crystal"
+    else
+      set crystal_name = "Level 3 Weapon Enhance Crystal"
+    end
+  end
+
+  say Enhancer active for {target_weapon} ({enhance_kind}, Level {gear_level}) with {crystal_name}.
   say Filling Soul Storehouse to {target_storehouse_slots} slots.
 
   set current_arnebia = bag("arnebia")
@@ -160,22 +162,7 @@ sub transfer_one
       repeat
         set current_crystals = bag(crystal_name)
         if current_crystals <= 0
-          set current_shards = bag("Weapon Enhance Crystal Shard")
-          if current_shards <= 0
-            say Checking Ansible Space-Time Storehouse for Weapon Enhance Crystal Shards...
-            travel 1041
-            withdraw 200 "Weapon Enhance Crystal Shard" from="Ansible Space-Time Storehouse"
-            set current_shards = bag("Weapon Enhance Crystal Shard")
-          end
-
-          if current_shards <= 0
-            say Shards not in storehouse. Buying {shard_count} Weapon Enhance Crystal Shards from market!
-            travel 1041
-            buy shard_count "Weapon Enhance Crystal Shard"
-          end
-
-          say Crafting {crystal_name}...
-          make_crystals weapon crystal_level
+          call get_crystals_or_shards
           if bag(crystal_name) <= 0
             set enhancer_out_of_budget = 1
             say Could not craft {crystal_name} (arnebia or shards exhausted). Storing weapons for Breaker!
@@ -241,22 +228,7 @@ sub transfer_one
       # Sirf jab 0 crystals bachein, tabhi storehouse ya market se shard lekar crystals craft karo.
       set current_crystals = bag(crystal_name)
       if current_crystals <= 0
-        set current_shards = bag("Weapon Enhance Crystal Shard")
-        if current_shards <= 0
-          say Checking Ansible Space-Time Storehouse for Weapon Enhance Crystal Shards...
-          travel 1041
-          withdraw 200 "Weapon Enhance Crystal Shard" from="Ansible Space-Time Storehouse"
-          set current_shards = bag("Weapon Enhance Crystal Shard")
-        end
-
-        if current_shards <= 0
-          say Shards not in storehouse. Buying {shard_count} Weapon Enhance Crystal Shards from market!
-          travel 1041
-          buy shard_count "Weapon Enhance Crystal Shard"
-        end
-
-        say Crafting {crystal_name}...
-        make_crystals weapon crystal_level
+        call get_crystals_or_shards
         if bag(crystal_name) <= 0
           set enhancer_out_of_budget = 1
           say Could not craft {crystal_name} (arnebia or shards exhausted). Storing weapons and switching to Breaker!
@@ -309,15 +281,15 @@ sub transfer_one
     travel 1041
     breakdown "{target_weapon}"
     say Bag weapons broken down at Blacksmith.
-    set initial_shards = bag("Weapon Enhance Crystal Shard")
+    set initial_shards = bag(shard_name)
     if initial_shards > 0
       travel 1041
       if breaker_shard_action == "sell"
         say Selling {initial_shards} crystal shards at Shard Market.
-        sell initial_shards "Weapon Enhance Crystal Shard"
+        sell initial_shards "{shard_name}"
       else
         say Depositing {initial_shards} crystal shards into Ansible Space-Time Storehouse.
-        deposit initial_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+        deposit initial_shards "{shard_name}" at="Ansible Space-Time Storehouse"
       end
     end
   end
@@ -343,15 +315,15 @@ sub transfer_one
       end
 
       # Weapon Enhance Crystal Shards ko Breaker ke character storehouse me deposit ya Shard Market par sell karo
-      set current_shards = bag("Weapon Enhance Crystal Shard")
+      set current_shards = bag(shard_name)
       if current_shards > 0
         travel 1041
         if breaker_shard_action == "sell"
           say Selling {current_shards} shards at Shard Market.
-          sell current_shards "Weapon Enhance Crystal Shard"
+          sell current_shards "{shard_name}"
         else
           say Depositing {current_shards} shards into Ansible Space-Time Storehouse.
-          deposit current_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+          deposit current_shards "{shard_name}" at="Ansible Space-Time Storehouse"
         end
       end
 
@@ -378,13 +350,13 @@ sub transfer_one
   end
 
   # Safety check 2: agar bag me koi shard bacha ho to store ya sell karo
-  set leftover_breaker_shards = bag("Weapon Enhance Crystal Shard")
+  set leftover_breaker_shards = bag(shard_name)
   if leftover_breaker_shards > 0
     travel 1041
     if breaker_shard_action == "sell"
-      sell leftover_breaker_shards "Weapon Enhance Crystal Shard"
+      sell leftover_breaker_shards "{shard_name}"
     else
-      deposit leftover_breaker_shards "Weapon Enhance Crystal Shard" at="Ansible Space-Time Storehouse"
+      deposit leftover_breaker_shards "{shard_name}" at="Ansible Space-Time Storehouse"
     end
   end
 
@@ -395,6 +367,52 @@ sub transfer_one
     if enhancer_out_of_budget == 1
       say Enhancer Arnebia reserve reached and all remaining weapons broken. Arnebia transfer complete!
       break
+    end
+  end
+end
+
+sub get_crystals_or_shards
+  if crystal_level == 1
+    set shards_per_crystal = 2
+  elif crystal_level == 2
+    set shards_per_crystal = 4
+  else
+    set shards_per_crystal = 10
+  end
+  set target_crystals = max(1, int(shard_count / shards_per_crystal))
+
+  say Checking Ansible Space-Time Storehouse for up to {target_crystals} {crystal_name}...
+  travel 1041
+  withdraw target_crystals "{crystal_name}" from="Ansible Space-Time Storehouse"
+  set have_crystals = bag(crystal_name)
+  set need_crystals = target_crystals - have_crystals
+
+  if need_crystals <= 0
+    say Withdrew {have_crystals} {crystal_name} from storehouse. Skipping shard craft!
+  else
+    if have_crystals > 0
+      say Withdrew {have_crystals} {crystal_name} from storehouse. Need {need_crystals} more!
+    end
+    set need_shards = need_crystals * shards_per_crystal
+    set current_shards = bag(shard_name)
+    if current_shards < need_shards
+      set missing_shards = need_shards - current_shards
+      say Checking Ansible Space-Time Storehouse for {missing_shards} {shard_name}s...
+      travel 1041
+      withdraw missing_shards "{shard_name}" from="Ansible Space-Time Storehouse"
+      set current_shards = bag(shard_name)
+    end
+    if current_shards < need_shards
+      set buy_shards = need_shards - current_shards
+      say Shards short in storehouse. Buying {buy_shards} {shard_name}s from market!
+      travel 1041
+      buy buy_shards "{shard_name}"
+    end
+    say Crafting {need_crystals} {crystal_name}...
+    if enhance_kind == "equipment"
+      make_crystals equipment crystal_level
+    else
+      make_crystals weapon crystal_level
     end
   end
 end

@@ -1,83 +1,225 @@
 """Tools, Events: select and configure seasonal and special events and gift exchanges."""
 from __future__ import annotations
 
+import json
 import os
 import re
-from typing import Any
+from typing import Any, Sequence
 
 import wx
 
 from .. import paths, settings
 from ..engine import dungeon, events
 from ..i18n import _
-from .common import Dialog, Form, group, page, tabs, with_code
+from .common import ContextAction, Dialog, Form, error, group, labeled, ok_cancel, opens, page, popup_actions, tabs, with_code
+from .common import buttons as make_buttons
 from .crafting import CHECK, START
 from .dungeon import SOURCE_LABELS, WHEN_SHORT
+
+_EVENT_ACCOUNTS_TAG = "# event_accounts:"
+
+
+def _chars_for_email(email: str, auto_profiles: Sequence[tuple[str, str]]) -> list[str]:
+    target = (email or "").strip().casefold()
+    if not target:
+        return []
+    seen: dict[str, str] = {}
+    for prof, em in auto_profiles:
+        if (em or "").strip().casefold() == target:
+            cname = settings.profile_name(prof)
+            if cname and cname.casefold() not in seen:
+                seen[cname.casefold()] = cname
+    return sorted(seen.values(), key=str.casefold)
+
+
+def _saved_emails(auto_profiles: Sequence[tuple[str, str]], extra: Sequence[str] = ()) -> list[str]:
+    seen: dict[str, str] = {}
+    for _prof, em in auto_profiles:
+        clean = (em or "").strip()
+        if clean and clean.casefold() not in seen:
+            seen[clean.casefold()] = clean
+    for em in extra:
+        clean = (em or "").strip()
+        if clean and clean.casefold() not in seen:
+            seen[clean.casefold()] = clean
+    return sorted(seen.values(), key=str.casefold)
+
+
+def _normalize_event_account(item: Any, default_email: str = "", default_server: str = "S2",
+                             default_relay: str = "direct") -> dict[str, Any] | None:
+    if isinstance(item, str):
+        name = item.strip()
+        if not name:
+            return None
+        raw: dict[str, Any] = {"name": name}
+    elif isinstance(item, dict):
+        name = str(item.get("name") or item.get("char") or "").strip()
+        if not name:
+            return None
+        raw = item
+    else:
+        return None
+    srv = str(raw.get("server") or default_server or "S2").strip().upper()
+    if srv not in ("S1", "S2"):
+        srv = "S2"
+    rel = str(raw.get("relay") or default_relay or "direct").strip().lower()
+    if rel not in ("direct", "relay"):
+        rel = "direct"
+    return {
+        "name": name,
+        "email": str(raw.get("email") or default_email or "").strip(),
+        "server": srv,
+        "relay": rel,
+        "enabled": bool(raw.get("enabled", True)),
+    }
 
 
 def _multi_events_path() -> str:
     return os.path.join(paths.APP, "scripts", "multi_events.mwf")
 
 
-def _load_multi_events() -> tuple[str, str, str, list[str]]:
-    email, server, relay = "", "S2", "direct"
-    chars = [""] * 8
+def _load_multi_events() -> list[dict[str, Any]]:
     path = _multi_events_path()
     if not os.path.exists(path):
-        return email, server, relay, chars
+        return []
     try:
         with open(path, encoding="utf-8") as f:
             text = f.read()
-        m = re.search(r'^set\s+account_email\s*=\s*"([^"]*)"', text, re.M)
-        if m:
-            email = m.group(1)
-        m = re.search(r'^set\s+server\s*=\s*"([^"]*)"', text, re.M)
-        if m and m.group(1) in ("S2", "S1"):
-            server = m.group(1)
-        m = re.search(r'^set\s+relay_type\s*=\s*"([^"]*)"', text, re.M)
-        if m and m.group(1) in ("direct", "relay"):
-            relay = m.group(1)
-        for i in range(8):
-            m = re.search(r'^set\s+char_%d\s*=\s*"([^"]*)"' % (i + 1), text, re.M)
-            if m:
-                chars[i] = m.group(1)
     except OSError:
-        pass
-    return email, server, relay, chars
+        return []
+    email, server, relay = "", "S2", "direct"
+    m = re.search(r'^set\s+account_email\s*=\s*"([^"]*)"', text, re.M)
+    if m:
+        email = m.group(1).strip()
+    m = re.search(r'^set\s+server\s*=\s*"([^"]*)"', text, re.M)
+    if m and m.group(1) in ("S2", "S1"):
+        server = m.group(1)
+    m = re.search(r'^set\s+relay_type\s*=\s*"([^"]*)"', text, re.M)
+    if m and m.group(1) in ("direct", "relay"):
+        relay = m.group(1)
+
+    m_json = re.search(r'^\s*' + re.escape(_EVENT_ACCOUNTS_TAG) + r'\s*(.+)$', text, re.M)
+    if m_json:
+        try:
+            loaded = json.loads(m_json.group(1).strip())
+            if isinstance(loaded, list):
+                out = []
+                for entry in loaded:
+                    norm = _normalize_event_account(entry, email, server, relay)
+                    if norm is not None:
+                        out.append(norm)
+                return out
+        except Exception:
+            pass
+
+    out_legacy: list[dict[str, Any]] = []
+    for i in range(8):
+        m = re.search(r'^set\s+char_%d\s*=\s*"([^"]*)"' % (i + 1), text, re.M)
+        if m and m.group(1).strip():
+            norm = _normalize_event_account(m.group(1).strip(), email, server, relay)
+            if norm is not None:
+                out_legacy.append(norm)
+    return out_legacy
 
 
-def _save_multi_events(email: str, server: str, relay: str, chars: list[str]) -> str:
+def _save_multi_events(accounts: list[dict[str, Any]], event_key: str = "thanksgiving",
+                       default_email: str = "") -> str:
     path = _multi_events_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    cmd = "christmas_event" if event_key == "christmas" else "events"
+    norm_accounts = [a for a in (_normalize_event_account(x, default_email=default_email) for x in accounts) if a is not None]
+    active = [a for a in norm_accounts if a.get("enabled", True)]
+    first = active[0] if active else (norm_accounts[0] if norm_accounts else {"email": default_email, "server": "S2", "relay": "direct"})
+    top_email = default_email or first.get("email", "")
     lines = [
+        f"{_EVENT_ACCOUNTS_TAG} {json.dumps(norm_accounts, ensure_ascii=False)}",
         "# ============================================================",
         "# Multi-Account Events Script",
         "# ============================================================",
-        f'set account_email = "{email.strip()}"',
-        f'set server = "{server}"',
-        f'set relay_type = "{relay}"',
-        f'set server_name = "{server}"',
+        f'set account_email = "{top_email}"',
+        f'set server = "{first.get("server", "S2")}"',
+        f'set relay_type = "{first.get("relay", "direct")}"',
+        f'set server_name = "{first.get("server", "S2")}"',
+        f'set event_key = "{event_key}"',
         "",
     ]
-    for i in range(8):
-        name = chars[i].strip() if i < len(chars) else ""
-        lines.append(f'set char_{i + 1} = "{name}"')
-    lines.append("")
-    for i in range(8):
+    for a in active:
+        srv_full = a["server"] if a["relay"] == "direct" else f'{a["server"]}_relay'
+        acc_email = a["email"] or top_email
+        if acc_email:
+            lines.append(f'set account_email = "{acc_email}"')
         lines.extend([
-            f'if char_{i + 1} != ""',
-            f'  login "{{char_{i + 1}}}"',
-            f'  switch_character "{{char_{i + 1}}}"',
-            f'  say Starting Events for {{char_{i + 1}}}...',
-            "  events",
-            f'  say Finished Events for {{char_{i + 1}}}.',
-            "end",
+            f'set server = "{a["server"]}"',
+            f'set relay_type = "{a["relay"]}"',
+            f'set server_name = "{srv_full}"',
+            f'login "{a["name"]}"',
+            f'switch_character "{a["name"]}"',
+            f'say Starting Events ({event_key}) for {a["name"]}...',
+            f"{cmd}",
+            f'say Finished Events for {a["name"]}.',
             "",
         ])
     lines.append("say All configured accounts completed Events!")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     return path
+
+
+class EventAccountEditor(Dialog):
+    """Add or edit one character for Multi-Account Events."""
+
+    def __init__(self, parent: wx.Window, current: dict[str, Any] | None = None,
+                 auto_profiles: Sequence[tuple[str, str]] = (),
+                 email: str = "") -> None:
+        super().__init__(parent, title=_("Edit Event Account") if current else _("Add Event Account"),
+                         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        self.auto_profiles = list(auto_profiles)
+        cur = _normalize_event_account(current, default_email=email) if current else {
+            "name": "",
+            "email": email,
+            "server": "S2",
+            "relay": "direct",
+            "enabled": True,
+        }
+        if cur is None:
+            cur = {"name": "", "email": email, "server": "S2", "relay": "direct", "enabled": True}
+
+        self.email = (email or cur.get("email") or "").strip()
+        char_choices = _chars_for_email(self.email, self.auto_profiles)
+
+        root = wx.BoxSizer(wx.VERTICAL)
+        f1 = group(self, root, _("Character"))
+        self.name_ctrl = f1.combo(_("&Character name:"), cur["name"], char_choices)
+        self.server_ctrl = f1.choice(_("&Server:"), ["S2", "S1"], 0 if cur["server"] == "S2" else 1)
+        self.relay_ctrl = f1.choice(_("C&onnection:"), ["direct", "relay"], 0 if cur["relay"] == "direct" else 1)
+        self.enabled_ctrl = f1.check(_("E&nabled (include when running)"), cur["enabled"])
+
+        ok_cancel(self, root, _("&OK"))
+        self.SetSizerAndFit(root)
+        self.SetMinSize(wx.Size(420, -1))
+        self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
+        self.name_ctrl.SetFocus()
+        self.fields: dict[str, Any] = {}
+        self.fields_list: list[dict[str, Any]] = []
+
+    def _on_ok(self, _evt: wx.CommandEvent) -> None:
+        name = self.name_ctrl.GetValue().strip()
+        if not name:
+            error(self, _("Please enter or select a character name."))
+            self.name_ctrl.SetFocus()
+            return
+        srv = "S2" if self.server_ctrl.GetSelection() == 0 else "S1"
+        rel = "direct" if self.relay_ctrl.GetSelection() == 0 else "relay"
+        enabled = bool(self.enabled_ctrl.GetValue())
+        self.fields = {
+            "name": name,
+            "email": self.email,
+            "server": srv,
+            "relay": rel,
+            "enabled": enabled,
+        }
+        self.fields_list = [self.fields]
+        self.EndModal(wx.ID_OK)
 
 
 class EventsDialog(Dialog):
@@ -88,6 +230,8 @@ class EventsDialog(Dialog):
         self.character = character
         self.p = settings.load_profile(character)
         self.cfg = events.config(self.p)
+        self.auto_profiles = settings.automatic_login_profiles()
+        self.multi_accounts: list[dict[str, Any]] = _load_multi_events()
 
         root = wx.BoxSizer(wx.VERTICAL)
         nb = tabs(self)
@@ -101,6 +245,15 @@ class EventsDialog(Dialog):
         cur_idx = event_keys.index(self.cfg.get("event", "thanksgiving")) if self.cfg.get("event") in event_keys else 0
 
         self.event_choice = f_event.choice(_("&Event:"), event_labels, cur_idx)
+        cur_email = str(self.cfg.get("email") or "").strip()
+        if not cur_email:
+            cur_email = next((a.get("email", "").strip() for a in self.multi_accounts if a.get("email")), "")
+        if not cur_email:
+            cur_email = next((em.strip() for prof, em in self.auto_profiles if prof == character and em.strip()), "")
+        email_choices = _saved_emails(self.auto_profiles, [cur_email, *[a.get("email", "") for a in self.multi_accounts]])
+        if not cur_email and email_choices:
+            cur_email = email_choices[0]
+        self.email_ctrl = f_event.combo(_("Account &Email:"), cur_email, email_choices)
         self.enabled_check = f_event.check(_("&Enable this event"), self.cfg.get("enabled", True))
         self.entries_spin = f_event.number(_("Event &entries (times to run):"), int(self.cfg.get("entries", 1)), 1, 99)
 
@@ -135,18 +288,18 @@ class EventsDialog(Dialog):
 
         today_status = _("Today: already done (2/2)") if events.done_today(character) else _("Today: available (not 2/2 yet)")
         f_event.readonly(_("Status:"), today_status, lines=1)
-        f_event.readonly(_("Description:"), _(
-            "Configure seasonal and special game events. Currently active event: Thanksgiving Hunt. "
-            "Defeating turkeys in the event hunt map grants turkeys that can be exchanged for valuable gifts."
-        ), lines=4)
+        self.desc_ctrl = f_event.readonly(_("Description:"), "", lines=4)
         box_event.Add(f_event.grid, 1, wx.EXPAND)
+        make_buttons(panel_event, box_event, (opens(_("Add &Email")), self.on_add_email))
+        self.event_choice.Bind(wx.EVT_CHOICE, self._on_event_changed)
 
         # Tab 2: Exchange
-        panel_ex, box_ex = page(nb, _("Exchange"))
-        f_ex = group(panel_ex, box_ex, _("Gifts to redeem with turkeys (up to 2 times a day each)"))
+        self.panel_ex, box_ex = page(nb, _("Exchange"))
+        self.f_ex = group(self.panel_ex, box_ex, _("Gifts to redeem with turkeys (up to 2 times a day each)"))
 
         cur_ex: dict[str, dict[str, Any]] = self.cfg.get("exchange", {})
         self.exchange_controls: dict[str, tuple[wx.CheckBox, wx.SpinCtrl]] = {}
+        self.exchange_labels: dict[str, wx.StaticText] = {}
 
         for key, info in events.EXCHANGES.items():
             name = events.item_name(key)
@@ -154,8 +307,14 @@ class EventsDialog(Dialog):
             is_enabled = bool(item_cfg.get("enabled", False))
             cost_val = int(item_cfg.get("cost", info["default_cost"]))
 
-            chk = f_ex.check(_("Redeem {item}", item=name), is_enabled)
-            spin = f_ex.number(_("Turkeys required for {item}:", item=name), cost_val, 1, 999)
+            chk = self.f_ex.check(_("Redeem {item}", item=name), is_enabled)
+            spin = self.f_ex.number(_("Turkeys required for {item}:", item=name), cost_val, 1, 999)
+            lbl_item = self.f_ex.grid.FindItem(spin)
+            if lbl_item is not None:
+                row_idx, _col = self.f_ex.grid.GetItemPosition(spin)
+                txt_item = self.f_ex.grid.FindItemAtPosition(wx.GBPosition(row_idx, 0))
+                if txt_item is not None and isinstance(txt_item.GetWindow(), wx.StaticText):
+                    self.exchange_labels[key] = txt_item.GetWindow()
             spin.Enable(is_enabled)
             chk.Bind(wx.EVT_CHECKBOX, lambda e, s=spin, c=chk: (s.Enable(c.GetValue()), self._rebuild_after_tab()))
             self.exchange_controls[key] = (chk, spin)
@@ -192,18 +351,23 @@ class EventsDialog(Dialog):
             "Between two entries the bot tops up again."
         )), 0, wx.TOP, 10)
 
-        # Tab 4: Multi-Account
+        # Tab 4: Multi-Account (Add / Edit / Remove / Move up / Move down)
         panel_multi, box_multi = page(nb, _("Multi-Account"))
-        f_multi = Form(panel_multi)
-        m_email, m_server, m_relay, m_chars = _load_multi_events()
-        self.multi_email = f_multi.text(_("Account &Email:"), m_email)
-        self.multi_server = f_multi.choice(_("&Server:"), ["S2", "S1"], 0 if m_server == "S2" else 1)
-        self.multi_relay = f_multi.choice(_("&Connection:"), ["direct", "relay"], 0 if m_relay == "direct" else 1)
-        self.multi_chars = [f_multi.text(_("Character &{n}:", n=i + 1), m_chars[i]) for i in range(8)]
-        box_multi.Add(f_multi.grid, 1, wx.EXPAND)
-        test_login_btn = wx.Button(panel_multi, label=_("Test &Login All"))
-        test_login_btn.Bind(wx.EVT_BUTTON, self.on_test_login)
-        box_multi.Add(test_login_btn, 0, wx.TOP, 8)
+        self.multi_list = labeled(
+            panel_multi, box_multi, _("&Event characters in execution order:"),
+            lambda w: wx.ListBox(w, size=wx.Size(-1, 220)), 1,
+        )
+        make_buttons(panel_multi, box_multi,
+                     (opens(_("&Add")), lambda e: self.edit_multi_account()),
+                     (opens(_("&Edit")), lambda e: self.edit_multi_account(self.multi_list.GetSelection())),
+                     (_("&Remove"), lambda e: self.remove_multi_account()))
+        make_buttons(panel_multi, box_multi,
+                     (_("Move &up"), lambda e: self.move_multi_account(-1)),
+                     (_("Move &down"), lambda e: self.move_multi_account(1)),
+                     (_("Test &Login All"), self.on_test_login))
+        self.multi_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self.edit_multi_account(self.multi_list.GetSelection()))
+        self.multi_list.Bind(wx.EVT_CONTEXT_MENU, self.multi_context_menu)
+        self._fill_multi_accounts()
 
         # Tab 5: After Events (Sell & Store)
         self.panel_after, self.box_after = page(nb, _("After Events (Sell & Store)"))
@@ -224,6 +388,141 @@ class EventsDialog(Dialog):
 
         self.SetSizerAndFit(root)
         self.SetMinSize(wx.Size(560, 520))
+        self._on_event_changed()
+
+    def _selected_event_key(self) -> str:
+        idx = self.event_choice.GetSelection()
+        keys = list(events.EVENTS)
+        return keys[idx] if 0 <= idx < len(keys) else "thanksgiving"
+
+    def _on_event_changed(self, _evt: wx.Event | None = None) -> None:
+        ev = self._selected_event_key()
+        is_xmas = ev == "christmas"
+        self.entries_spin.Enable(not is_xmas)
+        self.hunt_mode_choice.Enable(not is_xmas)
+        self.skip_big_mobs_check.Enable(not is_xmas)
+        self.max_mob_hp_spin.Enable((not is_xmas) and self.skip_big_mobs_check.GetValue())
+        if is_xmas:
+            self.auto_exchange_check.SetLabel(_("&Automatically redeem gifts at Christmas Tree"))
+            self.desc_ctrl.SetValue(_(
+                "Christmas Event (Dec 24-26 UTC): Enters Land of Ice and Snow (4719), claims daily Bound Diamonds check-in, "
+                "does hourly Christmas Tree blessings (6/day), gathers Colorful Balls & Threads, claims Santa Claus gift, "
+                "and redeems ticked rewards."
+            ))
+            self.f_ex.box.GetStaticBox().SetLabel(_("Gifts to redeem at Christmas Tree (up to 2 times a day each)"))
+            for key, lbl in self.exchange_labels.items():
+                name = events.item_name(key)
+                if key in ("pet_rice", "pliers"):
+                    lbl.SetLabel(_("Threads required for {item}:", item=name))
+                else:
+                    lbl.SetLabel(_("Baubles required for {item}:", item=name))
+        else:
+            self.auto_exchange_check.SetLabel(_("&Automatically redeem gifts at Activity Envoy"))
+            self.desc_ctrl.SetValue(_(
+                "Configure seasonal and special game events. Currently active event: Thanksgiving Hunt. "
+                "Defeating turkeys in the event hunt map grants turkeys that can be exchanged for valuable gifts."
+            ))
+            self.f_ex.box.GetStaticBox().SetLabel(_("Gifts to redeem with turkeys (up to 2 times a day each)"))
+            for key, lbl in self.exchange_labels.items():
+                name = events.item_name(key)
+                lbl.SetLabel(_("Turkeys required for {item}:", item=name))
+        self.panel_ex.Layout()
+
+    def _format_multi_account(self, idx: int, a: dict[str, Any]) -> str:
+        state = "" if a.get("enabled", True) else _("[Disabled] ")
+        em = a.get("email") or _("no email")
+        return f"{idx + 1}. {state}{a.get('name', '')} — {em} ({a.get('server', 'S2')}, {a.get('relay', 'direct')})"
+
+    def _fill_multi_accounts(self, select: int = 0) -> None:
+        self.multi_list.Set([self._format_multi_account(i, a) for i, a in enumerate(self.multi_accounts)])
+        if self.multi_accounts:
+            self.multi_list.SetSelection(max(0, min(select, len(self.multi_accounts) - 1)))
+
+    def multi_context_menu(self, event: wx.ContextMenuEvent) -> None:
+        pos = event.GetPosition()
+        if pos != wx.DefaultPosition:
+            index = self.multi_list.HitTest(self.multi_list.ScreenToClient(pos))
+            self.multi_list.SetSelection(index)
+        sel = self.multi_list.GetSelection()
+        selected = 0 <= sel < len(self.multi_accounts)
+        is_enabled = selected and bool(self.multi_accounts[sel].get("enabled", True))
+        toggle_label = _("&Disable") if is_enabled else _("&Enable")
+        entries: list[ContextAction] = [
+            (opens(_("&Edit")), lambda e: self.edit_multi_account(self.multi_list.GetSelection()), selected),
+            (toggle_label, lambda e: self.toggle_multi_account(self.multi_list.GetSelection()), selected),
+            (_("Move &up"), lambda e: self.move_multi_account(-1), selected and sel > 0),
+            (_("Move &down"), lambda e: self.move_multi_account(1), selected and sel + 1 < len(self.multi_accounts)),
+            (_("&Remove"), lambda e: self.remove_multi_account(), selected),
+        ]
+        popup_actions(self.multi_list, entries)
+
+    def on_add_email(self, _evt: wx.CommandEvent) -> None:
+        with wx.TextEntryDialog(self, _("Enter account email:"), _("Add Email"), "") as dlg:
+            if dlg.ShowModal() != wx.ID_OK:
+                return
+            new_email = dlg.GetValue().strip()
+        if not new_email:
+            return
+        items = list(self.email_ctrl.GetStrings())
+        if not any(x.casefold() == new_email.casefold() for x in items):
+            items.append(new_email)
+            items.sort(key=str.casefold)
+            self.email_ctrl.Set(items)
+        self.email_ctrl.SetValue(new_email)
+        self.cfg["email"] = new_email
+        events.save(self.character, self.cfg)
+        self._save_multi()
+
+    def edit_multi_account(self, index: int | None = None) -> None:
+        if index is not None and not 0 <= index < len(self.multi_accounts):
+            return
+        active_email = self.email_ctrl.GetValue().strip()
+        with EventAccountEditor(self, self.multi_accounts[index] if index is not None else None,
+                                auto_profiles=self.auto_profiles, email=active_email) as d:
+            if d.ShowModal() != wx.ID_OK:
+                return
+            if index is None:
+                existing = {(a["name"].casefold(), a.get("email", "").casefold()) for a in self.multi_accounts}
+                for entry in (d.fields_list or [d.fields]):
+                    key_pair = (entry["name"].casefold(), entry.get("email", "").casefold())
+                    if key_pair not in existing:
+                        self.multi_accounts.append(entry)
+                        existing.add(key_pair)
+                index = max(0, len(self.multi_accounts) - 1)
+            else:
+                entries = d.fields_list or [d.fields]
+                self.multi_accounts[index] = entries[0]
+                existing = {(a["name"].casefold(), a.get("email", "").casefold()) for a in self.multi_accounts}
+                insert_at = index + 1
+                for entry in entries[1:]:
+                    key_pair = (entry["name"].casefold(), entry.get("email", "").casefold())
+                    if key_pair not in existing:
+                        self.multi_accounts.insert(insert_at, entry)
+                        existing.add(key_pair)
+                        insert_at += 1
+            self._fill_multi_accounts(index)
+            self._save_multi()
+
+    def toggle_multi_account(self, index: int) -> None:
+        if 0 <= index < len(self.multi_accounts):
+            self.multi_accounts[index]["enabled"] = not bool(self.multi_accounts[index].get("enabled", True))
+            self._fill_multi_accounts(index)
+            self._save_multi()
+
+    def remove_multi_account(self) -> None:
+        i = self.multi_list.GetSelection()
+        if 0 <= i < len(self.multi_accounts):
+            self.multi_accounts.pop(i)
+            self._fill_multi_accounts(i)
+            self._save_multi()
+
+    def move_multi_account(self, direction: int) -> None:
+        i = self.multi_list.GetSelection()
+        target = i + direction
+        if 0 <= i < len(self.multi_accounts) and 0 <= target < len(self.multi_accounts):
+            self.multi_accounts[i], self.multi_accounts[target] = self.multi_accounts[target], self.multi_accounts[i]
+            self._fill_multi_accounts(target)
+            self._save_multi()
 
     def _rebuild_after_tab(self) -> None:
         actions = ("keep", "store")
@@ -257,37 +556,31 @@ class EventsDialog(Dialog):
         self.panel_after.Layout()
 
     def _save_multi(self) -> str:
-        srv = "S2" if self.multi_server.GetSelection() == 0 else "S1"
-        rel = "direct" if self.multi_relay.GetSelection() == 0 else "relay"
         return _save_multi_events(
-            self.multi_email.GetValue(),
-            srv,
-            rel,
-            [c.GetValue() for c in self.multi_chars],
+            self.multi_accounts,
+            event_key=self._selected_event_key(),
+            default_email=self.email_ctrl.GetValue().strip(),
         )
 
     def on_test_login(self, _evt: wx.CommandEvent) -> None:
         self._save_multi()
-        srv = "S2" if self.multi_server.GetSelection() == 0 else "S1"
-        rel = "direct" if self.multi_relay.GetSelection() == 0 else "relay"
-        email = self.multi_email.GetValue().strip()
-        chars = [c.GetValue().strip() for c in self.multi_chars if c.GetValue().strip()]
-        if not chars:
+        active = [a for a in self.multi_accounts if a.get("enabled", True) and a.get("name")]
+        if not active:
             return
         path = os.path.join(paths.APP, "scripts", "test_multi_login.mwf")
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        lines = [
-            f'set account_email = "{email}"',
-            f'set server = "{srv}"',
-            f'set relay_type = "{rel}"',
-            f'set server_name = "{srv}"',
-            "",
-        ]
-        for ch in chars:
+        lines: list[str] = []
+        for a in active:
+            srv_full = a["server"] if a["relay"] == "direct" else f'{a["server"]}_relay'
+            if a.get("email"):
+                lines.append(f'set account_email = "{a["email"]}"')
             lines.extend([
-                f'login "{ch}"',
-                f'switch_character "{ch}"',
-                f'say Test Login OK: {ch}',
+                f'set server = "{a["server"]}"',
+                f'set relay_type = "{a["relay"]}"',
+                f'set server_name = "{srv_full}"',
+                f'login "{a["name"]}"',
+                f'switch_character "{a["name"]}"',
+                f'say Test Login OK: {a["name"]}',
                 "wait 1",
                 "",
             ])
@@ -307,6 +600,7 @@ class EventsDialog(Dialog):
         event_keys = list(events.EVENTS)
         selected_event = event_keys[idx] if 0 <= idx < len(event_keys) else "thanksgiving"
         self.cfg["event"] = selected_event
+        self.cfg["email"] = self.email_ctrl.GetValue().strip()
         self.cfg["enabled"] = self.enabled_check.GetValue()
         self.cfg["entries"] = self.entries_spin.GetValue()
         m_idx = self.hunt_mode_choice.GetSelection()
@@ -325,6 +619,7 @@ class EventsDialog(Dialog):
                 "cost": spin.GetValue(),
             }
         self.cfg["exchange"] = ex_dict
+        events.save_global_exchange(ex_dict)
         actions = ("keep", "store")
         after_dict = dict(self._after_state)
         if self.after_shards_check is not None:
@@ -346,7 +641,7 @@ class EventsDialog(Dialog):
 
         events.save(self.character, self.cfg)
         self._save_multi()
-        if code == START and any(c.GetValue().strip() for c in self.multi_chars):
+        if code == START and any(a.get("enabled", True) and a.get("name") for a in self.multi_accounts):
             parent = self.GetParent()
             self.EndModal(wx.ID_OK)
             if parent is not None:

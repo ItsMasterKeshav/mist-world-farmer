@@ -72,7 +72,11 @@ def run_text_and_profile(item: Item, profile: str | None) -> tuple[str | None, s
             spath = plans.script_path(item[1])
             with open(spath, encoding="utf-8") as f:
                 text = f.read()
-            if item[1] == "arnebia_transfer" and ("transfer give" in text or "transfer take" in text):
+            if item[1] == "arnebia_transfer" and (
+                "transfer give" in text or "transfer take" in text
+                or "make_crystals equipment" not in text or "set shard_name =" not in text
+                or "get_crystals_or_shards" not in text or "target_crystals" not in text
+            ):
                 from .. import arnebia
                 arnebia.save_settings(spath, arnebia.load_settings(spath))
                 with open(spath, encoding="utf-8") as f:

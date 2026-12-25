@@ -1392,7 +1392,8 @@ def test_arnebia_multi_enhancers_save_load_and_parse(tmp_path: Any) -> None:
         "enhancers": [
             {"name": "EnhOne", "enabled": True, "gear_level": 30, "enhance_up_to": 5, "keep_arnebia": 20000},
             {"name": "EnhSkip", "enabled": False, "gear_level": 45, "enhance_up_to": 6, "keep_arnebia": 50000},
-            {"name": "EnhTwo", "enabled": True, "gear_level": 60, "enhance_up_to": 7, "keep_arnebia": 10000,
+            {"name": "EnhTwo", "enabled": True, "enhance_kind": "equipment", "gear_level": 60,
+             "target_weapon": "bronze armor", "enhance_up_to": 7, "keep_arnebia": 10000,
              "enhance_where": "other_gang", "gang_name": "42"},
         ],
     })
@@ -1402,12 +1403,15 @@ def test_arnebia_multi_enhancers_save_load_and_parse(tmp_path: Any) -> None:
     assert text.count("call transfer_one") == 2
     assert 'login "EnhOne"' in text
     assert 'set breaker_shard_action = "sell"' in text
+    assert 'set enhance_kind = "equipment"' in text
 
     cfg = arnebia.load_settings(str(script_file))
     assert cfg["breaker_shard_action"] == "sell"
     assert [e["name"] for e in cfg["enhancers"]] == ["EnhOne", "EnhSkip", "EnhTwo"]
     assert cfg["enhancers"][1]["enabled"] is False
-    assert cfg["enhancers"][2]["gear_level"] == 60
+    assert cfg["enhancers"][2]["gear_level"] == 45
+    assert cfg["enhancers"][2]["enhance_kind"] == "equipment"
+    assert cfg["enhancers"][2]["target_weapon"] == "bronze armor"
     assert cfg["enhancers"][2]["gang_name"] == "42"
     assert cfg["enhancer_chars"] == ["EnhOne", "EnhTwo"]
 
@@ -1426,31 +1430,166 @@ def test_arnebia_dialog_enhancer_tab(tmp_path: Any, monkeypatch: pytest.MonkeyPa
             assert dlg.nb.GetPageCount() == 2
             assert dlg.nb.GetPageText(0) == "General"
             assert dlg.nb.GetPageText(1) == "Enhancer"
-            assert isinstance(dlg.breaker_char, wx.TextCtrl)
+            assert isinstance(dlg.breaker_char, wx.ComboBox)
 
-            dlg.enhancers = [
-                {"name": "Alpha", "enabled": True, "gear_level": 30, "target_weapon": "Bow of chaser",
+            dlg.all_enhancers = [
+                {"name": "Alpha", "email": dlg.account_email.GetValue(), "enabled": True, "gear_level": 30, "target_weapon": "Bow of chaser",
                  "enhance_up_to": 5, "keep_arnebia": 20000, "enhance_where": "gang", "gang_name": ""},
-                {"name": "Beta", "enabled": True, "gear_level": 45, "target_weapon": "Crossbow",
+                {"name": "Beta", "email": dlg.account_email.GetValue(), "enabled": True, "gear_level": 45, "target_weapon": "Crossbow",
                  "enhance_up_to": 6, "keep_arnebia": 30000, "enhance_where": "city", "gang_name": ""},
             ]
             dlg._fill_enhancers(0)
             assert dlg.enhancer_list.GetCount() == 2
             dlg.toggle_enhancer(0)
-            assert dlg.enhancers[0]["enabled"] is False
+            assert dlg.all_enhancers[0]["enabled"] is False
             assert "[Disabled]" in dlg.enhancer_list.GetString(0)
             dlg.move_enhancer(1)
-            assert [e["name"] for e in dlg.enhancers] == ["Beta", "Alpha"]
+            assert [e["name"] for e in dlg.all_enhancers] == ["Beta", "Alpha"]
             dlg.enhancer_list.SetSelection(0)
             dlg.remove_enhancer()
-            assert [e["name"] for e in dlg.enhancers] == ["Alpha"]
+            assert [e["name"] for e in dlg.all_enhancers] == ["Alpha"]
 
-            with arnebia.EnhancerEditor(dlg) as ed:
-                assert isinstance(ed.name_ctrl, wx.TextCtrl)
+            with arnebia.EnhancerEditor(dlg, default_email="one@example.com",
+                                        auto_profiles=[("HeroA\x1fS2\x1f1", "one@example.com"),
+                                                       ("HeroB\x1fS2\x1f2", "two@example.com")]) as ed:
+                assert isinstance(ed.email_ctrl, wx.ComboBox)
+                assert isinstance(ed.name_ctrl, wx.ComboBox)
+                assert list(ed.name_ctrl.GetStrings()) == ["HeroA"]
+                ed.email_ctrl.SetValue("two@example.com")
+                ed.on_email_changed(wx.CommandEvent())
+                assert list(ed.name_ctrl.GetStrings()) == ["HeroB"]
                 assert hasattr(ed, "gear_level")
                 assert hasattr(ed, "enhance_up_to")
                 assert hasattr(ed, "keep_arnebia")
                 assert hasattr(ed, "where")
+        finally:
+            dlg.Destroy()
+    finally:
+        frame.Destroy()
+        wx.YieldIfNeeded()
+        del app
+
+
+def test_arnebia_per_email_enhancers_and_breakers_preserved(tmp_path: Any) -> None:
+    from mistworldfarmer.gui import arnebia
+
+    script_file = tmp_path / "arnebia_transfer.mwf"
+    arnebia.save_settings(str(script_file), {
+        "account_email": "one@example.com",
+        "breaker_char": "BrkOne",
+        "breakers_by_email": {"one@example.com": "BrkOne", "two@example.com": "BrkTwo"},
+        "enhancers": [
+            {"name": "EnhOne", "email": "one@example.com", "enabled": True, "gear_level": 30},
+            {"name": "EnhTwo", "email": "two@example.com", "enabled": True, "gear_level": 45},
+        ],
+    })
+    text = script_file.read_text(encoding="utf-8")
+    assert 'set enhancer_char = "EnhOne"' in text
+    assert 'set enhancer_char = "EnhTwo"' not in text
+
+    cfg = arnebia.load_settings(str(script_file))
+    assert cfg["breakers_by_email"] == {"one@example.com": "BrkOne", "two@example.com": "BrkTwo"}
+    assert [(e["name"], e["email"]) for e in cfg["enhancers"]] == [
+        ("EnhOne", "one@example.com"),
+        ("EnhTwo", "two@example.com"),
+    ]
+
+
+def test_arnebia_save_settings_upgrades_outdated_script_for_equipment_shards(tmp_path: Any) -> None:
+    from mistworldfarmer.gui import arnebia
+
+    script_file = tmp_path / "arnebia_transfer.mwf"
+    script_file.write_text(
+        'set account_email = "one@example.com"\n'
+        'set enhancer_char = "lella"\n'
+        'set breaker_char = "nnoelle"\n'
+        'set enhance_kind = "equipment"\n'
+        'set target_weapon = "chaser Riding Boots"\n'
+        'login "lella"\n'
+        'sub transfer_one\n'
+        '  make_crystals weapon crystal_level\n'
+        'end\n',
+        encoding="utf-8",
+    )
+    cfg = arnebia.load_settings(str(script_file))
+    arnebia.save_settings(str(script_file), cfg)
+    upgraded = script_file.read_text(encoding="utf-8")
+    assert 'set shard_name = "Equipment Enhance Crystal Shard"' in upgraded
+    assert "make_crystals equipment crystal_level" in upgraded
+    assert 'set target_weapon = "chaser Riding Boots"' in upgraded
+
+
+def test_christmas_tree_requirement_calculation() -> None:
+    from mistworldfarmer.engine import events
+
+    top = {
+        "rows": [
+            [{"options": ["Christmas Check-in for bound Diamonds"]}],
+            [{"options": ["Blessing; Blessed 1/6 times today."]}],
+            [{"options": ["Exchange 80,000 Arnebia requires 2 Christmas bauble today's exchanges: 0/2 times"]}],
+            [{"options": ["Exchange eight sets of Gem Shards; requires 2 Christmas bauble today's exchanges: 1/2 times"]}],
+            [{"options": ["Exchange 100 Large Red Potions; requires 1 Christmas bauble today's exchanges: 2/2 times"]}],
+            [{"options": ["Exchange 20 Pet Rice Balls; requires 1 Thread today's exchanges: 0/2 times"]}],
+            [{"options": ["Exchange 20 Small Pliers; requires 1 Thread today's exchanges: 1/2 times"]}],
+        ]
+    }
+    need_b, need_t, rewards, bless_prog, has_checkin = events._parse_tree_exchanges(top)
+    assert has_checkin is True
+    assert bless_prog == (1, 6)
+    assert need_b == 6   # 2*2 + 2*1 + 1*0
+    assert need_t == 3   # 1*2 + 1*1
+    assert len(rewards) == 5
+    assert events._cooldown_seconds_from_said(["Please wait 42 minutes before blessing again."]) == 42 * 60
+
+
+def test_events_dialog_christmas_selection_and_multi_save(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    wx = pytest.importorskip("wx")
+    from mistworldfarmer.gui import events as gui_events
+
+    multi_path = tmp_path / "multi_events.mwf"
+    monkeypatch.setattr(gui_events, "_multi_events_path", lambda: str(multi_path))
+    monkeypatch.setattr(gui_events.settings, "automatic_login_profiles",
+                        lambda: [("HeroOne\x1fS2\x1f1", "a@b.com"), ("HeroTwo\x1fS2\x1f2", "a@b.com")])
+
+    app = wx.App.Get() or wx.App(False)
+    frame = wx.Frame(None)
+    try:
+        dlg = gui_events.EventsDialog(frame, "HeroOne\x1fS2\x1f1")
+        try:
+            assert list(dlg.event_choice.GetStrings()) == ["Thanksgiving", "Christmas"]
+            dlg.event_choice.SetSelection(1)
+            dlg._on_event_changed()
+            assert not dlg.entries_spin.IsEnabled()
+            assert "Christmas Tree" in dlg.auto_exchange_check.GetLabel()
+            assert "4719" in dlg.desc_ctrl.GetValue()
+            assert "Christmas Tree" in dlg.f_ex.box.GetStaticBox().GetLabel()
+            assert "Baubles required" in dlg.exchange_labels["arnebia"].GetLabel()
+            assert "Threads required" in dlg.exchange_labels["pliers"].GetLabel()
+
+            dlg.multi_accounts = [
+                {"name": "HeroOne", "email": "a@b.com", "server": "S2", "relay": "direct", "enabled": True},
+                {"name": "HeroTwo", "email": "c@d.com", "server": "S2", "relay": "direct", "enabled": True},
+            ]
+            dlg._fill_multi_accounts(0)
+            assert dlg.multi_list.GetCount() == 2
+            dlg.move_multi_account(1)
+            assert [a["name"] for a in dlg.multi_accounts] == ["HeroTwo", "HeroOne"]
+            dlg.email_ctrl.SetValue("c@d.com")
+            with gui_events.EventAccountEditor(dlg, auto_profiles=[("HeroOne\x1fS2\x1f1", "a@b.com"),
+                                                                    ("HeroTwo\x1fS2\x1f2", "c@d.com")],
+                                               email=dlg.email_ctrl.GetValue()) as ed:
+                assert isinstance(ed.name_ctrl, wx.ComboBox)
+                assert list(ed.name_ctrl.GetStrings()) == ["HeroTwo"]
+                ed.name_ctrl.SetValue("HeroTwo")
+                ed._on_ok(wx.CommandEvent())
+                assert ed.fields["name"] == "HeroTwo"
+                assert ed.fields["email"] == "c@d.com"
+            dlg._save_multi()
+            txt = multi_path.read_text(encoding="utf-8")
+            assert 'set event_key = "christmas"' in txt
+            assert "  christmas_event" not in txt and "\nchristmas_event\n" in txt
+            loaded = gui_events._load_multi_events()
+            assert [a["name"] for a in loaded] == ["HeroTwo", "HeroOne"]
         finally:
             dlg.Destroy()
     finally:

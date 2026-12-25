@@ -1,0 +1,13 @@
+# ============================================================
+# Christmas Event (Dec 24 - Dec 26 UTC)
+# Map: Land of Ice and Snow (4719) via Activity Envoy
+# - Daily Bound Diamonds Check-in at Christmas Tree
+# - Hourly Blessing at Christmas Tree (up to 6/day)
+# - Calculates total Christmas baubles & Threads needed
+# - Gathers Colorful Balls & Threads + Santa Claus gift
+# - Claims all available rewards at Christmas Tree
+# ============================================================
+
+say Starting Christmas Event...
+christmas_event
+say Christmas Event finished!

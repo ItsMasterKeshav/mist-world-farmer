@@ -137,7 +137,7 @@ def _at(rest: str, n: int):
 BEST_MAP = "best"        # farm map=best: the best map for the character's level when the line runs
 BLOCKS = ("repeat", "while", "if", "sub", "on_stop")
 END_WORDS = ("start", "safe", "hearthstone", "here")
-COMMANDS = ("login", "switch_character", "end_at", "keep_drop", "keep_level", "travel", "go", "talk", "choose", "visit", "restock", "gem_maker", "gem_breaker", "potion_maker", "craft_equipment", "triggers", "enhance", "make_crystals", "chores", "bounties", "construction_scan", "gather", "lose_xp", "dungeon", "events", "sell_collection", "buy_collection", "market", "transfer", "sell_shards", "clean_bag", "update_shard_prices", "store_items", "survey", "follow", "come", "buy", "sell", "withdraw", "deposit", "breakdown", "equip_lv15", "equip_karon_gear", "loot_lv15_cleanup", "deposit_lv15_giant_rock", "repair_blacksmith", "little_girl_quest", "learn_karon_skills", "rat_quest", "celestial_elder_lv10", "karon_well_exchange", "trini_brute_quest", "martin_karst_quest", "sunset_skills", "breezy_village_quests", "walk", "farm", "key", "hold", "wait", "say", "set", "heal", "hearthstone", "manage_team",
+COMMANDS = ("login", "switch_character", "end_at", "keep_drop", "keep_level", "travel", "go", "talk", "choose", "visit", "restock", "gem_maker", "gem_breaker", "potion_maker", "craft_equipment", "triggers", "enhance", "make_crystals", "chores", "bounties", "construction_scan", "gather", "lose_xp", "dungeon", "events", "christmas_event", "sell_collection", "buy_collection", "market", "transfer", "sell_shards", "clean_bag", "update_shard_prices", "store_items", "survey", "follow", "come", "buy", "sell", "withdraw", "deposit", "breakdown", "equip_lv15", "equip_karon_gear", "loot_lv15_cleanup", "deposit_lv15_giant_rock", "repair_blacksmith", "little_girl_quest", "learn_karon_skills", "rat_quest", "celestial_elder_lv10", "karon_well_exchange", "trini_brute_quest", "martin_karst_quest", "sunset_skills", "breezy_village_quests", "walk", "farm", "key", "hold", "wait", "say", "set", "heal", "hearthstone", "manage_team",
             "stop_when", "stop", "break", "call", "elif", "else", "end",
             "sound_watch", "sound_mute", "sound_wait", keyboard.COMMAND, "chat", "use", "wait_until") + BLOCKS
 FARM_OPTIONS = ("map", "minutes", "kills", "patrol", "area", "points", "nogo", "only", "skip", "elites", "until")
@@ -1763,6 +1763,12 @@ class Runner:
         if "multi_gather_slot" in getattr(self, "vars", {}):
             extra = {**o, "multi_gather_slot": self.vars["multi_gather_slot"]}
         activities.run(b, node.kind, o.get("check", False), extra)
+
+    def _do_christmas_event(self, node: Node, b: Bot, o: dict[str, Any]):
+        from . import events
+        msg, _ok = events.run_christmas(b)
+        if msg:
+            b.log(msg, speak=True)
 
     _do_gem_maker = _do_gem_breaker = _do_potion_maker = _do_craft_equipment = _do_chores = _do_gather = _do_lose_xp = _do_activity
     _do_dungeon = _do_sell_collection = _do_buy_collection = _do_bounties = _do_construction_scan = _do_events = _do_activity

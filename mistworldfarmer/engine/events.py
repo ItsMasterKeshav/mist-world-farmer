@@ -15,10 +15,11 @@ from .botparts.base import CONFIRM, Stopped
 if TYPE_CHECKING:
     from .bot import Bot
 
-EVENTS: tuple[str, ...] = ("thanksgiving",)
+EVENTS: tuple[str, ...] = ("thanksgiving", "christmas")
 
 EVENT_NAMES: dict[str, str] = {
     "thanksgiving": N_("Thanksgiving"),
+    "christmas": N_("Christmas"),
 }
 
 HUNT_MODES: tuple[str, ...] = ("exchange", "full")
@@ -38,7 +39,7 @@ EXCHANGES: dict[str, dict[str, Any]] = {
     "skill_pills": {"name": N_("Skill Proficiency Pills (large)"), "pattern": r"Skill Proficiency", "default_cost": 2},
     "large_red": {"name": N_("Large Red Potions"), "pattern": r"Large Red Potions", "default_cost": 2},
     "large_blue": {"name": N_("Large Blue Potions"), "pattern": r"Large Blue Potions", "default_cost": 2},
-    "hearthstones": {"name": N_("Hearthstones"), "pattern": r"Hearthstones", "default_cost": 2},
+    "hearthstones": {"name": N_("Hearthstones"), "pattern": r"Hearthstones?", "default_cost": 2},
     "toolboxes": {"name": N_("Toolboxes (Small/Large/Alloy)"), "pattern": r"Toolbox", "default_cost": 2},
     "pliers": {"name": N_("Pliers (Small/Large/Alloy)"), "pattern": r"Pliers", "default_cost": 1},
     "pet_rice": {"name": N_("Pet Rice Balls"), "pattern": r"Pet Rice", "default_cost": 1},
@@ -108,6 +109,27 @@ def turkey_count(b: Bot) -> int:
     return sum(count for name, count in town.counts(b).items() if "turkey" in name)
 
 
+def _exchange_path() -> str:
+    from .. import paths
+    return os.path.join(paths.APP, "events_exchange.json")
+
+
+def load_global_exchange() -> dict[str, dict[str, Any]]:
+    from .. import jsonio
+    try:
+        with open(_exchange_path(), "rb") as f:
+            raw = jsonio.load(f)
+    except Exception:
+        return {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def save_global_exchange(exchange: dict[str, Any]) -> None:
+    from .. import jsonio, paths
+    os.makedirs(paths.APP, exist_ok=True)
+    jsonio.save(_exchange_path(), exchange)
+
+
 def _after_path() -> str:
     from .. import paths
     return os.path.join(paths.APP, "events_after.json")
@@ -159,7 +181,8 @@ def config(p: dict[str, Any]) -> dict[str, Any]:
 
     # Merge exchange config safely supporting both old boolean and new {enabled, cost} dict formats
     ex: dict[str, dict[str, Any]] = copy.deepcopy(DEFAULT_EXCHANGE)
-    own_ex: dict[str, Any] = c.get("exchange") or {}
+    global_ex = load_global_exchange()
+    own_ex: dict[str, Any] = global_ex if global_ex else (c.get("exchange") or {})
     for k in EXCHANGES:
         if k in own_ex:
             v = own_ex[k]
@@ -635,9 +658,425 @@ def apply_after_exchange(b: Bot, cfg: dict[str, Any], check_only: bool = False) 
                     b.log(_("could not store {item}: {why}", item=item_name, why=e))
 
 
+def _parse_tree_exchanges(top: dict[str, Any] | None) -> tuple[int, int, list[dict[str, Any]], tuple[int, int] | None, bool]:
+    """Parse Christmas tree dialog rows into (need_baubles, need_threads, rewards, blessing_progress, has_checkin)."""
+    need_baubles = 0
+    need_threads = 0
+    rewards: list[dict[str, Any]] = []
+    bless_prog: tuple[int, int] | None = None
+    has_checkin = False
+    if not isinstance(top, dict):
+        return 0, 0, [], None, False
+
+    ex_rx = re.compile(
+        r"(?i)requires\s+(\d+)\s+(Christmas\s+bauble|Thread)\b.*?today's\s+exchanges:\s*(\d+)\s*/\s*(\d+)\s*times"
+    )
+    bless_rx = re.compile(r"(?i)\bblessing\b.*?\bblessed\s+(\d+)\s*/\s*(\d+)\s*times")
+    checkin_rx = re.compile(r"(?i)christmas\s+check-?in|bound\s+diamonds")
+
+    for r_idx, row in enumerate(top.get("rows") or []):
+        if not isinstance(row, list):
+            continue
+        for c_idx, entry in enumerate(row):
+            if not isinstance(entry, dict):
+                continue
+            opts = entry.get("options") or []
+            txt = " ".join(str(x) for x in opts if x).strip()
+            if not txt:
+                continue
+            if checkin_rx.search(txt):
+                has_checkin = True
+            m_b = bless_rx.search(txt)
+            if m_b:
+                bless_prog = (int(m_b.group(1)), int(m_b.group(2)))
+            m_e = ex_rx.search(txt)
+            if m_e:
+                cost = int(m_e.group(1))
+                mat = "christmas bauble" if "bauble" in m_e.group(2).lower() else "thread"
+                done = int(m_e.group(3))
+                limit = int(m_e.group(4))
+                rem = max(0, limit - done)
+                if rem > 0:
+                    if mat == "christmas bauble":
+                        need_baubles += cost * rem
+                    else:
+                        need_threads += cost * rem
+                rewards.append({
+                    "row": r_idx,
+                    "col": c_idx,
+                    "text": txt,
+                    "cost": cost,
+                    "mat": mat,
+                    "done": done,
+                    "limit": limit,
+                    "rem": rem,
+                })
+    return need_baubles, need_threads, rewards, bless_prog, has_checkin
+
+
+def _cooldown_seconds_from_said(lines: list[str]) -> int | None:
+    """Extract remaining cooldown seconds from game messages if blessing/wish is on cooldown."""
+    for line in lines:
+        low = line.lower()
+        if not any(k in low for k in ("cooldown", "wait", "again", "later", "minute", "second", "hour")):
+            continue
+        total = 0
+        m_h = re.search(r"(\d+)\s*h(?:ours?|r)?\b", low)
+        m_m = re.search(r"(\d+)\s*m(?:in(?:utes?)?)?\b", low)
+        m_s = re.search(r"(\d+)\s*s(?:ec(?:onds?)?)?\b", low)
+        if m_h:
+            total += int(m_h.group(1)) * 3600
+        if m_m:
+            total += int(m_m.group(1)) * 60
+        if m_s:
+            total += int(m_s.group(1))
+        if total > 0:
+            return total
+        if "cooldown" in low or "wait" in low:
+            return 300
+    return None
+
+
+def _enter_christmas_map(b: Bot) -> bool:
+    """Enter the Christmas event map (4719) via Activity Envoy on 1041 or 1021."""
+    if b.map_id() == 4719:
+        return True
+    b.close_dialogs()
+    if b.map_id() != 1041:
+        b.travel(1041)
+        b.settled_map()
+    if b.map_id() == 1041:
+        b.talk("activity envoy", at=(201.0, 200.0))
+    else:
+        talk_to_envoy(b)
+    d = b.dialog()
+    if d.get("open") and d.get("top") and b.find_entry(d["top"], r"(?i)go\s+to\s+event\s+map") is not None:
+        b.choose(r"(?i)go\s+to\s+event\s+map")
+        for _ in range(15):
+            if b.stop_event.is_set() or b.map_id() == 4719:
+                break
+            b.sleep(0.3)
+    b.close_dialogs()
+    return b.map_id() == 4719
+
+
+def _talk_christmas_tree(b: Bot) -> dict[str, Any] | None:
+    """Walk to nearest Christmas tree in 4719 and return its open dialog top."""
+    b.close_dialogs()
+    try:
+        snap = b.a.json("mem state")
+        ents = snap.get("entities") or []
+        trees = [e for e in ents if e.get("kind") != "player" and "christmas tree" in str(e.get("name") or "").lower()]
+        if trees:
+            t0 = trees[0]
+            if b.talk(str(t0["name"]), at=(float(t0["x"]), float(t0["y"]))):
+                d = b.dialog()
+                if d.get("open") and d.get("top"):
+                    return d["top"]
+    except Exception:
+        pass
+    for tx, ty in ((194.0, 214.0), (144.0, 164.0)):
+        if b.stop_event.is_set():
+            return None
+        if b.talk("Christmas tree", at=(tx, ty)):
+            d = b.dialog()
+            if d.get("open") and d.get("top"):
+                return d["top"]
+    return None
+
+
+def _selected_exchange_patterns(cfg: dict[str, Any] | None) -> list[str]:
+    """Return regex patterns for enabled Exchange items in cfg, or [] if all rewards should be claimed."""
+    ex_cfg: dict[str, dict[str, Any]] = (cfg or {}).get("exchange") or {}
+    pats = [
+        str(EXCHANGES[k]["pattern"])
+        for k, row in ex_cfg.items()
+        if k in EXCHANGES and isinstance(row, dict) and row.get("enabled")
+    ]
+    return pats
+
+
+def run_christmas(b: Bot, cfg: dict[str, Any] | None = None) -> tuple[str, bool]:
+    """Run the Christmas Event in Land of Ice and Snow (4719): Check-in, Blessing (6/day hourly), Santa, Gather & Exchange."""
+    from . import menus, town
+    from .chores import said_mark, said_since
+
+    cfg = cfg or config(b.p)
+    wanted_pats = _selected_exchange_patterns(cfg)
+
+    def _wanted_reward(txt: str) -> bool:
+        if not wanted_pats:
+            return True
+        return any(re.search(pat, txt, re.IGNORECASE) for pat in wanted_pats)
+
+    def _calc_needed(rewards: list[dict[str, Any]]) -> tuple[int, int]:
+        nb, nt = 0, 0
+        for rw in rewards:
+            if rw["rem"] <= 0 or not _wanted_reward(rw["text"]):
+                continue
+            if rw["mat"] == "christmas bauble":
+                nb += rw["cost"] * rw["rem"]
+            else:
+                nt += rw["cost"] * rw["rem"]
+        return nb, nt
+
+    sweep_pts = (
+        (157.0, 180.0), (131.0, 115.0), (167.0, 118.0),
+        (122.0, 113.0), (119.0, 207.0), (136.0, 233.0),
+        (247.0, 245.0), (298.0, 216.0),
+    )
+    checkin_done = False
+    next_bless_at = 0.0
+
+    while not b.stop_event.is_set():
+        if not _enter_christmas_map(b):
+            return _("couldn't enter Christmas event map (4719)"), False
+
+        top = _talk_christmas_tree(b)
+        if not top:
+            return _("couldn't talk to Christmas tree in event map"), False
+
+        _nb_all, _nt_all, rewards, bless_prog, has_checkin = _parse_tree_exchanges(top)
+        need_baubles, need_threads = _calc_needed(rewards)
+        b.log(_("Christmas Tree: need {baubles} bauble(s), {threads} Thread(s) for remaining rewards; blessing {prog}",
+                baubles=need_baubles, threads=need_threads,
+                prog=f"{bless_prog[0]}/{bless_prog[1]}" if bless_prog else "?"))
+
+        # 1. Daily Bound Diamonds Check-in
+        if has_checkin and not checkin_done:
+            if b.find_entry(top, r"(?i)christmas\s+check-?in|bound\s+diamonds") is not None:
+                b.choose(r"(?i)christmas\s+check-?in|bound\s+diamonds")
+                b.sleep(0.3)
+                cd = b.dialog()
+                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                    b.choose(town.CONFIRM)
+                    b.sleep(0.3)
+                checkin_done = True
+                b.log(_("Checked Christmas Check-in for Bound Diamonds"), speak=True)
+                top = _talk_christmas_tree(b) or top
+
+        # 2. Hourly Blessing (up to 6/day)
+        now = b.clock.time()
+        if bless_prog and bless_prog[0] < bless_prog[1] and now >= next_bless_at:
+            if b.find_entry(top, r"(?i)\bblessing\b") is not None:
+                mark = said_mark(b)
+                b.choose(r"(?i)\bblessing\b")
+                b.sleep(0.35)
+                cd = b.dialog()
+                if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                    b.choose(town.CONFIRM)
+                    b.sleep(0.35)
+                lines = said_since(b, mark)
+                cd_sec = _cooldown_seconds_from_said(lines)
+                if cd_sec is not None:
+                    next_bless_at = b.clock.time() + cd_sec + 5
+                    b.log(_("Christmas Tree blessing on cooldown ({mins} min left)", mins=max(1, cd_sec // 60)))
+                else:
+                    next_bless_at = b.clock.time() + 3605
+                    b.log(_("Made a Blessing at Christmas Tree ({n}/{lim})", n=bless_prog[0] + 1, lim=bless_prog[1]), speak=True)
+                top = _talk_christmas_tree(b) or top
+
+        # 3. Exchange any affordable rewards first
+        def _claim_rewards() -> None:
+            for _step in range(30):
+                if b.stop_event.is_set():
+                    break
+                cur_top = _talk_christmas_tree(b)
+                if not cur_top:
+                    break
+                _nb, _nt, cur_rewards, _bp, _hc = _parse_tree_exchanges(cur_top)
+                counts = town.counts(b)
+                have_b = counts.get("christmas bauble", 0)
+                have_t = counts.get("thread", 0)
+                picked = False
+                for rw in cur_rewards:
+                    if rw["rem"] <= 0 or not _wanted_reward(rw["text"]):
+                        continue
+                    avail = have_b if rw["mat"] == "christmas bauble" else have_t
+                    if avail >= rw["cost"]:
+                        if menus.choose_at(b, cur_top, rw["row"], rw["col"]):
+                            b.sleep(0.3)
+                            cd = b.dialog()
+                            if cd.get("open") and cd.get("top") and b.find_entry(cd["top"], town.CONFIRM) is not None:
+                                b.choose(town.CONFIRM)
+                                b.sleep(0.3)
+                            b.log(_("Claimed Christmas reward: {txt}", txt=rw["text"]))
+                            picked = True
+                            break
+                if not picked:
+                    b.close_dialogs()
+                    break
+
+        b.close_dialogs()
+        _claim_rewards()
+
+        # Re-check remaining requirements
+        top_after = _talk_christmas_tree(b)
+        b.close_dialogs()
+        if top_after:
+            _nb_all, _nt_all, rewards, bless_prog, _hc = _parse_tree_exchanges(top_after)
+            need_baubles, need_threads = _calc_needed(rewards)
+
+        # 4. Gather needed Thread & Colorful Ball in 4719
+        counts = town.counts(b)
+        have_b = counts.get("christmas bauble", 0)
+        have_t = counts.get("thread", 0)
+        if have_b < need_baubles or have_t < need_threads:
+            def _snapshot_targets() -> tuple[tuple[float, float], list[dict[str, Any]]]:
+                try:
+                    snap = b.a.json("mem state")
+                    pos = snap.get("pos") or {}
+                    px = float(pos.get("x", 0.0))
+                    py = float(pos.get("y", 0.0))
+                    ents = snap.get("entities") or []
+                except Exception:
+                    return (0.0, 0.0), []
+                return (px, py), ents
+
+            def _still_present(target: dict[str, Any]) -> bool:
+                tid = target.get("id")
+                tx, ty = float(target.get("x", 0.0)), float(target.get("y", 0.0))
+                tname = str(target.get("name") or "").lower()
+                _, cur_ents = _snapshot_targets()
+                for ce in cur_ents:
+                    if ce.get("kind") == "player":
+                        continue
+                    if tid is not None and ce.get("id") == tid:
+                        return True
+                    if str(ce.get("name") or "").lower() == tname and abs(float(ce.get("x", 0.0)) - tx) <= 2.0 and abs(float(ce.get("y", 0.0)) - ty) <= 2.0:
+                        return True
+                return False
+
+            def _wanted_kind(e: dict[str, Any]) -> str:
+                if e.get("kind") == "player":
+                    return ""
+                el = str(e.get("name") or "").lower()
+                if "colorful ball" in el and have_b < need_baubles and have_t > 0:
+                    return "ball"
+                rem_baubles = max(0, need_baubles - have_b)
+                need_total_threads = need_threads + rem_baubles
+                if "thread" in el and have_t < need_total_threads:
+                    return "thread"
+                return ""
+
+            def _has_wanted_in_state(state: dict[str, Any]) -> bool:
+                for e in (state.get("entities") or []):
+                    if _wanted_kind(e):
+                        return True
+                return False
+
+            def _pickup_thread(enm: str, ex: float, ey: float, target: dict[str, Any]) -> bool:
+                npc = b.approach(enm, (ex, ey))
+                if npc is None:
+                    return False
+                b.close_dialogs()
+                b.modes_done = False
+                b.set_target_mode(3)
+                for by_keys in (False, True):
+                    if b.stop_event.is_set():
+                        return False
+                    cur_npc = b.find_npc(enm, (ex, ey), b.NPC_SPOT) or npc
+                    if not b.select_target(cur_npc, by_keys=by_keys):
+                        continue
+                    b.key(b.p.get("enter_key", "enter"))
+                    dlg_t = b.wait_dialog(0.8)
+                    if dlg_t and dlg_t.get("open") and dlg_t.get("top"):
+                        if b.find_entry(dlg_t["top"], r"(?i)pick\s+up") is not None:
+                            b.choose(r"(?i)pick\s+up")
+                            b.sleep(0.3)
+                        b.close_dialogs()
+                        return True
+                    if not _still_present(target):
+                        return True
+                return False
+
+            def _collect_visible() -> None:
+                nonlocal have_b, have_t
+                failed: set[tuple[str, int, int]] = set()
+                for _step in range(40):
+                    if b.stop_event.is_set():
+                        break
+                    if have_b >= need_baubles and have_t >= need_threads:
+                        break
+                    (px, py), ents = _snapshot_targets()
+                    candidates: list[tuple[float, str, dict[str, Any]]] = []
+                    for e in ents:
+                        kind = _wanted_kind(e)
+                        if not kind:
+                            continue
+                        sig = (kind, round(float(e.get("x", 0.0))), round(float(e.get("y", 0.0))))
+                        if sig in failed:
+                            continue
+                        dist = ((float(e.get("x", 0.0)) - px) ** 2 + (float(e.get("y", 0.0)) - py) ** 2) ** 0.5
+                        candidates.append((dist, kind, e))
+                    if not candidates:
+                        break
+                    candidates.sort(key=lambda item: item[0])
+                    _dist, kind, e = candidates[0]
+                    ex, ey = float(e["x"]), float(e["y"])
+                    enm = str(e.get("name") or "")
+                    sig = (kind, round(ex), round(ey))
+                    if kind == "thread":
+                        ok = _pickup_thread(enm, ex, ey, e)
+                        counts_now = town.counts(b)
+                        have_b = counts_now.get("christmas bauble", 0)
+                        have_t = counts_now.get("thread", 0)
+                        if not ok:
+                            failed.add(sig)
+                        continue
+                    b.walk_to((ex, ey))
+                    if not _still_present(e):
+                        failed.add(sig)
+                        continue
+                    if not b.talk(enm, at=(ex, ey)):
+                        failed.add(sig)
+                        counts_now = town.counts(b)
+                        have_b = counts_now.get("christmas bauble", 0)
+                        have_t = counts_now.get("thread", 0)
+                        continue
+                    dlg_state = b.dialog()
+                    if dlg_state.get("open") and dlg_state.get("top"):
+                        if b.find_entry(dlg_state["top"], r"(?i)pick\s+up") is not None:
+                            b.choose(r"(?i)pick\s+up")
+                            b.sleep(0.3)
+                    b.close_dialogs()
+                    counts_now = town.counts(b)
+                    have_b = counts_now.get("christmas bauble", 0)
+                    have_t = counts_now.get("thread", 0)
+
+            _collect_visible()
+            for wx, wy in sweep_pts:
+                if b.stop_event.is_set():
+                    break
+                if have_b >= need_baubles and have_t >= need_threads:
+                    break
+                b.walk_to((wx, wy), near=_has_wanted_in_state)
+                _collect_visible()
+            _claim_rewards()
+
+        # Check if all daily rewards are complete — finish immediately so Multi-Account switches right away!
+        top_end = _talk_christmas_tree(b)
+        b.close_dialogs()
+        if top_end:
+            _nb_all, _nt_all, end_rewards, bless_prog, _hc = _parse_tree_exchanges(top_end)
+            need_baubles, need_threads = _calc_needed(end_rewards)
+        if need_baubles <= 0 and need_threads <= 0:
+            apply_after_exchange(b, cfg, check_only=False)
+            return _("Christmas event complete!"), True
+
+        # Wait briefly (10s) for Colorful Ball / Thread respawns before next gather round
+        end_wait = b.clock.time() + 10.0
+        while not b.stop_event.is_set() and b.clock.time() < end_wait:
+            b.sleep(2.0)
+
+    return _("Christmas event stopped"), True
+
+
 def run(b: Bot, cfg: dict[str, Any] | None = None, check_only: bool = False) -> tuple[str, bool]:
     cfg = cfg or config(b.p)
     ev = cfg.get("event", "thanksgiving")
+    if ev == "christmas":
+        return run_christmas(b, cfg)
     if ev == "thanksgiving":
         return run_thanksgiving(b, cfg, check_only=check_only)
     name = label(ev)

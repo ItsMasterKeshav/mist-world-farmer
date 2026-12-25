@@ -667,8 +667,22 @@ def withdraw(b: Bot, item: str, n: int, *, stock: int | None = None, storehouse:
 
         is_equip = loc is not None and _is_equipment(top_w, loc)
         if not is_equip:
-            # Stackable item: type quantity and take all in one go
-            if pick(b, pat, n):
+            # Stackable item: cap request by what the storehouse actually holds so partial stacks withdraw cleanly
+            take_n = n
+            if top_w:
+                avail = 0
+                item_rx = re.compile(r"(\d+)\s+" + re.escape(item) + r"\s*($|[;|,])", re.I)
+                for row in top_w.get("rows") or []:
+                    for e in row:
+                        if not e:
+                            continue
+                        for t in b.entry_texts(e):
+                            m = item_rx.search(t)
+                            if m:
+                                avail = max(avail, int(m.group(1)))
+                if avail > 0:
+                    take_n = min(n, avail)
+            if pick(b, pat, take_n):
                 for _w in range(5):
                     b.sleep(0.02)
                     cur_step = counts(b).get(item.lower(), 0)
